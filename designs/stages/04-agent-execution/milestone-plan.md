@@ -2,12 +2,12 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Revision: 15 · 2026-11-26 · Owner: Sharon
+Revision: 16 · 2026-12-01 · Owner: Sharon
 Status: **overall milestone boundaries and BC03 gates approved (D40); detailed milestone design/test/plan not yet locked; no implementation authorization.**
 
 [Start here](README.md) · [Specification](specifications.md) · [Decision board](decisions.md) · [Repository reconciliation](repository-updates.md)
 
-Use the [stage README](README.md#canonical-milestone-and-readiness-index) for current milestone status and the [current M1 reconciliation](decisions.md#current-m1-decision-reconciliation--2026-11-26) for current prerequisites. This plan owns boundaries and their change history. Earlier revision checkpoints retain the state known at the time.
+Use the [stage README](README.md#canonical-milestone-and-readiness-index) for current milestone status and the [current M1 reconciliation](decisions.md#m1-invocation-settings-and-permissions) for current prerequisites. This plan owns boundaries and their change history. Earlier revision checkpoints retain the state known at the time.
 
 ## Authority and sequence
 
@@ -44,7 +44,7 @@ Different folders reduce textual overlap; shared contracts still create dependen
 
 **Placement:** proposed runtime files under `app/src/agent_playbook/agents/agent.py` and `execution/{contracts,events.py,request.py,result.py,settings.py,permissions.py}`; tests under maintained `app/tests/` owners. Exact test/model choices belong in the detailed M1 design. No empty coder/reviewer/provider folders are required.
 
-**Entry / decisions to close:** Q01/Q02/Q08 for event/data semantics and result/error representation; Q04/Q26 for the initial configuration subset; Q10 for the contract-level failure promises; C01/Q12 for canonical ownership. Resolve only the portions required by M1, explicitly defer the rest. D34 accepts the five initial event names and basic meanings. D36/D37 subsequently accept event/result fields, status vocabulary and frozen dataclasses. D42–D49 subsequently settle lifecycle ownership, result reuse, sequential delivery and the recorded failure/cleanup policies. D54–D56 settle construction validation, standard exceptions and deep event immutability. Exact request/settings/permission fields/defaults, ID/result invariants, immutable representation/conversion and remaining cleanup/timeout/cancellation details remain open. Do not add required context fields now or silently forbid later context integration.
+**Entry / decisions to close:** Q01/Q02/Q08 for event/data semantics and result/error representation; Q04/Q26 for the initial configuration subset; Q10 for the contract-level failure promises; C01/Q12 for canonical ownership. Resolve only the portions required by M1, explicitly defer the rest. D34 accepts the five initial event names and basic meanings. D36/D37 subsequently accept event/result fields, status vocabulary and frozen dataclasses. D42–D49 subsequently settle lifecycle ownership, result reuse, sequential delivery and the recorded failure/cleanup policies. D54–D56 settle construction validation, standard exceptions and deep event immutability. D58–D62 settle request and grouped settings defaults, ID scope, result constraints, snapshot/conversion behavior and cleanup/timeout handling. The recursive filesystem schema, tool naming/operation semantics, exact model resolver declaration, remaining field/representation details and C01/Q12 require review. Do not add required context fields now or silently forbid later context integration.
 
 **Proposed acceptance:** incomplete ordinary subclasses cannot instantiate; a concrete role can explicitly implement a no-op handler; static checking catches incompatible overrides/callbacks; supported data values and genuinely invalid inputs follow the agreed schema; contracts stay independent of native SDKs and roles. Do not write a test solely to assert each filename exists or add a custom metaclass to police every descendant class.
 
@@ -221,3 +221,7 @@ P14 proposes keeping observations, optional hook responses and cancellation cont
 ## Documentation reconciliation — 2026-11-26
 
 D57 updates current M1 readiness/question summaries using D42–D49 and D54–D56. The older dated checkpoints retain their historical state. This is editorial reconciliation within the approved M1 boundary; BC03 remains accepted and BC04 Pending. No inclusion, exclusion, prerequisite or acceptance boundary changes, so no new BC proposal is introduced.
+
+## Design checkpoint — 2026-12-01
+
+[D58–D62](decisions.md#m1-invocation-settings-and-permissions) refine the existing M1 data and behavior contracts. Stage 05 owns native mapping, effective permission checks and provider acceptance. [Scenario and evidence](research/README.md#unattended-filesystem-scenario). The review adds no milestone or boundary change.

@@ -22,8 +22,6 @@ This package is a focused design proposal based on Stage 04 PR #45 at `b9d912fa5
 | This detailed design, tests and plan | Draft for discussion, no approved SHA |
 | Implementation PR, verification, Sharon's acceptance | None, pending |
 
-**Current decision:** D54 approves construction-time schema validation and propagation of creation errors. D55 approves TypeError/ValueError with model/field/rule diagnostics. D56 approves immutable event snapshots including nested data while preserving future schema evolution/hook responses. Concrete representation/conversion, field constraints, remaining diagnostic details and the other listed choices remain open; this is not approval of the complete detailed package.
+**Current decisions (2026-12-01).** [D58–D62](../decisions.md#m1-invocation-settings-and-permissions) record one request with four frozen settings groups, model/effort defaults, unattended permissions and recursive access requirements. D54–D56 validation/immutability still apply. See the [current design](design.md) and the [runtime comparison](../research/README.md#unattended-filesystem-scenario).
 
-**Continuation checkpoint (2026-11-26):** the [current reconciliation](../decisions.md#current-m1-decision-reconciliation--2026-11-26) collects the earlier approvals, alternatives and the exact residual work from the seven-item list. D57 records Sharon's consolidation request. Continue here with Sharon or from the handover; avoid asking him to decide settled behavior again.
-
-**Next action:** propose the smallest concrete ExecutionRequest, then work through the remaining choices one at a time. Reconcile affected guarded architecture and structure explicitly and complete design/test/plan for one candidate-revision approval. M1 is ready for continued detailed design; no implementation handoff is active.
+**Next action.** Close the exact scoped permission representation and portable tool selection, decide the proposed model resolver signature and reconcile C01/Q12 before presenting the design, tests and plan at one candidate SHA.

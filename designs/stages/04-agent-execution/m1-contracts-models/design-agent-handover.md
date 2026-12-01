@@ -2,7 +2,11 @@
 
 Start with [README.md](README.md) and its complete reading order. This brief is a navigation aid. The Stage 04 specification and decision board are the authoritative record of what Sharon accepted. Read them in full before editing. Do not infer approval from earlier examples or this draft.
 
-## Current continuation point — 2026-11-26
+## Current continuation point — 2026-12-01
+
+Start with [D58–D62](../decisions.md#m1-invocation-settings-and-permissions), the [specification](../specifications.md#m1-invocation-contract) and the [provider review](../research/README.md#unattended-filesystem-scenario). Use the [open contract choices in M1](design.md#open-contract-choices) as the active action list. The previously illustrated tool-name tuples do not express an exclusive path boundary. Bring back a minimal schema for read/edit scope and tool identifiers, plus the proposed resolver declaration. Native enforcement evidence belongs in Stage 05.
+
+## Earlier continuation point — 2026-11-26
 
 Read the [current M1 decision reconciliation](../decisions.md#current-m1-decision-reconciliation--2026-11-26) before turning an older question table into new questions for Sharon. It maps all seven reported open-item categories to settled choices, precise remaining work and owners. Earlier dated checkpoints retain history; later explicit decisions govern their answered portions.
 
@@ -20,23 +24,23 @@ Design a small, enforceable typed contract that lets application agents consume 
 - D34/D36–D38 accept five initial event classes, the agreed event/result field baseline, frozen dataclasses, a union type for `AgentEvent`, status enums, match dispatch, and no invented tool-call/result pairing.
 - D42–D49 settle normal lifecycle ownership, sequential awaited event delivery, fail-fast callback/adapter exceptions, terminal notification suppression on those exception paths, and preservation of a primary exception with secondary cleanup evidence.
 - D39–D41/BC03 keep M1–M3 standalone and gate M4 on its actual workflow/context dependencies. D50/D51 set replaceability and eventual coder/reviewer use as the product target. They do not expand M1 into a real provider or role workflow.
-- D16–D18/D21 distinguish tool availability, automatic approval and denial; require autonomous operation or clear failure, native enforcement through supported controls and simple provider-local settings conversion. The initial field/default schema remains open.
+- D16–D18/D21 distinguish tool availability, automatic approval and denial; require autonomous operation or clear failure, native enforcement through supported controls and simple provider-local settings conversion. D58–D60 define fields/defaults and leave scoped permission representation open.
 - D54/D55 require all locally decidable agreed schema validation at construction, propagated TypeError/ValueError, no substitute object or silent coercion, and diagnostics identifying model/field/rule.
-- D56 requires deep immutable event snapshots, including isolation from producer aliases and nested consumer mutation. Exact containers/conversion remain open. New fields/new instances and later hook responses remain possible without approving hooks now.
+- D56 requires deep immutable event snapshots, including isolation from producer aliases and nested consumer mutation. D61 selects recursive copying/freezing and fresh JSON data conversion. Exact helper/type declarations remain open. New fields/new instances and later hook responses remain possible without approving hooks now.
 
 ## Required design work
 
 1. Make the accepted interfaces, event fields, result and statuses precise. Resolve only remaining field meaning, validation, identity and serialization choices needed to build M1.
-2. Specify the smallest useful `ExecutionRequest`, settings and permission data. Distinguish available tools, automatic approval and disallowed tools where applicable. State the outcome when a requested setting cannot be guaranteed by an adapter. Sharon has not approved an exact field/default schema.
+2. Specify the smallest useful `ExecutionRequest`, settings and permission data. Distinguish available tools, automatic approval and disallowed tools where applicable. State the outcome when a requested setting cannot be guaranteed by an adapter. Use the four accepted settings groups and their defaults. Resolve the scoped access representation and provider naming.
 3. Define contract-level error and cleanup promises consistent with D42–D49. Assign harness implementation to M2. Do not claim that M1 has working execution or provider enforcement.
 4. For C01/Q12, show Sharon the exact proposed changes to guarded [architecture](../../../architecture.md) and [project structure](../../../project-structure.md) before changing their approved meaning. Native message mapping belongs to execution, while observability has its own telemetry role.
 5. Tie every M1 requirement and decision to behavior in [design.md](design.md), meaningful assertions in [test-cases.md](test-cases.md) and a bounded [implementation-plan.md](implementation-plan.md). Show open choices and any necessary scope change explicitly before a lock.
 
 ## Decisions to bring to Sharon
 
-Use the exact residual questions in the [seven-item reconciliation](../decisions.md#seven-item-remaining-work-list-reconciled). Q01/Q02 concern remaining ID/result/request constraints; Q04/Q26 concern initial settings/permissions; Q08 concerns concrete representation/conversion and remaining validation details; Q10 concerns remaining cleanup diagnostics and the necessary timeout/cancellation scope; C01/Q12 concerns precise guarded amendments. Do not reopen event fields/status vocabularies, ABC/callback choices, propagation/terminal/ordering policy, validation timing/exception classes or deep event immutability.
+Use [D58–D62](../decisions.md#m1-invocation-settings-and-permissions) and the current M1 action list. Preserve the earlier [seven-part checkpoint](../decisions.md#seven-item-remaining-work-list-reconciled) as history.
 
-Propose concrete minimal choices with reasons and alternatives, one topic at a time. Start with ExecutionRequest as a suggested next topic. Explain a newly discovered contradiction before changing an approval. Detailed paths, meaningful tests, checks and traceability are work for the design agent to prepare; they are not seven new product decisions for Sharon. P13/BC04 blocking hooks and P14 cancellation/control ideas remain proposals. If adding them to M1, use the pending boundary-change process and obtain explicit approval.
+Propose concrete minimal choices with reasons and alternatives, one topic at a time. Start with the filesystem scope representation. Explain a newly discovered contradiction before changing an approval. Detailed paths, meaningful tests, checks and traceability are work for the design agent to prepare; they are not seven new product decisions for Sharon. P13/BC04 blocking hooks and P14 cancellation/control ideas remain proposals. If adding them to M1, use the pending boundary-change process and obtain explicit approval.
 
 ## Success criterion for this design PR
 

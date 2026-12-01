@@ -1,6 +1,6 @@
 # S04.M1 design — draft
 
-This is a design working document. [Stage-wide approved choices](../decisions.md) and the [M1 boundary](../milestone-plan.md#s04m1--behavioral-contracts-and-typed-data) govern it. D54 approves construction-time schema validation and creation-error propagation. D55 selects standard validation exceptions with model/field/rule diagnostics. D56 approves deeply immutable event snapshots. Specific field constraints, concrete representation and remaining diagnostic details remain open. The [current decision reconciliation](../decisions.md#current-m1-decision-reconciliation--2026-11-26) distinguishes inherited approvals from the residual work.
+This is a design working document. [Stage-wide approved choices](../decisions.md) and the [M1 boundary](../milestone-plan.md#s04m1--behavioral-contracts-and-typed-data) govern it. D54 approves construction-time schema validation and creation-error propagation. D55 selects standard validation exceptions with model/field/rule diagnostics. D56 approves deeply immutable event snapshots. D58–D62 refine the request, settings, immutable representation and exception diagnostics. See the current contract and open choices below. The [current decision reconciliation](../decisions.md#current-m1-decision-reconciliation--2026-11-26) distinguishes inherited approvals from the residual work.
 
 ## Goal and ownership
 
@@ -49,18 +49,19 @@ The [milestone plan](../milestone-plan.md#s04m1--behavioral-contracts-and-typed-
 
 M1 does not construct a harness, fake/provider adapter, demo role, workflow or runtime telemetry. Test-only concrete subclasses may exercise ABC signatures. M2 owns the working harness and fake adapter, M3 the demo role, M4 the CrewAI invocation, and Stage 05 native providers.
 
+## Invocation contract
+
+[D58–D62](../decisions.md#m1-invocation-settings-and-permissions) and the [specification](../specifications.md#m1-invocation-contract) define the behavior. A caller may supply just the task. Each default settings object is constructed independently. The four nested groups describe model, system, tools and permissions for that invocation. SDK imports and provider-specific mapping tables stay in later concrete adapters. Each adapter supplies its own mapping. The Python method declaration for that obligation is still proposed.
+
+Example request, in words: read a nested file under the docs root and edit a file under its drafts subdirectory without a human prompt. A tool-availability tuple, an approval list and the working directory do not fully represent this request. The shared contract must carry the requested file scope and report an unsupported mandatory restriction before the provider starts. [Cross-runtime evidence and acceptance fixtures](../research/README.md#unattended-filesystem-scenario).
+
 ## Open contract choices
 
-This table lists residual choices only. The [decision board](../decisions.md#seven-item-remaining-work-list-reconciled) preserves the approved foundations, alternatives and owners. No closed policy is reopened.
-
-| Item | Remaining work before design lock |
+| Owner | Work before design lock |
 |---|---|
-| Request data | Exact task/instruction/settings fields, required/optional/default rules and agreed constraints. Apply D54/D55 validation without reopening its timing or exception policy. |
-| Settings and permissions | Initial supported tool/policy/settings subset, defaults and explicit unsupported-request outcome. Preserve D16–D18/D21 and native enforcement responsibility; no custom contradiction engine. |
-| Identity and result invariants | Scope/constraints of text_id and tool_call_id, remaining value constraints, valid combinations of status/final_text/error. Keep D36 fields/status vocabularies, D38 no guessing and D42 terminal/result identity. |
-| Immutable representation | Exact read-only containers and accepted JSON/container inputs, freezing/copying and conversion to JSON-compatible data. D56's deep immutability is settled; other model representations still require an explicit choice. |
-| Failure details | Concrete secondary-cleanup diagnostic representation; identify the minimum necessary slow-handler/cancellation decisions and explicitly defer the remainder. D43–D49 already settle fail-fast propagation, terminal suppression, cleanup precedence and delivery order. M2 implements/verifies the harness. |
-| Guarded ownership | Present exact C01/Q12 logical amendments for execution-owned mapping, roles and dependency rules in architecture.md and project-structure.md. Preserve already agreed responsibilities. |
-| Approval package | Complete meaningful assertions, exact implementation paths/steps/checks and traceability; present a concrete candidate SHA and remaining blockers for approval. This preparation is the design owner's responsibility. |
+| M1 permission design | Select typed recursive read/edit scopes inside PermissionSettings. Define anchoring, omitted/empty scope, create/delete meaning, tool identification and how path-scoped approvals compose with hard limits. |
+| M1 contract design | Decide whether model resolution needs an additional public abstract method and its exact signature, finish ID constraints, JSON constructor types/conversion helper and diagnostic assertions. Apply D58–D62 defaults and D54/D55 validation. |
+| M1 design owner | Present precise C01/Q12 guarded ownership/placement changes, exact paths, tests and implementation steps. Reconcile requirements → decisions → assertions at a candidate commit for Sharon's approval. |
+| M2 / Stage 05 | M2 verifies fake execution, sequence, cleanup notes and result identity. Each native integration later proves actual permissions, evidence mapping and unattended operation. |
 
-Blocking hooks, control responses, service transport, logging export, real coder/reviewer, tool execution and provider parity remain outside M1. Research references are architecture inputs, not adopted libraries or evidence of parity.
+The earlier D54–D56 sections record the choices open at those revisions. D58–D62 govern their answered portions. Blocking hooks, interactive control, runtime telemetry and real adapters retain their existing milestone boundaries.
