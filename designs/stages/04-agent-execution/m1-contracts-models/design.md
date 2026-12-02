@@ -62,12 +62,14 @@ For each invocation, resolve every declared tool before calling `run`. With a va
 
 [D64](../decisions.md#d64--one-toolrequest-from-settings-to-resolution) approves one frozen dataclass with a string `tool_id` and `values: tuple[str, ...] | None = None`. Use the [reviewer settings example](../specifications.md#shared-tool-request) when implementing the contract. An explicit entry in `request.settings.tools.available` goes directly to `resolve_tool`. A future specialized tool can keep this call site and introduce typed options if needed.
 
+[D65 event identifiers](../specifications.md#event-identifiers) follow D54/D55 at construction. Validate the supplied string for non-whitespace content and retain its original value. A missing tool call ID remains valid and a text ID is mandatory. M1-T04 exercises the constructors directly.
+
 ## Open contract choices
 
 | Owner | Work before design lock |
 |---|---|
 | M1 permission design | Select typed recursive read/edit scopes inside PermissionSettings. Define anchoring, omitted/empty scope, create/delete meaning and how path-scoped approvals compose with hard limits. |
-| M1 contract design | Decide whether model resolution needs an additional public abstract method and its exact signature, finish the tool binding/error declarations, ID constraints, JSON constructor types/conversion helper and diagnostic assertions. Apply D58–D62 defaults and D54/D55 validation. |
+| M1 contract design | Decide whether model resolution needs an additional public abstract method and its exact signature, finish the tool binding/error declarations, JSON constructor types/conversion helper and diagnostic assertions. Apply D58–D62 defaults and D54/D55 validation. |
 | M1 design owner | Present precise C01/Q12 guarded ownership/placement changes, exact paths, tests and implementation steps. Reconcile requirements → decisions → assertions at a candidate commit for Sharon's approval. |
 | M2 / Stage 05 | M2 verifies fake execution, sequence, cleanup notes and result identity. Each native integration later proves actual permissions, evidence mapping and unattended operation. |
 

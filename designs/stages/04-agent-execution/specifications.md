@@ -2,7 +2,7 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Revision: 37 · Updated: 2026-12-02 · Owner: Sharon
+Revision: 38 · Updated: 2026-12-02 · Owner: Sharon
 Companion: [Decision board](decisions.md)
 
 The [milestone table](README.md#canonical-milestone-and-readiness-index) owns current status. The [M1 alignment checkpoint](decisions.md#m1-alignment-checkpoint--2026-11-25) records resumed detailed design in PR #72; D54 below settles construction-time validation. Dated sections below preserve their original revision context.
@@ -25,6 +25,10 @@ The permission model must distinguish a pre-approved call from an enforced read/
 Request and settings instances can be reused as immutable values. JSON event payloads freeze recursively into read-only copied mappings and tuples and convert to fresh JSON-compatible data. Reject cycles, non-string object keys, non-finite numbers and native objects. IDs are execution-local, missing tool IDs stay absent. With status `completed`, error is absent. Other statuses may carry known errors. Final or partial text is optional. D42 governs the returned result and terminal event.
 
 D62 applies exception notes to secondary cleanup diagnostics and preserves the primary failure. Callbacks are awaited sequentially without an automatic timeout. Cancellation propagates. Existing execution context, logs and traces stay in the integration layer. Hooks, configurable policies, a new context and runtime controls remain deferred.
+
+### Event identifiers
+
+[D65](decisions.md#d65--event-identifier-validation) applies at event construction. `TextProduced.text_id` is a required nonblank string. `ToolCallObserved.tool_call_id` and `ToolResultObserved.tool_call_id` accept either a nonblank string or `None` when call identity is absent. Preserve a valid string exactly, including leading zeroes or surrounding whitespace. Reject empty and whitespace-only strings with `ValueError` and wrong types with `TypeError`. Construction errors propagate under D54/D55. When a mapper constructs an invalid event during execution, its handler never receives that event. The harness needs no duplicate validation.
 
 ### Per-agent tool resolution
 
@@ -208,7 +212,7 @@ The planned distinction is about ownership: role-facing execution evidence versu
 
 | Question | Missing decision |
 |---|---|
-| Q01 | D58–D62: Execution-local IDs and optional evidence are settled. Exact string constraints and native evidence mapping remain. |
+| Q01 | D61/D65: Execution-local scope, missing call IDs and ID string validation are settled. Provider integrations still need to verify native evidence mapping. |
 | Q02 | D58–D63: Request shape, defaults, result/error semantics and the required tool resolver are settled. The additional model resolver signature is proposed. |
 | Q03 | Codex transport/SDK and supported version; Claude SDK mode/version. |
 | Q04 | D58–D63: Four settings groups and provider-owned model/version and effort mappings are accepted. D63 settles portable string IDs and per-agent checks. D64 fixes the input to ToolRequest. Scoped permission fields and the return and failure types still need a precise representation. |
@@ -525,3 +529,4 @@ D54/D55 validation and construction errors remain unchanged. Preserving accepted
 | 35 | 2026-12-01 | D58–D62 synchronize the four settings classes, defaults, recursive permission requirement, immutable data and failure rules. |
 | 36 | 2026-12-02 | D63 selects portable tool IDs and one required resolver before each agent starts. Whole-workflow checks and version constraints are deferred. |
 | 37 | 2026-12-02 | D64 locks the frozen ToolRequest shared by tool settings and adapter resolution. |
+| 38 | 2026-12-02 | D65 defines nonblank, verbatim event identifiers and assigns validation to event construction. |

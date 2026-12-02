@@ -2,10 +2,20 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Revision: 37 · Updated: 2026-12-02 · Owner: Sharon
+Revision: 38 · Updated: 2026-12-02 · Owner: Sharon
 Companion: [Specifications](specifications.md)
 
 The [M1 alignment checkpoint](#m1-alignment-checkpoint--2026-11-25) records the resumed detailed design in PR #72. The [November 21 checkpoint](#scope-and-methodology-checkpoint) retains the earlier scope/status record. Dated checkpoints retain the evidence and open questions from their revision.
+
+## D65 — event identifier validation
+
+2026-12-02 · Revision 38 · **Approved.** Sharon confirmed that the provider supplies a tool call ID when available and accepted any string containing at least one non-whitespace character, including a numeric-looking string. This applies to `TextProduced.text_id` and to supplied `tool_call_id` values on `ToolCallObserved` and `ToolResultObserved`.
+
+The event constructor preserves valid IDs verbatim. A blank string raises `ValueError`; a value of the wrong type raises `TypeError` under D54/D55. An absent tool call ID remains `None` under D38/D61. A text ID is required. During a run the mapper constructs the event and a validation error propagates before the handler can receive it. Direct constructors in M1 tests enforce the same rule.
+
+**Reason and alternatives.** A UUID, hash or decimal format requirement would exclude otherwise valid provider IDs. Trimming or numeric conversion could collapse distinct IDs such as `"007"` and `"7"`. A separate check in the harness would duplicate the construction-time contract and miss direct callers. The rule concerns observed event fields. Tool configuration IDs and native SDK mapping details have their own contracts.
+
+Q01 is answered for ID string validity. Native correlation evidence remains with each Stage 05 adapter. See the [shared specification](specifications.md#event-identifiers) and [M1-T04](m1-contracts-models/test-cases.md). This design clarification fits M1's existing validation boundary.
 
 ## D64 — one ToolRequest from settings to resolution
 
@@ -189,7 +199,7 @@ No current PR/merge status is inferred from stale handover prose. The decision r
 | ID | Question | Status | Answer / next evidence |
 |---|---|---|---|
 | Q00 | Where do role logic and provider execution belong? | **Answered** | D03; approved desired folder structure in specifications. |
-| Q01 | Which events and payloads are necessary first? | **Partly answered · D58–D62** | Execution-local IDs and optional evidence are settled. Exact string constraints and native evidence mapping remain. |
+| Q01 | Which events and payloads are necessary first? | **Partly answered · D61/D65** | Execution-local scope, missing call IDs and ID string validation are settled. Native evidence mapping remains with the provider integrations. |
 | Q02 | What execution/callback interface, class mechanism and delivery semantics? | **Partly answered · D58–D63** | Request shape, defaults and result/error semantics are settled. D63 adds the required tool resolver. A separate model resolver signature is still proposed. |
 | Q03 | Which Codex integration surface and Claude SDK mode/version? | **Open** | SDK versus app-server affects streaming, permissions and controls. |
 | Q04 | Which settings are common and which stay provider-specific? | **Partly answered · D58–D63** | Four settings groups, provider-owned model/effort mappings and portable string tool IDs are settled. D64 settles the shared ToolRequest input. Finish scoped permissions and the resolver’s return and failure types. |
@@ -1328,3 +1338,4 @@ This is within M1's existing event-data boundary. No milestone scope delta, guar
 | 35 | 2026-12-01 | D58–D62 record invocation settings, model/effort mapping, unattended scoped permissions, data representation and failure semantics. Field-level gaps and native acceptance are explicit. |
 | 36 | 2026-12-02 | D63 selects portable tool IDs and one required resolver before each agent starts. Whole-workflow checks and version constraints are deferred. |
 | 37 | 2026-12-02 | D64 locks the frozen ToolRequest shared by tool settings and adapter resolution. |
+| 38 | 2026-12-02 | D65 defines nonblank, verbatim event identifiers and assigns validation to event construction. |
