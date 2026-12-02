@@ -2,10 +2,18 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Revision: 38 · Updated: 2026-12-02 · Owner: Sharon
+Revision: 39 · Updated: 2026-12-02 · Owner: Sharon
 Companion: [Specifications](specifications.md)
 
 The [M1 alignment checkpoint](#m1-alignment-checkpoint--2026-11-25) records the resumed detailed design in PR #72. The [November 21 checkpoint](#scope-and-methodology-checkpoint) retains the earlier scope/status record. Dated checkpoints retain the evidence and open questions from their revision.
+
+## D66 — JSON containers for event payloads
+
+2026-12-02 · Revision 39 · **Approved.** Sharon selected Option A for tool-call input and tool-result output. The provider mapper supplies JSON-shaped Python data when constructing an event. Objects are dictionaries with string keys and arrays are lists at every nesting level. A tuple reaching the event constructor raises `TypeError` under D54/D55. If a provider tuple represents an array, the mapper converts it to a list before construction.
+
+Both options discussed produce the same immutable snapshot for the reviewer. Accepting tuples in the event constructor would save that conversion for some adapters. Keeping it in the mapper gives all adapters the same constructor contract and keeps native data conversion in one place. D61 governs snapshot storage and export. `ToolRequest.values` is configuration with its own tuple contract under D64.
+
+[Specification and example](specifications.md#event-payload-containers) · [Planned case M1-T14](m1-contracts-models/test-cases.md). This decision refines the existing M1 data contract. The M1 package still awaits its separate approval.
 
 ## D65 — event identifier validation
 
@@ -206,7 +214,7 @@ No current PR/merge status is inferred from stale handover prose. The decision r
 | Q05 | Are interactive permissions and user questions needed in the first scope? | **Answered for MVP · D58–D62** | Unattended: deny calls requiring a human. If a denied action prevents completion, report failure. |
 | Q06 | Which hooks, cancellation, steering and session controls are required? | **Open** | Capability evidence and concrete first use case needed. |
 | Q07 | Reuse a dependency, copy permitted components, or write thin native wrappers? | **Open** | Study the five projects and licenses; no adoption yet. |
-| Q08 | Mandatory behavioral interfaces, payload models and serialization/versioning needs? | **Partly answered · D58–D62** | Frozen requests/settings and deep JSON snapshots with a fresh JSON conversion are agreed. Finish exact constructor container types, helper signature and remaining validation diagnostics. |
+| Q08 | Mandatory behavioral interfaces, payload models and serialization/versioning needs? | **Partly answered · D58–D62** | D66 settles dict/list inputs for event payloads. D61 governs immutable storage and fresh JSON-compatible export. Finalize helper placement/signature and remaining validation diagnostics. |
 | Q09 | How do events connect to run/step context and observability? | **Open** | Coordinate with existing context/logging work; resolve C01. |
 | Q10 | What happens on slow/failed handlers, disconnects or partial evidence? | **Answered for MVP · D58–D62** | Sequential awaits without an automatic timeout, cancellation propagation and formatted secondary cleanup notes are settled. Runtime controls are deferred. |
 | Q11 | Is a UI needed; which actions may it issue? | **Open / later** | UI references are not a committed UI requirement. |
@@ -1339,3 +1347,4 @@ This is within M1's existing event-data boundary. No milestone scope delta, guar
 | 36 | 2026-12-02 | D63 selects portable tool IDs and one required resolver before each agent starts. Whole-workflow checks and version constraints are deferred. |
 | 37 | 2026-12-02 | D64 locks the frozen ToolRequest shared by tool settings and adapter resolution. |
 | 38 | 2026-12-02 | D65 defines nonblank, verbatim event identifiers and assigns validation to event construction. |
+| 39 | 2026-12-02 | D66 selects dict/list input for event payloads. The provider mapper converts native tuples. |

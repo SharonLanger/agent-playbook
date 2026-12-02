@@ -25,7 +25,7 @@ The accepted architecture direction is small: application agent roles, an inject
 
 | Milestone / bounded outcome | Design readiness and approval | Implementation PR | Review evidence | Acceptance / merge |
 |---|---|---|---|---|
-| S04.M1 — three ABCs, callback, event/request/result/settings/permission data | [Draft package](m1-contracts-models/README.md) in #72; D54–D65 cover validation, immutable data, invocation settings, unattended access, per-agent resolution, the shared ToolRequest and event ID constraints; detailed design not locked; no approved SHA | Not opened | None | Pending / unmerged |
+| S04.M1 — three ABCs, callback, event/request/result/settings/permission data | [Draft package](m1-contracts-models/README.md) in #72; D54–D66 cover validation, immutable data, invocation settings, unattended access, per-agent resolution, the shared ToolRequest, event identifiers and JSON payload containers; detailed design not locked; no approved SHA | Not opened | None | Pending / unmerged |
 | S04.M2 — harness and fake adapter/mapper with success/failure | Boundary approved; detailed design waits for M1 contract approval; implementation requires accepted/merged M1 | Not opened | None | Pending / unmerged |
 | S04.M3 — standalone DemoAgent with task/result and handler | Boundary approved; detailed design waits for M2 path; implementation requires accepted/merged M2 | Not opened | None | Pending / unmerged |
 | S04.M4 — one maintained CrewAI integration | Boundary approved; detailed design waits for M3 invocation plus current workflow/context compatibility; implementation requires accepted/merged M3 and concrete external prerequisites | Not opened | None | Pending / unmerged |

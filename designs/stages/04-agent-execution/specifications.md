@@ -2,7 +2,7 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Revision: 38 · Updated: 2026-12-02 · Owner: Sharon
+Revision: 39 · Updated: 2026-12-02 · Owner: Sharon
 Companion: [Decision board](decisions.md)
 
 The [milestone table](README.md#canonical-milestone-and-readiness-index) owns current status. The [M1 alignment checkpoint](decisions.md#m1-alignment-checkpoint--2026-11-25) records resumed detailed design in PR #72; D54 below settles construction-time validation. Dated sections below preserve their original revision context.
@@ -25,6 +25,12 @@ The permission model must distinguish a pre-approved call from an enforced read/
 Request and settings instances can be reused as immutable values. JSON event payloads freeze recursively into read-only copied mappings and tuples and convert to fresh JSON-compatible data. Reject cycles, non-string object keys, non-finite numbers and native objects. IDs are execution-local, missing tool IDs stay absent. With status `completed`, error is absent. Other statuses may carry known errors. Final or partial text is optional. D42 governs the returned result and terminal event.
 
 D62 applies exception notes to secondary cleanup diagnostics and preserves the primary failure. Callbacks are awaited sequentially without an automatic timeout. Cancellation propagates. Existing execution context, logs and traces stay in the integration layer. Hooks, configurable policies, a new context and runtime controls remain deferred.
+
+### Event payload containers
+
+[D66](decisions.md#d66--json-containers-for-event-payloads) specifies Python `dict` with string keys for JSON objects and `list` for arrays. Values may also be strings, booleans, integers, finite floats or `None`. D36 still requires an object or `None` for the outer `ToolCallObserved.input`; `ToolResultObserved.output` accepts any JSON value. D61 rejects cycles, non-string keys, non-finite numbers and unsupported values.
+
+For example, a provider may return `files = ("a.md", "b.md")`. Its mapper passes `output={"files": list(files)}`. Passing `output={"files": files}` directly raises `TypeError` at construction. The event copies and freezes the accepted payload. Export recreates ordinary dictionaries and lists, preserving values and list order. Changing an exported list cannot alter the recorded event.
 
 ### Event identifiers
 
@@ -219,7 +225,7 @@ The planned distinction is about ownership: role-facing execution evidence versu
 | Q05 | D58–D62: Unattended: deny calls requiring a human. If a denied action prevents completion, report failure. |
 | Q06 | Hooks, interruption/cancellation, steering and session reuse scope. |
 | Q07 | Which reference project's code or dependency, if any, to adopt. |
-| Q08 | D58–D62: Frozen requests/settings and deep JSON snapshots with a fresh JSON conversion are agreed. Finish exact constructor container types, helper signature and remaining validation diagnostics. |
+| Q08 | D58–D62: D66 settles dict/list inputs for event payloads. D61 governs immutable storage and fresh JSON-compatible export. Finalize helper placement/signature and remaining validation diagnostics. |
 | Q09 | Correlation and observability integration without duplicating work in the logging/context stream. |
 | Q10 | D58–D62: Sequential awaits without an automatic timeout, cancellation propagation and formatted secondary cleanup notes are settled. Runtime controls are deferred. |
 | Q11 | Any UI requirement and separation from the execution core. |
@@ -530,3 +536,4 @@ D54/D55 validation and construction errors remain unchanged. Preserving accepted
 | 36 | 2026-12-02 | D63 selects portable tool IDs and one required resolver before each agent starts. Whole-workflow checks and version constraints are deferred. |
 | 37 | 2026-12-02 | D64 locks the frozen ToolRequest shared by tool settings and adapter resolution. |
 | 38 | 2026-12-02 | D65 defines nonblank, verbatim event identifiers and assigns validation to event construction. |
+| 39 | 2026-12-02 | D66 selects dict/list input for event payloads. The provider mapper converts native tuples. |
