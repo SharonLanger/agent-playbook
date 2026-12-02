@@ -20,6 +20,10 @@ These are test-design scenarios for the contracts. Final IDs, expected values an
 | M1-T14 | D58/D61 | Mutating source data or an exported JSON copy cannot change the event or reused settings. Round-trip ordered arrays, nested objects, null and scalars. Reject cycles, non-string keys, non-finite numbers and non-JSON values. |
 | M1-T15 | D36/D42/D61/D62 | Reject a completed result with an error, accept an optional final text and preserve evidence on incomplete outcomes. A missing tool ID stays absent, and local IDs need no global registry. M2 exercises primary traceback, visible secondary cleanup notes, sequential awaiting and cancellation propagation. |
 
+**M1-T16 · D63.** A test adapter that implements `run` alone remains abstract. A complete test adapter can resolve a supported string ID with its scope before any session exists. The contract cases cover a supported request, an unknown ID, and a known ID with an unsupported required scope. Finish the exact signature and error assertions with the M1 types.
+
+**M2 follow-through for D63.** Run two sequential standalone invocations through the shared harness/fake. Record that the first completes and its output remains. Give the second one supported request followed by an unsupported one. Assert zero calls to the second adapter's `run`, zero model calls and a propagated diagnostic identifying the agent, adapter and failed tool or scope. Repeat with a known tool and an unsupported restriction. This verifies the per-agent gate independently of CrewAI.
+
 M1-T05/T08/T09 specify approved validation behavior. D55 fixes exception classes and required message content; the exact field matrix and remaining diagnostic assertions must be completed before design lock; this update is not implementation/test execution evidence.
 
 No fake native stream or executed tool is required to satisfy M1. M2 will verify callback order, real mapping, cleanup behavior and successful/failed runs. Native permission effectiveness and provider parity belong to Stage 05. Evidence for this milestone will record exact command, revision, meaningful assertions and limits.

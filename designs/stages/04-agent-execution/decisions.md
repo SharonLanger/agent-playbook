@@ -2,10 +2,27 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Revision: 35 · Updated: 2026-12-01 · Owner: Sharon
+Revision: 36 · Updated: 2026-12-02 · Owner: Sharon
 Companion: [Specifications](specifications.md)
 
 The [M1 alignment checkpoint](#m1-alignment-checkpoint--2026-11-25) records the resumed detailed design in PR #72. The [November 21 checkpoint](#scope-and-methodology-checkpoint) retains the earlier scope/status record. Dated checkpoints retain the evidence and open questions from their revision.
+
+## D63 — tool resolution before each agent starts
+
+2026-12-02 · Revision 36 · **Approved by Sharon for the MVP.** A workflow can start immediately. Just before each agent starts, the execution layer checks every explicitly requested tool and its required scope with that agent's selected adapter. Standalone invocations use the same check. Only a successful check permits the adapter to start the agent session.
+
+The workflow refers to a tool by a Playbook string ID. Every execution adapter implements one `resolve_tool(request)` method. It maps a supported request to the provider binding and reports an explicit error for an unknown tool or a required scope it cannot enforce. The failure identifies the agent, adapter and offending tool or restriction, propagates to the caller, and stops the workflow on its existing failure path. The rejected agent makes zero model calls. Work already completed by earlier agents stands.
+
+| Alternative considered | Disposition and reason |
+|---|---|
+| Check every agent before starting the workflow | Deferred. It could save earlier work when a later adapter is incompatible. Checking at each invocation keeps the MVP independent of a complete workflow plan. The resolver can be called before a session exists, so the same check can be reused later. |
+| Require an adapter method for each tool | Use one resolver so adding an optional tool does not force unrelated adapters to change. Every adapter must explicitly handle requests it cannot fulfill. |
+| Discover incompatibility on first tool use | Checking before the agent starts also covers a declared tool the model never calls. |
+| Add version constraints now | Future option. This decision introduces no version field or compatibility policy. |
+
+D63 extends D26's execution adapter with one required method. D54/D55 still govern construction-time data validation. D60 still governs tool defaults, approval, denial and native enforcement. EventMapper continues to translate observations. Open for M1 are the exact Python request, binding and error types, and the permission scope schema. A tool catalog, native spellings, and an additional mapper ABC have no approval here. M1 specifies the contract, M2 exercises it with the fake, and Stage 05 proves each native mapping. See [M1 acceptance cases](m1-contracts-models/test-cases.md).
+
+The approval applies to the per-agent proposal immediately preceding Sharon's instruction to log it. Milestone boundaries, Atlas navigation and stage status stay the same. Public guides describe executable features and need no update for this design decision.
 
 ## M1 invocation settings and permissions
 
@@ -21,7 +38,7 @@ The [M1 alignment checkpoint](#m1-alignment-checkpoint--2026-11-25) records the 
 
 **Recursive permissions.** The accepted scenario is a project-data boundary: an unattended agent may read the tree rooted at `docs/` and edit only the subtree rooted at `docs/drafts/`. A working directory locates files. A pre-approved edit grants an action. A filesystem restriction must actually cover all enabled routes to project files. An unfulfillable request is rejected explicitly. Native runtime-support files may have provider-specific exceptions which must be documented and assessed against the requested restriction. No model choices, tool spellings or Claude permission patterns are universal SDK identifiers.
 
-**Open schema and compatibility work.** The illustrated bare-name tuples cannot encode recursive access. Candidate: add optional typed read/write project roots inside `PermissionSettings`, with relative paths anchored to the invocation directory and recursive scope. Settle omitted vs empty roots, exact read/edit/write meaning (including create/delete), and whether a scoped approval references a path or a granted operation. Decide how workflows refer to tools across adapters. Claude's `Read` / `Edit` are native example names. Do not introduce a universal tool catalog by implication. The model selection obligation is accepted, its ABC signature remains open. Exact ID string constraints, JSON constructor container types and conversion API, diagnostic detail and C01/Q12 remain to be finalized. The stage/milestone boundaries stand.
+**Open schema and compatibility work.** The illustrated bare-name tuples cannot encode recursive access. Candidate: add optional typed read/write project roots inside `PermissionSettings`, with relative paths anchored to the invocation directory and recursive scope. Settle omitted vs empty roots, exact read/edit/write meaning (including create/delete), and whether a scoped approval references a path or a granted operation. At this December 1 checkpoint, cross-adapter tool identifiers were open. D63 subsequently selected Playbook string IDs. Claude's `Read` / `Edit` are native example names. Do not introduce a universal tool catalog by implication. The model selection obligation is accepted, its ABC signature remains open. Exact ID string constraints, JSON constructor container types and conversion API, diagnostic detail and C01/Q12 remain to be finalized. The stage/milestone boundaries stand.
 
 The [provider comparison and planned acceptance](research/README.md#unattended-filesystem-scenario) records the independent review. M1 verifies representability, M2 exercises deterministic mapping, and Stage 05 must prove native behavior for each supported integration. The complete design/test/plan still awaits approval at a specific commit.
 
@@ -158,9 +175,9 @@ No current PR/merge status is inferred from stale handover prose. The decision r
 |---|---|---|---|
 | Q00 | Where do role logic and provider execution belong? | **Answered** | D03; approved desired folder structure in specifications. |
 | Q01 | Which events and payloads are necessary first? | **Partly answered · D58–D62** | Execution-local IDs and optional evidence are settled. Exact string constraints and native evidence mapping remain. |
-| Q02 | What execution/callback interface, class mechanism and delivery semantics? | **Partly answered · D58–D62** | Request shape, defaults and result/error semantics are settled. The additional model resolver signature is proposed. |
+| Q02 | What execution/callback interface, class mechanism and delivery semantics? | **Partly answered · D58–D63** | Request shape, defaults and result/error semantics are settled. D63 adds the required tool resolver. A separate model resolver signature is still proposed. |
 | Q03 | Which Codex integration surface and Claude SDK mode/version? | **Open** | SDK versus app-server affects streaming, permissions and controls. |
-| Q04 | Which settings are common and which stay provider-specific? | **Partly answered · D58–D62** | Four settings groups and provider-owned model/version and effort mappings are accepted. Scoped permissions and portable tool identification need a precise representation. |
+| Q04 | Which settings are common and which stay provider-specific? | **Partly answered · D58–D63** | Four settings groups, provider-owned model/effort mappings and portable string tool IDs are settled. Finish scoped permissions and exact resolver types. |
 | Q05 | Are interactive permissions and user questions needed in the first scope? | **Answered for MVP · D58–D62** | Unattended: deny calls requiring a human. If a denied action prevents completion, report failure. |
 | Q06 | Which hooks, cancellation, steering and session controls are required? | **Open** | Capability evidence and concrete first use case needed. |
 | Q07 | Reuse a dependency, copy permitted components, or write thin native wrappers? | **Open** | Study the five projects and licenses; no adoption yet. |
@@ -1294,3 +1311,4 @@ This is within M1's existing event-data boundary. No milestone scope delta, guar
 | 33 | 2026-11-25 | D56 approves immutable event snapshots including nested data and preserves schema evolution/future hook responses; BC04 stays Pending. |
 | 34 | 2026-11-26 | D57 consolidates inherited M1 approvals and newer D54–D56, reconciles stale current question summaries, and separates residual choices from design-package preparation. No behavior or scope change. |
 | 35 | 2026-12-01 | D58–D62 record invocation settings, model/effort mapping, unattended scoped permissions, data representation and failure semantics. Field-level gaps and native acceptance are explicit. |
+| 36 | 2026-12-02 | D63 selects portable tool IDs and one required resolver before each agent starts. Whole-workflow checks and version constraints are deferred. |

@@ -2,7 +2,7 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Revision: 35 · Updated: 2026-12-01 · Owner: Sharon
+Revision: 36 · Updated: 2026-12-02 · Owner: Sharon
 Companion: [Decision board](decisions.md)
 
 The [milestone table](README.md#canonical-milestone-and-readiness-index) owns current status. The [M1 alignment checkpoint](decisions.md#m1-alignment-checkpoint--2026-11-25) records resumed detailed design in PR #72; D54 below settles construction-time validation. Dated sections below preserve their original revision context.
@@ -20,11 +20,17 @@ The [milestone table](README.md#canonical-milestone-and-readiness-index) owns cu
 | `ToolSettings` | `available=None` requests provider defaults. An empty tuple requests zero tools. Explicit entries select the tools offered to the runtime. |
 | `PermissionSettings` | `auto_approved` and `disallowed` default to empty tuples. Explicit denial wins. Calls requiring human approval are denied immediately. The workflow receives a failed outcome if blocked work prevents completion. A required access boundary must be enforceable before native work starts. |
 
-The permission model must distinguish a pre-approved call from an enforced read/edit boundary. It must express recursive access to project files, for example reads under `docs/` with edits only under `docs/drafts/`. Exact fields, path rules and cross-provider tool identifiers are open. Native capability checks and enforcement belong to the adapter integration. M1 constructors validate only facts decidable from their data.
+The permission model must distinguish a pre-approved call from an enforced read/edit boundary. It must express recursive access to project files, for example reads under `docs/` with edits only under `docs/drafts/`. D63 selects Playbook string IDs for explicit tool requests. Exact permission fields and path rules remain open. Native capability checks and enforcement belong to the adapter integration. M1 constructors validate only facts decidable from their data.
 
 Request and settings instances can be reused as immutable values. JSON event payloads freeze recursively into read-only copied mappings and tuples and convert to fresh JSON-compatible data. Reject cycles, non-string object keys, non-finite numbers and native objects. IDs are execution-local, missing tool IDs stay absent. With status `completed`, error is absent. Other statuses may carry known errors. Final or partial text is optional. D42 governs the returned result and terminal event.
 
 D62 applies exception notes to secondary cleanup diagnostics and preserves the primary failure. Callbacks are awaited sequentially without an automatic timeout. Cancellation propagates. Existing execution context, logs and traces stay in the integration layer. Hooks, configurable policies, a new context and runtime controls remain deferred.
+
+### Per-agent tool resolution
+
+[D63](decisions.md#d63--tool-resolution-before-each-agent-starts) requires each execution adapter to implement `resolve_tool(request)`, callable before a session exists. The execution layer checks all tools explicitly requested for the current agent, including their mandatory scope. An unknown ID or unsupported restriction raises an error that identifies the agent, adapter and offending request. The rejected invocation never enters `run` or calls a model.
+
+The workflow can start without resolving later agents. In a coder-then-reviewer workflow, the coder can finish before the reviewer's check fails. That error propagates, the workflow stops, and the coder's work remains. A standalone reviewer follows the same rule. Whole-workflow validation and version constraints are deferred. The exact resolver types and scope representation remain detailed-design work.
 
 ## Current M1 baseline — 2026-11-26
 
@@ -179,9 +185,9 @@ The planned distinction is about ownership: role-facing execution evidence versu
 | Question | Missing decision |
 |---|---|
 | Q01 | D58–D62: Execution-local IDs and optional evidence are settled. Exact string constraints and native evidence mapping remain. |
-| Q02 | D58–D62: Request shape, defaults and result/error semantics are settled. The additional model resolver signature is proposed. |
+| Q02 | D58–D63: Request shape, defaults, result/error semantics and the required tool resolver are settled. The additional model resolver signature is proposed. |
 | Q03 | Codex transport/SDK and supported version; Claude SDK mode/version. |
-| Q04 | D58–D62: Four settings groups and provider-owned model/version and effort mappings are accepted. Scoped permissions and portable tool identification need a precise representation. |
+| Q04 | D58–D63: Four settings groups and provider-owned model/version and effort mappings are accepted. D63 settles portable string IDs and per-agent checks. Scoped permission fields and resolver types still need a precise representation. |
 | Q05 | D58–D62: Unattended: deny calls requiring a human. If a denied action prevents completion, report failure. |
 | Q06 | Hooks, interruption/cancellation, steering and session reuse scope. |
 | Q07 | Which reference project's code or dependency, if any, to adopt. |
@@ -493,3 +499,4 @@ D54/D55 validation and construction errors remain unchanged. Preserving accepted
 | 33 | 2026-11-25 | D56 approves immutable event snapshots including nested data and preserves schema evolution/future hook responses; BC04 stays Pending. |
 | 34 | 2026-11-26 | D57 reconciles current M1 approval/open-choice summaries with D16–D56 and the focused design package; historical reasoning and all boundaries preserved. |
 | 35 | 2026-12-01 | D58–D62 synchronize the four settings classes, defaults, recursive permission requirement, immutable data and failure rules. |
+| 36 | 2026-12-02 | D63 selects portable tool IDs and one required resolver before each agent starts. Whole-workflow checks and version constraints are deferred. |

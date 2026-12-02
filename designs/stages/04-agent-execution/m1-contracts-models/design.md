@@ -4,12 +4,13 @@ This is a design working document. [Stage-wide approved choices](../decisions.md
 
 ## Goal and ownership
 
-M1 makes incomplete concrete implementations detectable and makes event/request/result data importable independently of CrewAI, Langfuse and native SDKs. The application agent implements `Agent.handle_event`. A concrete adapter later implements `ExecutionAdapter.run`, and a concrete mapper later implements `EventMapper.map`. A common harness will compose their behavior in M2. Native provider types remain inside adapters.
+M1 makes incomplete concrete implementations detectable and makes event/request/result data importable independently of CrewAI, Langfuse and native SDKs. The application agent implements `Agent.handle_event`. A concrete adapter later implements `ExecutionAdapter.resolve_tool` and `ExecutionAdapter.run`, and a concrete mapper later implements `EventMapper.map`. A common harness will compose their behavior in M2. Native provider types remain inside adapters.
 
 | Approved contract | M1 responsibility | Source |
 |---|---|---|
 | `Agent.handle_event(event: AgentEvent) -> None` | Required async role method. An explicit no-op is permitted. | D24–D26 |
 | `ExecutionAdapter.run(request: ExecutionRequest, *, on_event: EventHandler) -> ExecutionResult` | Required async adapter method. | D26 |
+| `ExecutionAdapter.resolve_tool(request)` | Required before session start for each explicitly requested tool and scope. Exact request, binding and error declarations are open. | [D63](../decisions.md#d63--tool-resolution-before-each-agent-starts) |
 | `EventMapper.map(native_message) -> list[AgentEvent]` | Required mapper method, generic over native message type. | D26 |
 | `EventHandler` | `Callable[[AgentEvent], Awaitable[None]]` signature. | D25/D26 |
 
@@ -51,16 +52,18 @@ M1 does not construct a harness, fake/provider adapter, demo role, workflow or r
 
 ## Invocation contract
 
-[D58–D62](../decisions.md#m1-invocation-settings-and-permissions) and the [specification](../specifications.md#m1-invocation-contract) define the behavior. A caller may supply just the task. Each default settings object is constructed independently. The four nested groups describe model, system, tools and permissions for that invocation. SDK imports and provider-specific mapping tables stay in later concrete adapters. Each adapter supplies its own mapping. The Python method declaration for that obligation is still proposed.
+[D58–D62](../decisions.md#m1-invocation-settings-and-permissions) and the [specification](../specifications.md#m1-invocation-contract) define the behavior. A caller may supply just the task. Each default settings object is constructed independently. The four nested groups describe model, system, tools and permissions for that invocation. SDK imports and provider-specific mapping tables stay in later concrete adapters. Each adapter supplies its own mapping. The Python declaration for model resolution remains proposed. Tool resolution uses the separate required method accepted in D63.
 
 Example request, in words: read a nested file under the docs root and edit a file under its drafts subdirectory without a human prompt. A tool-availability tuple, an approval list and the working directory do not fully represent this request. The shared contract must carry the requested file scope and report an unsupported mandatory restriction before the provider starts. [Cross-runtime evidence and acceptance fixtures](../research/README.md#unattended-filesystem-scenario).
+
+For each invocation, resolve every declared tool before calling `run`. With a valid coder followed by a reviewer requesting an unsupported tool, the coder completes, the resolver rejects the reviewer, and the error stops the workflow. An unsupported scope on a known tool follows the same path. See the [specification](../specifications.md#per-agent-tool-resolution) for diagnostics and the standalone case. M1 specifies signatures and behavior. M2 verifies dispatch order with the fake.
 
 ## Open contract choices
 
 | Owner | Work before design lock |
 |---|---|
-| M1 permission design | Select typed recursive read/edit scopes inside PermissionSettings. Define anchoring, omitted/empty scope, create/delete meaning, tool identification and how path-scoped approvals compose with hard limits. |
-| M1 contract design | Decide whether model resolution needs an additional public abstract method and its exact signature, finish ID constraints, JSON constructor types/conversion helper and diagnostic assertions. Apply D58–D62 defaults and D54/D55 validation. |
+| M1 permission design | Select typed recursive read/edit scopes inside PermissionSettings. Define anchoring, omitted/empty scope, create/delete meaning and how path-scoped approvals compose with hard limits. |
+| M1 contract design | Decide whether model resolution needs an additional public abstract method and its exact signature, finish the tool request/binding/error declarations, ID constraints, JSON constructor types/conversion helper and diagnostic assertions. Apply D58–D62 defaults and D54/D55 validation. |
 | M1 design owner | Present precise C01/Q12 guarded ownership/placement changes, exact paths, tests and implementation steps. Reconcile requirements → decisions → assertions at a candidate commit for Sharon's approval. |
 | M2 / Stage 05 | M2 verifies fake execution, sequence, cleanup notes and result identity. Each native integration later proves actual permissions, evidence mapping and unattended operation. |
 

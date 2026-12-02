@@ -24,4 +24,6 @@ This package is a focused design proposal based on Stage 04 PR #45 at `b9d912fa5
 
 **Current decisions (2026-12-01).** [D58–D62](../decisions.md#m1-invocation-settings-and-permissions) record one request with four frozen settings groups, model/effort defaults, unattended permissions and recursive access requirements. D54–D56 validation/immutability still apply. See the [current design](design.md) and the [runtime comparison](../research/README.md#unattended-filesystem-scenario).
 
-**Next action.** Close the exact scoped permission representation and portable tool selection, decide the proposed model resolver signature and reconcile C01/Q12 before presenting the design, tests and plan at one candidate SHA.
+**2026-12-02.** [D63](../decisions.md#d63--tool-resolution-before-each-agent-starts) settles portable string tool IDs, one required resolver and validation just before each agent starts.
+
+**Next action.** Close the scoped permission representation and exact tool request/binding/error types, decide the proposed model resolver signature and reconcile C01/Q12 before presenting the design, tests and plan at one candidate SHA.

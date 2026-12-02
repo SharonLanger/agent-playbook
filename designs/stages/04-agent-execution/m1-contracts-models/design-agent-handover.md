@@ -2,7 +2,11 @@
 
 Start with [README.md](README.md) and its complete reading order. This brief is a navigation aid. The Stage 04 specification and decision board are the authoritative record of what Sharon accepted. Read them in full before editing. Do not infer approval from earlier examples or this draft.
 
-## Current continuation point — 2026-12-01
+## Current continuation point — 2026-12-02
+
+Start with [D63](../decisions.md#d63--tool-resolution-before-each-agent-starts) and the [current action list](design.md#open-contract-choices). Tool IDs are portable strings. Each adapter must resolve the current agent's requests before its session starts. The next policy choice is how to represent recursive access in PermissionSettings. Prepare the resolver's request, binding and error declarations with that schema. Model resolution is a separate open API question.
+
+## Earlier continuation point — 2026-12-01
 
 Start with [D58–D62](../decisions.md#m1-invocation-settings-and-permissions), the [specification](../specifications.md#m1-invocation-contract) and the [provider review](../research/README.md#unattended-filesystem-scenario). Use the [open contract choices in M1](design.md#open-contract-choices) as the active action list. The previously illustrated tool-name tuples do not express an exclusive path boundary. Bring back a minimal schema for read/edit scope and tool identifiers, plus the proposed resolver declaration. Native enforcement evidence belongs in Stage 05.
 
@@ -31,14 +35,14 @@ Design a small, enforceable typed contract that lets application agents consume 
 ## Required design work
 
 1. Make the accepted interfaces, event fields, result and statuses precise. Resolve only remaining field meaning, validation, identity and serialization choices needed to build M1.
-2. Specify the smallest useful `ExecutionRequest`, settings and permission data. Distinguish available tools, automatic approval and disallowed tools where applicable. State the outcome when a requested setting cannot be guaranteed by an adapter. Use the four accepted settings groups and their defaults. Resolve the scoped access representation and provider naming.
+2. Specify the smallest useful `ExecutionRequest`, settings and permission data. Distinguish available tools, automatic approval and disallowed tools where applicable. State the outcome when a requested setting cannot be guaranteed by an adapter. Use the four accepted settings groups and their defaults. Resolve the scoped access representation and exact resolver types using D63.
 3. Define contract-level error and cleanup promises consistent with D42–D49. Assign harness implementation to M2. Do not claim that M1 has working execution or provider enforcement.
 4. For C01/Q12, show Sharon the exact proposed changes to guarded [architecture](../../../architecture.md) and [project structure](../../../project-structure.md) before changing their approved meaning. Native message mapping belongs to execution, while observability has its own telemetry role.
 5. Tie every M1 requirement and decision to behavior in [design.md](design.md), meaningful assertions in [test-cases.md](test-cases.md) and a bounded [implementation-plan.md](implementation-plan.md). Show open choices and any necessary scope change explicitly before a lock.
 
 ## Decisions to bring to Sharon
 
-Use [D58–D62](../decisions.md#m1-invocation-settings-and-permissions) and the current M1 action list. Preserve the earlier [seven-part checkpoint](../decisions.md#seven-item-remaining-work-list-reconciled) as history.
+Use [D58–D62](../decisions.md#m1-invocation-settings-and-permissions), [D63](../decisions.md#d63--tool-resolution-before-each-agent-starts), and the current M1 action list. Preserve the earlier [seven-part checkpoint](../decisions.md#seven-item-remaining-work-list-reconciled) as history.
 
 Propose concrete minimal choices with reasons and alternatives, one topic at a time. Start with the filesystem scope representation. Explain a newly discovered contradiction before changing an approval. Detailed paths, meaningful tests, checks and traceability are work for the design agent to prepare; they are not seven new product decisions for Sharon. P13/BC04 blocking hooks and P14 cancellation/control ideas remain proposals. If adding them to M1, use the pending boundary-change process and obtain explicit approval.
 
