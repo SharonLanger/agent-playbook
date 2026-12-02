@@ -2,7 +2,7 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Revision: 36 · Updated: 2026-12-02 · Owner: Sharon
+Revision: 37 · Updated: 2026-12-02 · Owner: Sharon
 Companion: [Decision board](decisions.md)
 
 The [milestone table](README.md#canonical-milestone-and-readiness-index) owns current status. The [M1 alignment checkpoint](decisions.md#m1-alignment-checkpoint--2026-11-25) records resumed detailed design in PR #72; D54 below settles construction-time validation. Dated sections below preserve their original revision context.
@@ -17,7 +17,7 @@ The [milestone table](README.md#canonical-milestone-and-readiness-index) owns cu
 | `ExecutionSettings` | Four frozen dataclass groups, each available by default. A role can reuse the same settings for different tasks. |
 | `ModelSettings` | Independent `tier` and `effort`, both low/medium/high, both default medium. Adapter owns the native model/version and effort mapping. No MVP overrides. |
 | `SystemSettings` | Optional `working_directory` and `additional_instructions`. Default to the caller's current directory at execution and retain provider instructions. Supplied instructions supplement them. A directory alone grants no confinement guarantee. |
-| `ToolSettings` | `available=None` requests provider defaults. An empty tuple requests zero tools. Explicit entries select the tools offered to the runtime. |
+| `ToolSettings` | `available=None` requests provider defaults. An empty tuple requests zero tools. Explicit entries are frozen `ToolRequest` objects passed individually to the selected adapter. |
 | `PermissionSettings` | `auto_approved` and `disallowed` default to empty tuples. Explicit denial wins. Calls requiring human approval are denied immediately. The workflow receives a failed outcome if blocked work prevents completion. A required access boundary must be enforceable before native work starts. |
 
 The permission model must distinguish a pre-approved call from an enforced read/edit boundary. It must express recursive access to project files, for example reads under `docs/` with edits only under `docs/drafts/`. D63 selects Playbook string IDs for explicit tool requests. Exact permission fields and path rules remain open. Native capability checks and enforcement belong to the adapter integration. M1 constructors validate only facts decidable from their data.
@@ -30,7 +30,31 @@ D62 applies exception notes to secondary cleanup diagnostics and preserves the p
 
 [D63](decisions.md#d63--tool-resolution-before-each-agent-starts) requires each execution adapter to implement `resolve_tool(request)`, callable before a session exists. The execution layer checks all tools explicitly requested for the current agent, including their mandatory scope. An unknown ID or unsupported restriction raises an error that identifies the agent, adapter and offending request. The rejected invocation never enters `run` or calls a model.
 
-The workflow can start without resolving later agents. In a coder-then-reviewer workflow, the coder can finish before the reviewer's check fails. That error propagates, the workflow stops, and the coder's work remains. A standalone reviewer follows the same rule. Whole-workflow validation and version constraints are deferred. The exact resolver types and scope representation remain detailed-design work.
+The workflow can start without resolving later agents. In a coder-then-reviewer workflow, the coder can finish before the reviewer's check fails. That error propagates, the workflow stops, and the coder's work remains. A standalone reviewer follows the same rule. Whole-workflow validation and version constraints are deferred. D64 defines the resolver input. Its return and failure types and the exact permission scope representation remain open.
+
+### Shared tool request
+
+[D64](decisions.md#d64--one-toolrequest-from-settings-to-resolution) selects this Python contract for explicit tool configuration and for the input to `resolve_tool`:
+
+```python
+@dataclass(frozen=True)
+class ToolRequest:
+    tool_id: str
+    values: tuple[str, ...] | None = None
+```
+
+For example, a reviewer can reuse one configuration across tasks:
+
+```python
+review_settings = ExecutionSettings(
+    tools=ToolSettings(
+        available=(ToolRequest("read_file", ("README.md", "docs/**")),)
+    )
+)
+request = ExecutionRequest(task="Review docs/design.md", settings=review_settings)
+```
+
+The harness passes each configured entry directly to the adapter. The adapter returns its binding or rejects the request under D63. A tool can receive `ToolRequest("run_tests")`, whose values default to `None`. The tool defines how it handles those values. Here `read_file`, the paths and `run_tests` illustrate the data shape. The detailed file-access policy remains open. At the collection level, `available=None` and `available=()` retain D60's provider-default and zero-tools meanings.
 
 ## Current M1 baseline — 2026-11-26
 
@@ -187,7 +211,7 @@ The planned distinction is about ownership: role-facing execution evidence versu
 | Q01 | D58–D62: Execution-local IDs and optional evidence are settled. Exact string constraints and native evidence mapping remain. |
 | Q02 | D58–D63: Request shape, defaults, result/error semantics and the required tool resolver are settled. The additional model resolver signature is proposed. |
 | Q03 | Codex transport/SDK and supported version; Claude SDK mode/version. |
-| Q04 | D58–D63: Four settings groups and provider-owned model/version and effort mappings are accepted. D63 settles portable string IDs and per-agent checks. Scoped permission fields and resolver types still need a precise representation. |
+| Q04 | D58–D63: Four settings groups and provider-owned model/version and effort mappings are accepted. D63 settles portable string IDs and per-agent checks. D64 fixes the input to ToolRequest. Scoped permission fields and the return and failure types still need a precise representation. |
 | Q05 | D58–D62: Unattended: deny calls requiring a human. If a denied action prevents completion, report failure. |
 | Q06 | Hooks, interruption/cancellation, steering and session reuse scope. |
 | Q07 | Which reference project's code or dependency, if any, to adopt. |
@@ -500,3 +524,4 @@ D54/D55 validation and construction errors remain unchanged. Preserving accepted
 | 34 | 2026-11-26 | D57 reconciles current M1 approval/open-choice summaries with D16–D56 and the focused design package; historical reasoning and all boundaries preserved. |
 | 35 | 2026-12-01 | D58–D62 synchronize the four settings classes, defaults, recursive permission requirement, immutable data and failure rules. |
 | 36 | 2026-12-02 | D63 selects portable tool IDs and one required resolver before each agent starts. Whole-workflow checks and version constraints are deferred. |
+| 37 | 2026-12-02 | D64 locks the frozen ToolRequest shared by tool settings and adapter resolution. |

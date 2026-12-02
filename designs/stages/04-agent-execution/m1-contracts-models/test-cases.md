@@ -22,6 +22,8 @@ These are test-design scenarios for the contracts. Final IDs, expected values an
 
 **M1-T16 · D63.** A test adapter that implements `run` alone remains abstract. A complete test adapter can resolve a supported string ID with its scope before any session exists. The contract cases cover a supported request, an unknown ID, and a known ID with an unsupported required scope. Finish the exact signature and error assertions with the M1 types.
 
+**M1-T17 · D64.** Construct and reuse execution settings with `ToolRequest("read_file", ("README.md", "docs/**"))`. Verify that the stored entry exposes its ID and ordered tuple, that mutation is rejected, and that an omitted `values` gives `None`. Pass the configured entry directly to a test adapter's resolver. Its input has the agreed type and values. For M2, a recording fake verifies that the harness passes that configured entry to the resolver before `run`. File patterns here are example values, separate from permission enforcement.
+
 **M2 follow-through for D63.** Run two sequential standalone invocations through the shared harness/fake. Record that the first completes and its output remains. Give the second one supported request followed by an unsupported one. Assert zero calls to the second adapter's `run`, zero model calls and a propagated diagnostic identifying the agent, adapter and failed tool or scope. Repeat with a known tool and an unsupported restriction. This verifies the per-agent gate independently of CrewAI.
 
 M1-T05/T08/T09 specify approved validation behavior. D55 fixes exception classes and required message content; the exact field matrix and remaining diagnostic assertions must be completed before design lock; this update is not implementation/test execution evidence.

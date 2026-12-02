@@ -2,10 +2,25 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Revision: 36 · Updated: 2026-12-02 · Owner: Sharon
+Revision: 37 · Updated: 2026-12-02 · Owner: Sharon
 Companion: [Specifications](specifications.md)
 
 The [M1 alignment checkpoint](#m1-alignment-checkpoint--2026-11-25) records the resumed detailed design in PR #72. The [November 21 checkpoint](#scope-and-methodology-checkpoint) retains the earlier scope/status record. Dated checkpoints retain the evidence and open questions from their revision.
+
+## D64 — one ToolRequest from settings to resolution
+
+2026-12-02 · Revision 37 · **Approved.** Sharon asked for one representation when configuring an agent and when resolving its tools. He approved the frozen dataclass shown in the reviewer example and asked to lock that choice.
+
+An explicit entry in `ToolSettings.available` is a `ToolRequest(tool_id: str, values: tuple[str, ...] | None = None)`. The harness passes that configured entry directly to `ExecutionAdapter.resolve_tool(request)` before the agent starts (D63). Each tool defines the meaning of its values. They describe the invocation's tool configuration. The model supplies arguments to an actual tool call later. D60 still distinguishes tool availability, automatic approval and access enforcement.
+
+| Alternative discussed | Reason for the choice |
+|---|---|
+| Positional pair or dictionary keyed by tool ID | Named, typed fields make one entry readable to workflow and adapter authors and remove the need for an intermediate conversion. |
+| A dedicated request class for every tool | A single class covers the current configuration. A future tool with named options or additional validation could introduce a specialized request at the same call site. |
+
+**Still open.** Per-tool behavior for omitted or empty values, exact filesystem patterns and operation/approval semantics, and the resolver's return and failure types. The model resolver is a separate decision. The example uses an immutable tuple in Python. It selects no YAML syntax, list-input overload, tool catalog or provider mapping. This approval applies to the request type within M1. The full design/test/plan remains draft. See the [specification](specifications.md#shared-tool-request) and [planned acceptance](m1-contracts-models/test-cases.md).
+
+Changed Markdown references, the Python examples and M1-T17 traceability were checked. Atlas reported the stale generated index already recorded for D63. This decision changes design prose only and keeps the existing Atlas entries and public product documentation applicable.
 
 ## D63 — tool resolution before each agent starts
 
@@ -20,7 +35,7 @@ The workflow refers to a tool by a Playbook string ID. Every execution adapter i
 | Discover incompatibility on first tool use | Checking before the agent starts also covers a declared tool the model never calls. |
 | Add version constraints now | Future option. This decision introduces no version field or compatibility policy. |
 
-D63 extends D26's execution adapter with one required method. D54/D55 still govern construction-time data validation. D60 still governs tool defaults, approval, denial and native enforcement. EventMapper continues to translate observations. Open for M1 are the exact Python request, binding and error types, and the permission scope schema. A tool catalog, native spellings, and an additional mapper ABC have no approval here. M1 specifies the contract, M2 exercises it with the fake, and Stage 05 proves each native mapping. See [M1 acceptance cases](m1-contracts-models/test-cases.md).
+D63 extends D26's execution adapter with one required method. D54/D55 still govern construction-time data validation. D60 still governs tool defaults, approval, denial and native enforcement. EventMapper continues to translate observations. At this checkpoint the request, binding, error and permission scope types were open. D64 subsequently settled the input request. A tool catalog, native spellings, and an additional mapper ABC have no approval here. M1 specifies the contract, M2 exercises it with the fake, and Stage 05 proves each native mapping. See [M1 acceptance cases](m1-contracts-models/test-cases.md).
 
 The approval applies to the per-agent proposal immediately preceding Sharon's instruction to log it. Milestone boundaries, Atlas navigation and stage status stay the same. Public guides describe executable features and need no update for this design decision.
 
@@ -177,7 +192,7 @@ No current PR/merge status is inferred from stale handover prose. The decision r
 | Q01 | Which events and payloads are necessary first? | **Partly answered · D58–D62** | Execution-local IDs and optional evidence are settled. Exact string constraints and native evidence mapping remain. |
 | Q02 | What execution/callback interface, class mechanism and delivery semantics? | **Partly answered · D58–D63** | Request shape, defaults and result/error semantics are settled. D63 adds the required tool resolver. A separate model resolver signature is still proposed. |
 | Q03 | Which Codex integration surface and Claude SDK mode/version? | **Open** | SDK versus app-server affects streaming, permissions and controls. |
-| Q04 | Which settings are common and which stay provider-specific? | **Partly answered · D58–D63** | Four settings groups, provider-owned model/effort mappings and portable string tool IDs are settled. Finish scoped permissions and exact resolver types. |
+| Q04 | Which settings are common and which stay provider-specific? | **Partly answered · D58–D63** | Four settings groups, provider-owned model/effort mappings and portable string tool IDs are settled. D64 settles the shared ToolRequest input. Finish scoped permissions and the resolver’s return and failure types. |
 | Q05 | Are interactive permissions and user questions needed in the first scope? | **Answered for MVP · D58–D62** | Unattended: deny calls requiring a human. If a denied action prevents completion, report failure. |
 | Q06 | Which hooks, cancellation, steering and session controls are required? | **Open** | Capability evidence and concrete first use case needed. |
 | Q07 | Reuse a dependency, copy permitted components, or write thin native wrappers? | **Open** | Study the five projects and licenses; no adoption yet. |
@@ -1312,3 +1327,4 @@ This is within M1's existing event-data boundary. No milestone scope delta, guar
 | 34 | 2026-11-26 | D57 consolidates inherited M1 approvals and newer D54–D56, reconciles stale current question summaries, and separates residual choices from design-package preparation. No behavior or scope change. |
 | 35 | 2026-12-01 | D58–D62 record invocation settings, model/effort mapping, unattended scoped permissions, data representation and failure semantics. Field-level gaps and native acceptance are explicit. |
 | 36 | 2026-12-02 | D63 selects portable tool IDs and one required resolver before each agent starts. Whole-workflow checks and version constraints are deferred. |
+| 37 | 2026-12-02 | D64 locks the frozen ToolRequest shared by tool settings and adapter resolution. |

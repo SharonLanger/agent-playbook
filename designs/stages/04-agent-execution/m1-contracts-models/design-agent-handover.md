@@ -2,7 +2,11 @@
 
 Start with [README.md](README.md) and its complete reading order. This brief is a navigation aid. The Stage 04 specification and decision board are the authoritative record of what Sharon accepted. Read them in full before editing. Do not infer approval from earlier examples or this draft.
 
-## Current continuation point — 2026-12-02
+## Current continuation point — ToolRequest
+
+[D64](../decisions.md#d64--one-toolrequest-from-settings-to-resolution) settles the input shape for settings and resolution. The [specification](../specifications.md#shared-tool-request) shows the reviewer's execution request. Continue the data-details discussion with the remaining string constraints on event identifiers (Q01). Keep per-tool permission semantics, resolver return and failure types and the model resolver declaration on the [open list](design.md#open-contract-choices).
+
+## Earlier continuation point — per-agent resolution, 2026-12-02
 
 Start with [D63](../decisions.md#d63--tool-resolution-before-each-agent-starts) and the [current action list](design.md#open-contract-choices). Tool IDs are portable strings. Each adapter must resolve the current agent's requests before its session starts. The next policy choice is how to represent recursive access in PermissionSettings. Prepare the resolver's request, binding and error declarations with that schema. Model resolution is a separate open API question.
 
@@ -42,7 +46,7 @@ Design a small, enforceable typed contract that lets application agents consume 
 
 ## Decisions to bring to Sharon
 
-Use [D58–D62](../decisions.md#m1-invocation-settings-and-permissions), [D63](../decisions.md#d63--tool-resolution-before-each-agent-starts), and the current M1 action list. Preserve the earlier [seven-part checkpoint](../decisions.md#seven-item-remaining-work-list-reconciled) as history.
+Use [D58–D62](../decisions.md#m1-invocation-settings-and-permissions), [D63](../decisions.md#d63--tool-resolution-before-each-agent-starts), [D64](../decisions.md#d64--one-toolrequest-from-settings-to-resolution), and the current M1 action list. Preserve the earlier [seven-part checkpoint](../decisions.md#seven-item-remaining-work-list-reconciled) as history.
 
 Propose concrete minimal choices with reasons and alternatives, one topic at a time. Start with the filesystem scope representation. Explain a newly discovered contradiction before changing an approval. Detailed paths, meaningful tests, checks and traceability are work for the design agent to prepare; they are not seven new product decisions for Sharon. P13/BC04 blocking hooks and P14 cancellation/control ideas remain proposals. If adding them to M1, use the pending boundary-change process and obtain explicit approval.
 

@@ -10,7 +10,7 @@ M1 makes incomplete concrete implementations detectable and makes event/request/
 |---|---|---|
 | `Agent.handle_event(event: AgentEvent) -> None` | Required async role method. An explicit no-op is permitted. | D24–D26 |
 | `ExecutionAdapter.run(request: ExecutionRequest, *, on_event: EventHandler) -> ExecutionResult` | Required async adapter method. | D26 |
-| `ExecutionAdapter.resolve_tool(request)` | Required before session start for each explicitly requested tool and scope. Exact request, binding and error declarations are open. | [D63](../decisions.md#d63--tool-resolution-before-each-agent-starts) |
+| `ExecutionAdapter.resolve_tool(request: ToolRequest)` | Required before session start. D64 defines the frozen input shared with tool settings. Binding and error declarations remain open. | [D63](../decisions.md#d63--tool-resolution-before-each-agent-starts) |
 | `EventMapper.map(native_message) -> list[AgentEvent]` | Required mapper method, generic over native message type. | D26 |
 | `EventHandler` | `Callable[[AgentEvent], Awaitable[None]]` signature. | D25/D26 |
 
@@ -58,12 +58,16 @@ Example request, in words: read a nested file under the docs root and edit a fil
 
 For each invocation, resolve every declared tool before calling `run`. With a valid coder followed by a reviewer requesting an unsupported tool, the coder completes, the resolver rejects the reviewer, and the error stops the workflow. An unsupported scope on a known tool follows the same path. See the [specification](../specifications.md#per-agent-tool-resolution) for diagnostics and the standalone case. M1 specifies signatures and behavior. M2 verifies dispatch order with the fake.
 
+### ToolRequest in the invocation
+
+[D64](../decisions.md#d64--one-toolrequest-from-settings-to-resolution) approves one frozen dataclass with a string `tool_id` and `values: tuple[str, ...] | None = None`. Use the [reviewer settings example](../specifications.md#shared-tool-request) when implementing the contract. An explicit entry in `request.settings.tools.available` goes directly to `resolve_tool`. A future specialized tool can keep this call site and introduce typed options if needed.
+
 ## Open contract choices
 
 | Owner | Work before design lock |
 |---|---|
 | M1 permission design | Select typed recursive read/edit scopes inside PermissionSettings. Define anchoring, omitted/empty scope, create/delete meaning and how path-scoped approvals compose with hard limits. |
-| M1 contract design | Decide whether model resolution needs an additional public abstract method and its exact signature, finish the tool request/binding/error declarations, ID constraints, JSON constructor types/conversion helper and diagnostic assertions. Apply D58–D62 defaults and D54/D55 validation. |
+| M1 contract design | Decide whether model resolution needs an additional public abstract method and its exact signature, finish the tool binding/error declarations, ID constraints, JSON constructor types/conversion helper and diagnostic assertions. Apply D58–D62 defaults and D54/D55 validation. |
 | M1 design owner | Present precise C01/Q12 guarded ownership/placement changes, exact paths, tests and implementation steps. Reconcile requirements → decisions → assertions at a candidate commit for Sharon's approval. |
 | M2 / Stage 05 | M2 verifies fake execution, sequence, cleanup notes and result identity. Each native integration later proves actual permissions, evidence mapping and unattended operation. |
 

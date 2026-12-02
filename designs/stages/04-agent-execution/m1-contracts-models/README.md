@@ -26,4 +26,6 @@ This package is a focused design proposal based on Stage 04 PR #45 at `b9d912fa5
 
 **2026-12-02.** [D63](../decisions.md#d63--tool-resolution-before-each-agent-starts) settles portable string tool IDs, one required resolver and validation just before each agent starts.
 
-**Next action.** Close the scoped permission representation and exact tool request/binding/error types, decide the proposed model resolver signature and reconcile C01/Q12 before presenting the design, tests and plan at one candidate SHA.
+[D64](../decisions.md#d64--one-toolrequest-from-settings-to-resolution) locks the single frozen ToolRequest used by settings and the resolver.
+
+**Remaining before approval.** Settle the scoped permission semantics and tool binding/error types, decide the proposed model resolver signature and reconcile C01/Q12 before presenting the design, tests and plan at one candidate SHA.
