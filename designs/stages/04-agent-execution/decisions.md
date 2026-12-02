@@ -2,10 +2,20 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Revision: 39 · Updated: 2026-12-02 · Owner: Sharon
+Revision: 40 · Updated: 2026-12-02 · Owner: Sharon
 Companion: [Specifications](specifications.md)
 
 The [M1 alignment checkpoint](#m1-alignment-checkpoint--2026-11-25) records the resumed detailed design in PR #72. The [November 21 checkpoint](#scope-and-methodology-checkpoint) retains the earlier scope/status record. Dated checkpoints retain the evidence and open questions from their revision.
+
+## D67 — default read scope
+
+2026-12-02 · Revision 40 · **Approved.** Sharon chose a useful default for an explicitly selected `read_file` tool and accepted the distinction between omitted and empty values.
+
+- `ToolRequest("read_file")` and `ToolRequest("read_file", None)` request recursive reads under the invocation's effective working directory. Use `SystemSettings.working_directory` when configured. Otherwise use the Playbook process's current working directory at invocation start.
+- `ToolRequest("read_file", ())` grants this tool zero readable paths. An adapter that cannot honor the requested scope rejects the invocation before the agent starts (D63).
+- Requiring explicit paths for every read would make a common reviewer setup more verbose. Treating an empty tuple as the default would silently broaden an explicitly empty grant. The directory default applies to this tool. D60 still governs the available tool collection, approvals and denials.
+
+This decision leaves the syntax of explicit path patterns and the meaning of edit, create and delete open. M1 represents the two requests; later adapter integration verifies the effective access. [Specification](specifications.md#default-read-scope) and [planned tests](m1-contracts-models/test-cases.md).
 
 ## D66 — JSON containers for event payloads
 
@@ -36,7 +46,7 @@ An explicit entry in `ToolSettings.available` is a `ToolRequest(tool_id: str, va
 | Positional pair or dictionary keyed by tool ID | Named, typed fields make one entry readable to workflow and adapter authors and remove the need for an intermediate conversion. |
 | A dedicated request class for every tool | A single class covers the current configuration. A future tool with named options or additional validation could introduce a specialized request at the same call site. |
 
-**Still open.** Per-tool behavior for omitted or empty values, exact filesystem patterns and operation/approval semantics, and the resolver's return and failure types. The model resolver is a separate decision. The example uses an immutable tuple in Python. It selects no YAML syntax, list-input overload, tool catalog or provider mapping. This approval applies to the request type within M1. The full design/test/plan remains draft. See the [specification](specifications.md#shared-tool-request) and [planned acceptance](m1-contracts-models/test-cases.md).
+**Open at D64.** D67 subsequently settles omitted and empty values for `read_file`. Other tools' defaults, explicit filesystem patterns, operation/approval semantics and the resolver's return and failure types remain open. The model resolver is a separate decision. The example uses an immutable tuple in Python. It selects no YAML syntax, list-input overload, tool catalog or provider mapping. This approval applies to the request type within M1. The full design/test/plan remains draft. See the [specification](specifications.md#shared-tool-request) and [planned acceptance](m1-contracts-models/test-cases.md).
 
 Changed Markdown references, the Python examples and M1-T17 traceability were checked. Atlas reported the stale generated index already recorded for D63. This decision changes design prose only and keeps the existing Atlas entries and public product documentation applicable.
 
@@ -236,7 +246,7 @@ New questions from the MVP clarification:
 | ID | Question | Status | Answer / next evidence |
 |---|---|---|---|
 | Q17 | What exactly must the harness log, and through which existing integration? | **Open** | D12 requires logging. Propose normalized execution events/results first; CLI-equivalent raw diagnostics, retention and export-failure policy need scope. |
-| Q18 | Is coder read/edit plus reviewer read the initial scenario, and what enforces it? | **Partly answered · D58–D62** | Recursive read/edit project-file scenario accepted. Specify path semantics and prove native enforcement at integration. |
+| Q18 | Is coder read/edit plus reviewer read the initial scenario, and what enforces it? | **Partly answered · D60/D67** | D67 answers omitted and empty read scopes. Explicit path patterns, edit operations and native enforcement evidence remain. |
 | Q19 | Accept the expanded tree and shared harness wrapper? | **Answered** | D14 accepts the displayed tree and module responsibilities. Exact call/error/payload semantics remain open. |
 | Q20 | Are concrete native event mappers deferred along with real adapters? | **Answered by D29** | Native SDK integration includes its concrete adapter and mapper later; the fake mapper belongs to the foundation. Earlier open status is retained in historical sections/snapshots. |
 | Q21 | Does TextProduced mean the end of a turn/execution? | **Answered — proposed semantics clarified** | No. It represents a completed text unit; several may occur around tool calls before ExecutionFinished. P01 remains an unapproved event schema. |
@@ -1348,3 +1358,4 @@ This is within M1's existing event-data boundary. No milestone scope delta, guar
 | 37 | 2026-12-02 | D64 locks the frozen ToolRequest shared by tool settings and adapter resolution. |
 | 38 | 2026-12-02 | D65 defines nonblank, verbatim event identifiers and assigns validation to event construction. |
 | 39 | 2026-12-02 | D66 selects dict/list input for event payloads. The provider mapper converts native tuples. |
+| 40 | 2026-12-02 | D67 sets recursive working-directory reads for omitted read_file values and zero paths for an empty tuple. |

@@ -4,7 +4,7 @@ Start with [README.md](README.md) and its complete reading order. This brief is 
 
 ## Current continuation point — ToolRequest
 
-[D64](../decisions.md#d64--one-toolrequest-from-settings-to-resolution) settles the input shape for settings and resolution. The [specification](../specifications.md#shared-tool-request) shows the reviewer's execution request. [D65](../decisions.md#d65--event-identifier-validation) settles event ID string constraints. [D66](../specifications.md#event-payload-containers) settles constructor containers. Remaining data details include the export helper declaration and validation diagnostics. Keep per-tool permission semantics, resolver return and failure types and the model resolver declaration on the [open list](design.md#open-contract-choices).
+[D64](../decisions.md#d64--one-toolrequest-from-settings-to-resolution) settles the input shape for settings and resolution. The [specification](../specifications.md#shared-tool-request) shows the reviewer's execution request. [D65](../decisions.md#d65--event-identifier-validation) settles event ID string constraints. [D66](../specifications.md#event-payload-containers) settles constructor containers. Remaining data details include the export helper declaration and validation diagnostics. [D67](../specifications.md#default-read-scope) settles omitted and empty read scopes. Keep explicit path patterns, edit/create/delete semantics, resolver return and failure types and the model resolver declaration on the [open list](design.md#open-contract-choices).
 
 ## Earlier continuation point — per-agent resolution, 2026-12-02
 

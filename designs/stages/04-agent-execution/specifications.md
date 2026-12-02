@@ -2,7 +2,7 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Revision: 39 · Updated: 2026-12-02 · Owner: Sharon
+Revision: 40 · Updated: 2026-12-02 · Owner: Sharon
 Companion: [Decision board](decisions.md)
 
 The [milestone table](README.md#canonical-milestone-and-readiness-index) owns current status. The [M1 alignment checkpoint](decisions.md#m1-alignment-checkpoint--2026-11-25) records resumed detailed design in PR #72; D54 below settles construction-time validation. Dated sections below preserve their original revision context.
@@ -64,7 +64,13 @@ review_settings = ExecutionSettings(
 request = ExecutionRequest(task="Review docs/design.md", settings=review_settings)
 ```
 
-The harness passes each configured entry directly to the adapter. The adapter returns its binding or rejects the request under D63. A tool can receive `ToolRequest("run_tests")`, whose values default to `None`. The tool defines how it handles those values. Here `read_file`, the paths and `run_tests` illustrate the data shape. The detailed file-access policy remains open. At the collection level, `available=None` and `available=()` retain D60's provider-default and zero-tools meanings.
+The harness passes each configured entry directly to the adapter. The adapter returns its binding or rejects the request under D63. A tool can receive `ToolRequest("run_tests")`, whose values default to `None`. The tool defines how it handles those values. Here `read_file`, the paths and `run_tests` illustrate the data shape. D67 defines the default read scope below. Explicit path patterns and edit semantics remain open. At the collection level, `available=None` and `available=()` retain D60's provider-default and zero-tools meanings.
+
+### Default read scope
+
+[D67](decisions.md#d67--default-read-scope) applies when an agent explicitly requests `read_file`. Omitted values or `None` request recursive reads within the effective working directory. For a process launched from `/repo` and an invocation configured with `SystemSettings.working_directory="/repo/docs"`, the scope includes `/repo/docs/guide/setup.md` and excludes `/repo/src/main.py`. If the invocation omits the working directory, the root is the process working directory when the invocation starts. An explicit `values=()` grants this tool zero paths.
+
+The working directory supplies the root. The selected adapter must honor the scope or report an unsupported request before the agent starts under D63. Tool approval and explicit denial follow D60. This default specifies read access only.
 
 ## Current M1 baseline — 2026-11-26
 
@@ -231,7 +237,7 @@ The planned distinction is about ownership: role-facing execution evidence versu
 | Q11 | Any UI requirement and separation from the execution core. |
 | Q12 | Reconcile canonical guarded architecture/structure wording (C01). |
 | Q17 | What does execution logging include: normalized events, native diagnostics, outputs, storage and failure policy? |
-| Q18 | D58–D62: Recursive read/edit project-file scenario accepted. Specify path semantics and prove native enforcement at integration. |
+| Q18 | D60/D67: D67 defines omitted and empty read scopes. Explicit path patterns, edit operations and native enforcement evidence remain. |
 | Q19 | Answered: expanded structure and common wrapper accepted (D14); detailed method/data semantics remain open. |
 | Q20 | Answered by D29: native SDK adapters and their concrete native mappers are deferred; fake adapter and fake mapper belong in the foundation. |
 | Q32 | Answered (D24/D25): Agent ABC in agents/agent.py requires handle_event; each role implements it explicitly, and the method is supplied as the execution callback. No separate EventHandler ABC is required. |
@@ -537,3 +543,4 @@ D54/D55 validation and construction errors remain unchanged. Preserving accepted
 | 37 | 2026-12-02 | D64 locks the frozen ToolRequest shared by tool settings and adapter resolution. |
 | 38 | 2026-12-02 | D65 defines nonblank, verbatim event identifiers and assigns validation to event construction. |
 | 39 | 2026-12-02 | D66 selects dict/list input for event payloads. The provider mapper converts native tuples. |
+| 40 | 2026-12-02 | D67 sets recursive working-directory reads for omitted read_file values and zero paths for an empty tuple. |

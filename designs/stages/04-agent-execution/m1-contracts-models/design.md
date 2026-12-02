@@ -68,7 +68,7 @@ For each invocation, resolve every declared tool before calling `run`. With a va
 
 | Owner | Work before design lock |
 |---|---|
-| M1 permission design | Select typed recursive read/edit scopes inside PermissionSettings. Define anchoring, omitted/empty scope, create/delete meaning and how path-scoped approvals compose with hard limits. |
+| M1 permission design | Select typed recursive read/edit scopes inside PermissionSettings. Apply [D67](../specifications.md#default-read-scope) to omitted/empty read values. Define explicit path patterns, edit/create/delete meaning and how path-scoped approvals compose with hard limits. |
 | M1 contract design | Decide whether model resolution needs an additional public abstract method and its exact signature, finish the tool binding/error declarations, JSON export helper declaration and diagnostic assertions. Apply D58–D62 defaults and D54/D55 validation. |
 | M1 design owner | Present precise C01/Q12 guarded ownership/placement changes, exact paths, tests and implementation steps. Reconcile requirements → decisions → assertions at a candidate commit for Sharon's approval. |
 | M2 / Stage 05 | M2 verifies fake execution, sequence, cleanup notes and result identity. Each native integration later proves actual permissions, evidence mapping and unattended operation. |
