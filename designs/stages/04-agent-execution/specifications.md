@@ -2,7 +2,7 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Revision: 40 · Updated: 2026-12-02 · Owner: Sharon
+Revision: 41 · Updated: 2026-12-02 · Owner: Sharon
 Companion: [Decision board](decisions.md)
 
 The [milestone table](README.md#canonical-milestone-and-readiness-index) owns current status. The [M1 alignment checkpoint](decisions.md#m1-alignment-checkpoint--2026-11-25) records resumed detailed design in PR #72; D54 below settles construction-time validation. Dated sections below preserve their original revision context.
@@ -65,6 +65,8 @@ request = ExecutionRequest(task="Review docs/design.md", settings=review_setting
 ```
 
 The harness passes each configured entry directly to the adapter. The adapter returns its binding or rejects the request under D63. A tool can receive `ToolRequest("run_tests")`, whose values default to `None`. The tool defines how it handles those values. Here `read_file`, the paths and `run_tests` illustrate the data shape. D67 defines the default read scope below. Explicit path patterns and edit semantics remain open. At the collection level, `available=None` and `available=()` retain D60's provider-default and zero-tools meanings.
+
+**Open file-tool design.** Use Claude’s Read, Write and Edit as the reference operations. The [decision board](decisions.md#claude-file-tools-as-the-mvp-reference) records the proposed Playbook names, native permission behavior and preferred provider order. The exact write/edit permission contract is open.
 
 ### Default read scope
 
@@ -544,3 +546,4 @@ D54/D55 validation and construction errors remain unchanged. Preserving accepted
 | 38 | 2026-12-02 | D65 defines nonblank, verbatim event identifiers and assigns validation to event construction. |
 | 39 | 2026-12-02 | D66 selects dict/list input for event payloads. The provider mapper converts native tuples. |
 | 40 | 2026-12-02 | D67 sets recursive working-directory reads for omitted read_file values and zero paths for an empty tuple. |
+| 41 | 2026-12-02 | Record Claude's file tools as the design reference and Claude-first as the preferred native adapter order. |

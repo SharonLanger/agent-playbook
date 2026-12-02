@@ -2,10 +2,22 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Revision: 40 · Updated: 2026-12-02 · Owner: Sharon
+Revision: 41 · Updated: 2026-12-02 · Owner: Sharon
 Companion: [Specifications](specifications.md)
 
 The [M1 alignment checkpoint](#m1-alignment-checkpoint--2026-11-25) records the resumed detailed design in PR #72. The [November 21 checkpoint](#scope-and-methodology-checkpoint) retains the earlier scope/status record. Dated checkpoints retain the evidence and open questions from their revision.
+
+## Claude file tools as the MVP reference
+
+2026-12-02 · Revision 41 · **Design direction.** Sharon wants Claude's basic file tools to guide the MVP. He prefers Claude for the first native adapter. Stage 04 still exercises the contract with the deterministic fake. The [Stage 05 roadmap](../../roadmap.md#stage-05--native-agent-integration) identifies Claude and Codex and leaves their integration order open.
+
+| Proposed Playbook ID | Claude tool | Operation to map |
+|---|---|---|
+| `read_file` | `Read` | Read the contents of a file. D67 governs the Playbook read scope. |
+| `write_file` | `Write` | Supply the whole file: create it, or overwrite its existing contents. |
+| `edit_file` | `Edit` | Replace matching text for a targeted change. |
+
+The earlier create/edit/delete permission split was a proposal. Following Claude gives the first adapter a concrete mapping and allows later adapters to use the same Playbook IDs. The table illustrates the proposed mapping. The precise write/edit scope and any deletion capability remain open. Claude evaluates Write and Edit paths using its Edit permission rules, so a tool name alone cannot establish a distinct path guarantee. D63 requires rejection before the session starts if the adapter cannot enforce a requested scope. [Claude tool reference](https://code.claude.com/docs/en/tools-reference) · [Claude file permission rules](https://code.claude.com/docs/en/permissions#read-and-edit).
 
 ## D67 — default read scope
 
@@ -1359,3 +1371,4 @@ This is within M1's existing event-data boundary. No milestone scope delta, guar
 | 38 | 2026-12-02 | D65 defines nonblank, verbatim event identifiers and assigns validation to event construction. |
 | 39 | 2026-12-02 | D66 selects dict/list input for event payloads. The provider mapper converts native tuples. |
 | 40 | 2026-12-02 | D67 sets recursive working-directory reads for omitted read_file values and zero paths for an empty tuple. |
+| 41 | 2026-12-02 | Record Claude's file tools as the design reference and Claude-first as the preferred native adapter order. |
