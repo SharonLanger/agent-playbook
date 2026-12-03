@@ -56,10 +56,15 @@ All paths below are relative to `app/src/agent_playbook/`.
 | `releases/` | Discover and launch completed local releases | `discovery.py` finds a compatible installation; `launcher.py` launches the selected interpreter; CLI owns messages; build logic stays in tooling |
 | `config/` | Runtime settings and validation | YAML loader with duplicate-key checks, shared validation, raw workflow catalog, file selection and CrewAI startup mapping |
 | `workflows/` | Shared ABC/lifecycle/errors and named packages with `workflow.py`, `flow.py`, `state.py`, `steps.py` | Stage 01 CrewAI flows with application-facing wrappers |
-| `execution/` | Provider-independent agent execution contracts | Responsibility note |
-| `execution/adapters/` | Separate SDK/provider implementations | Responsibility note |
+| `agents/` | Application agent roles and the `Agent` ABC in `agent.py` | `agent.py`, implemented in S04.M1 |
+| `execution/` | Shared execution contracts, events, request, result, settings and permissions | Shared contracts and typed models implemented in S04.M1 |
+| `execution/adapters/` | Concrete execution adapters and their native message mappers | Responsibility note; deterministic fake planned for M2 and native integrations for Stage 05 |
 | `observability/` | Native tracing integration; future event/logging contracts deferred | Langfuse adapter and responsibility note |
 | `observability/adapters/` | Concrete provider setup and delivery, including native Langfuse | Langfuse connection, explicit mock writer and runtime setup/flush |
+
+Under `execution/contracts/`, `execution_adapter.py` owns the adapter ABC, `event_mapper.py` owns the mapper ABC and `event_handler.py` owns the typed async callback. Under `execution/`, `events.py`, `request.py` and `result.py` own the shared data. `settings.py` aggregates the four groups in `model_settings.py`, `system_settings.py`, `tool_settings.py` and `permissions.py`.
+
+M2 places the harness in `execution/harness.py` and the fake under `execution/adapters/`. M3 places the standalone demo role under `agents/demo/`. M4 integrates execution into CrewAI workflows. Stage 05 puts each native adapter and mapper under `execution/adapters/<provider>/`.
 
 Create named workflows and provider subfolders as their stages introduce them.
 Do not create speculative classes or empty implementations. Keep each workflow's
@@ -72,7 +77,7 @@ state and steps with that workflow rather than in global `models` or `utils` fol
   integration setup; the registry owns stable class keys; the factory validates only the selected YAML entry and constructs a fresh wrapper. The ABC owns lifecycle transitions; the runner owns call order and outer result/error handling. CrewAI retains step orchestration.
 - Release discovery does not start a process; the launcher does not select a release or print messages.
   Neither module imports the application runner. Launching a release crosses an interpreter boundary.
-- Workflows own routing/state and invoke execution contracts; provider clients stay in adapters.
+- Workflows own routing and state. Application roles consume shared execution data. Execution calls the supplied handler and remains independent of concrete roles. Provider clients and native message types stay inside execution adapters. Observability owns telemetry integration and export.
 - Native Langfuse instrumentation may be imported at the reviewed application runner (scope/propagation), assembly (initialization) and CLI cleanup boundaries. `observability/adapters/langfuse/runtime.py` owns concrete initialization/flush functions; configuration and client creation remain in the adapter. Context and workflow business steps stay provider-free. No broker or generic tracing facade is required. Agent execution adapter isolation is unchanged.
 - Runtime modules must not import checkout-only tooling or learning examples.
 - The CLI's development bridge may invoke checks, version and release scripts in `app/tooling/` as subprocesses
@@ -93,8 +98,7 @@ flowchart TD
     OBS --> EXPORT[Export adapters]
 ```
 
-The graph expresses ownership and intended runtime flow; execution/observability
-integrations remain future work. Stage 01 adds external integration configuration; future provider contracts remain deferred.
+The graph shows the workflow and integration boundaries. Stage 04 M1 supplies the shared agent contracts. The harness, workflow integration and native execution adapters follow the milestone order above.
 
 ## Compatibility and validation
 
@@ -126,7 +130,7 @@ execution after structural moves. macOS PyCharm execution of changed paths requi
 
 Follow the [stage, refactor and milestone working method](governance/stage-milestone-workflow.md) for file contents, approvals and review. Existing stage/refactor layouts and named working packages retain their paths, stable IDs, history and guards. [Repository-wide progress](progress.md) owns the project roll-up.
 
-The Atlas is maintained from canonical Markdown and a navigation catalog. It does not authorize candidate folders. Reviewer/event-adapter/harness details are discoverable explorations, not additions to the approved runtime file tree.
+Canonical Markdown and the navigation catalog supply the Atlas. The runtime component table above governs the approved Stage 04 paths. Explorations preserve alternative layouts and concrete role ideas.
 
 ## Accepted runtime structure
 

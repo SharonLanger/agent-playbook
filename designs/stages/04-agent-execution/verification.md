@@ -98,3 +98,7 @@ P13/BC04 is pending, not accepted implementation scope. Primary-source documenta
 ## Revision 28 product-boundary assessment
 
 D50/D51 are user-stated constraints/acceptance goals; P14 is an unapproved contract recommendation based on primary documentation and small interface examples. No code audit, adoption ranking, native parity or runtime behavior test claimed. Atlas and scoped documentation checks cover references/continuity/unchanged guards. Stage boundaries and BC04 pending status preserved; no guarded or application changes.
+
+## D63 design record — 2026-12-02
+
+PR #72 records the per-agent resolution decision in the board, specification and M1 design package. M1-T16 is a planned contract case. The fake run and native provider checks belong to later milestones. The Atlas freshness check reported a stale generated index both at parent `ea52ef03cbcba3cafde2c5eb6298be82938aff03` and after the documentation edit. Atlas navigation and milestone status did not change. D53 assigns HTML regeneration to Sharon.

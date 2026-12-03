@@ -2,10 +2,10 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Updated: 2026-11-21 · Working records revision 30
-Status: **draft planning PR authorized by Sharon; no runtime implementation, stage activation, locked milestone baseline or merge authorization.**
+Updated: 2026-12-03 · Working records revision 52
+Status: **M1 accepted and merged into main. M2 is the next design milestone. PR #45 remains the stage design workspace.**
 
-This is the permanent Stage 04 design workspace on `docs/agent-execution-foundation-planning`. This branch incorporates [main at `5f0ac632`](https://github.com/SharonLanger/agent-playbook/commit/5f0ac632bf0676c831a07c1189972d07dcc5ac7e). The [navigation exception](decisions.md#shared-navigation-exception) adds four shared discovery files to the stage package. Stage 04's boundary and four milestone allocations/gates are approved; detailed milestone designs and implementation are not. PR #45 follows `[Stage 04 Design] Agent execution foundation` and stays draft through stage closeout.
+This is the permanent Stage 04 design workspace on `docs/agent-execution-foundation-planning`. Focused milestone design PRs target this branch. Implementation PRs target `main`. Sharon approved the M1 design, tests and plan at [915e5228](https://github.com/SharonLanger/agent-playbook/tree/915e522853f1d61bc15c445398f77f3a06ed4409/designs/stages/04-agent-execution/m1-contracts-models) and accepted [#73](https://github.com/SharonLanger/agent-playbook/pull/73), merged into `main` at [0cb2184e](https://github.com/SharonLanger/agent-playbook/commit/0cb2184ecf5ea2a71158321d48c54214394c1fae). The [navigation exception](decisions.md#shared-navigation-exception) and the four milestone boundaries remain in effect.
 
 ## Read in this order
 
@@ -25,14 +25,14 @@ The accepted architecture direction is small: application agent roles, an inject
 
 | Milestone / bounded outcome | Design readiness and approval | Implementation PR | Review evidence | Acceptance / merge |
 |---|---|---|---|---|
-| S04.M1 — three ABCs, callback, event/request/result/settings/permission data | Ready to draft now; boundary approved, detailed design not started; no approved SHA | Not opened | None | Pending / unmerged |
-| S04.M2 — harness and fake adapter/mapper with success/failure | Boundary approved; detailed design waits for M1 contract approval; implementation requires accepted/merged M1 | Not opened | None | Pending / unmerged |
+| S04.M1 — three ABCs, callback, event/request/result/settings/permission data | Approved at [915e5228](https://github.com/SharonLanger/agent-playbook/tree/915e522853f1d61bc15c445398f77f3a06ed4409/designs/stages/04-agent-execution/m1-contracts-models) in [#72](https://github.com/SharonLanger/agent-playbook/pull/72) | [#73](https://github.com/SharonLanger/agent-playbook/pull/73) | [Review reports](https://github.com/SharonLanger/agent-playbook/blob/9787e1f860ea8837a746e97804e59d8eb6121d97/designs/stages/04-agent-execution/m1-contracts-models/reviews/status.md). Final review passed in round 3 | Sharon accepted. Merged at [0cb2184e](https://github.com/SharonLanger/agent-playbook/commit/0cb2184ecf5ea2a71158321d48c54214394c1fae) |
+| S04.M2 — harness and fake adapter/mapper with success/failure | Boundary approved. M1 prerequisite met. Detailed design is next | Not opened | Pending | Pending |
 | S04.M3 — standalone DemoAgent with task/result and handler | Boundary approved; detailed design waits for M2 path; implementation requires accepted/merged M2 | Not opened | None | Pending / unmerged |
 | S04.M4 — one maintained CrewAI integration | Boundary approved; detailed design waits for M3 invocation plus current workflow/context compatibility; implementation requires accepted/merged M3 and concrete external prerequisites | Not opened | None | Pending / unmerged |
 
 [Milestone plan](milestone-plan.md#design-progression-and-readiness--d40d41) owns the detailed inclusions/exclusions, gates and question sequence. M1–M3 require no context/tracing/workflow. M4 does not wait for all of Stage 02/03, only actual dependencies. Real SDKs/adapters and coder/reviewer roles stay Stage 05; no tracing/logging subsystem is added.
 
-Future detailed packages: m1-contracts-models/, m2-fake-execution/, m3-demo-agent/, m4-workflow-integration/. Create README.md, design.md, test-cases.md and implementation-plan.md together when each enters detailed design; these packages do not exist yet. No empty review evidence is created. specifications.md remains this stage's shared requirement owner.
+The [M1 package](m1-contracts-models/README.md) records its approval and implementation evidence. Subsequent milestone packages use `m2-fake-execution/`, `m3-demo-agent/` and `m4-workflow-integration/`. Each opens with its own README, design, test cases and implementation plan. The shared requirements remain in [specifications.md](specifications.md).
 
 ## Required working rules
 
@@ -40,15 +40,15 @@ Future detailed packages: m1-contracts-models/, m2-fake-execution/, m3-demo-agen
 - A milestone boundary change starts as a **Pending delta in the milestone plan**. Check every affected decision/specification and prerequisite. Surface contradictions before changing agreed meaning.
 - Once authorized, update the effective boundary, decision history, specification and affected milestone design/acceptance documents together. Preserve the old reason and the new approval. Do not change code first and rewrite the plan afterward.
 - Keep proposed, accepted discussion choice, approved/locked design, implemented, verified, user-accepted and merged distinct. Recording an idea is not approval; opening this PR is not approval to merge or implement it.
-- Detailed milestone designs must identify their exact baseline, in/out scope, contracts/placement, requirement/decision IDs, dependencies, open blockers, acceptance cases and next-agent instructions. Those files do not exist yet; start with S04.M1 after boundary review.
-- Keep the roadmap and guarded meaning unchanged in this PR. Before implementation, propose the specific canonical amendments listed in repository-updates.md.
+- Detailed milestone designs must identify their exact baseline, in/out scope, contracts/placement, requirement/decision IDs, dependencies, open blockers, acceptance cases and next-agent instructions. Update each draft milestone’s design, tests and implementation plan together as choices are resolved.
+- Obtain scoped approval for further guarded edits. Sharon approved the M1 ownership and placement amendments in [RU01/RU02](repository-updates.md#proposed-guarded-amendments-for-c01-and-q12).
 - Read only maintained source/tests needed for the task. Personal examples remain excluded. Do not create a separate event bus, tracing broker, generic framework, context model or permission engine to fill a deferred dependency.
 - At implementation handoff, pin the approved design, test cases and plan. Freeze that contract. The design-drift and test-gap reviewers review the same candidate SHA in each round. Keep their evidence under the milestone and follow the three-round limit in the [handover rules](../../governance/codex-handover-rules.md). The design session records its final review before user acceptance and merge.
 - After meaningful progress, update these records and actual status/check evidence. This is an iteration rule, not an unattended scheduled task.
 
 ## Next step
 
-Sharon paused M1 detailed design. The [alignment checkpoint](decisions.md#scope-and-methodology-checkpoint) records the open choices for when that discussion resumes. The milestone table above owns current status. Earlier readiness assessments in the plan and the dated revision sections describe their original checkpoints.
+Open the focused M2 design against this stage branch. Start with the [M2 boundary](milestone-plan.md#s04m2--common-wrapper-and-deterministic-execution), the [approved M1 package](m1-contracts-models/README.md), and the existing [provider research](research/README.md). M2 will specify how the shared harness and deterministic fake exercise the contracts. Native enforcement stays in Stage 05.
 
 Stage 02 context and tracing, Stage 03 orchestration and the logging refactor have merged. For M4, check the [actual workflow integration](../02-langfuse/m4-workflow-integration/README.md) against M3’s invocation contract. The [progress record](../../progress.md) links the merged evidence.
 

@@ -2,10 +2,158 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Revision: 30 · Updated: 2026-11-21 · Owner: Sharon
+Revision: 52 · Updated: 2026-12-03 · Owner: Sharon
 Companion: [Decision board](decisions.md)
 
-The [milestone table](README.md#canonical-milestone-and-readiness-index) owns current status. The [November 21 checkpoint](decisions.md#scope-and-methodology-checkpoint) identifies questions answered after earlier revisions. Dated sections below preserve their original revision context.
+The [milestone table](README.md#canonical-milestone-and-readiness-index) owns current status. The [M1 alignment checkpoint](decisions.md#m1-alignment-checkpoint--2026-11-25) records resumed detailed design in PR #72; D54 below settles construction-time validation. Dated sections below preserve their original revision context.
+
+**M1 accepted.** Sharon approved the M1 design, tests and plan at [915e5228](https://github.com/SharonLanger/agent-playbook/tree/915e522853f1d61bc15c445398f77f3a06ed4409/designs/stages/04-agent-execution/m1-contracts-models) and accepted [#73](https://github.com/SharonLanger/agent-playbook/pull/73), merged into `main` at [0cb2184e](https://github.com/SharonLanger/agent-playbook/commit/0cb2184ecf5ea2a71158321d48c54214394c1fae). [Architecture](../../architecture.md#system-structure) assigns native-message mapping and role delivery to execution. [Project structure](../../project-structure.md#runtime-components) places `agents/` beside `execution/`. These amendments resolve C01/Q12. D24–D78 and milestone boundaries retain their approved meanings.
+
+## M1 invocation contract
+
+2026-12-01 · D58–D62 · [Decisions, alternatives and open questions](decisions.md#m1-invocation-settings-and-permissions).
+
+| Model | Contract for one invocation |
+|---|---|
+| `ExecutionRequest` | Required nonblank `task`, original text preserved. Omitted `settings` constructs defaults. |
+| `ExecutionSettings` | Four frozen dataclass groups, each available by default. A role can reuse the same settings for different tasks. |
+| `ModelSettings` | Independent `tier` and `effort`, both low/medium/high, both default medium. Adapter owns the native model/version and effort mapping. No MVP overrides. |
+| `SystemSettings` | Optional `working_directory` and `additional_instructions`. Default to the caller's current directory at execution and retain provider instructions. Supplied instructions supplement them. A directory alone grants no confinement guarantee. |
+| `ToolSettings` | `available=None` requests provider defaults. An empty tuple requests zero tools. Explicit entries are frozen `ToolRequest` objects passed individually to the selected adapter. |
+| `PermissionSettings` | `auto_approved` and `disallowed` default to empty tuples. Explicit preapprovals and denials use the same frozen `ToolRequest` as available tools. Explicit denial wins. Calls requiring human approval are denied immediately. The workflow receives a failed outcome if blocked work prevents completion. A required access boundary must be enforceable before native work starts. |
+
+The permission model must distinguish a pre-approved call from an enforced read/edit boundary. It must express recursive access to project files, for example reads under `docs/` with edits only under `docs/drafts/`. D63 selects Playbook string IDs for explicit tool requests. [D68](#file-tool-scopes) defines file and directory scopes for available tools and automatic approvals. [D69](decisions.md#d69--scoped-denial-entries) extends the same request type to explicit denials. Native capability checks and enforcement belong to the adapter integration. M1 constructors validate only facts decidable from their data.
+
+Request and settings instances can be reused as immutable values. JSON event payloads freeze recursively into read-only copied mappings and tuples and convert to fresh JSON-compatible data. Reject cycles, non-string object keys, non-finite numbers and native objects. IDs are execution-local, missing tool IDs stay absent. With status `completed`, error is absent. Other statuses may carry known errors. Final or partial text is optional. D42 governs the returned result and terminal event.
+
+D62 applies exception notes to secondary cleanup diagnostics and preserves the primary failure. Callbacks are awaited sequentially without an automatic timeout. Cancellation propagates. Existing execution context, logs and traces stay in the integration layer. Hooks, configurable policies, a new context and runtime controls remain deferred.
+
+### Model selection
+
+[D59/D76](decisions.md#d76--model-selection-inside-run) keep `ModelSettings.tier` and `ModelSettings.effort` portable and independent. Both default to medium. On entry to `run`, the selected adapter uses the tier to select its native model/version, then maps the effort to a supported setting for that model. For example, medium tier with high effort uses the medium-tier model and requests high effort on it. If the adapter cannot honor an explicit selection, it reports the incompatibility before starting the native session. The harness calls only `run(request, on_event=handler)`. The shared contract has no public model resolver or native model result type.
+
+### Event payload containers
+
+[D66](decisions.md#d66--json-containers-for-event-payloads) specifies Python `dict` with string keys for JSON objects and `list` for arrays. Values may also be strings, booleans, integers, finite floats or `None`. D36 still requires an object or `None` for the outer `ToolCallObserved.input`; `ToolResultObserved.output` accepts any JSON value. D61 rejects cycles, non-string keys, non-finite numbers and unsupported values.
+
+For example, a provider may return `files = ("a.md", "b.md")`. Its mapper passes `output={"files": list(files)}`. Passing `output={"files": files}` directly raises `TypeError` at construction. The event copies and freezes the accepted payload. Export recreates ordinary dictionaries and lists, preserving values and list order. Changing an exported list cannot alter the recorded event.
+
+### Event identifiers
+
+[D65](decisions.md#d65--event-identifier-validation) applies at event construction. `TextProduced.text_id` is a required nonblank string. `ToolCallObserved.tool_call_id` and `ToolResultObserved.tool_call_id` accept either a nonblank string or `None` when call identity is absent. Preserve a valid string exactly, including leading zeroes or surrounding whitespace. Reject empty and whitespace-only strings with `ValueError` and wrong types with `TypeError`. Construction errors propagate under D54/D55. When a mapper constructs an invalid event during execution, its handler never receives that event. The harness needs no duplicate validation.
+
+### Per-agent tool resolution
+
+[D63](decisions.md#d63--tool-resolution-before-each-agent-starts) requires each execution adapter to implement `resolve_tool(request)`, callable before a session exists. Inside `run`, the adapter resolves the explicit tools individually and checks all mandatory scopes for availability, preapproval and denial before starting the native session. An unknown ID or unsupported restriction raises an error that identifies the agent, adapter and offending request. The error escapes `run` before any native session, model call or tool execution.
+
+The workflow can start without resolving later agents. In a coder-then-reviewer workflow, the coder can finish before the reviewer's check fails. That error propagates, the workflow stops, and the coder's work remains. A standalone reviewer follows the same rule. Whole-workflow validation and version constraints are deferred. D64 defines the resolver input. D72/D73 define its outcomes.
+
+### Tool resolution outcomes
+
+- **Supported.** For `ToolRequest("read_file", ("docs",))`, an adapter that can enforce the request returns its own typed binding, prepared for the read tool and the requested directory scope. The binding stays local to the adapter's `run` call and supplies that invocation's native options. [D72](decisions.md#d72--successful-tool-resolution)
+- **Unsupported.** A well-formed request for an unknown tool, or a known tool with an unenforceable scope, raises `ToolResolutionError`. For example, the caller could see “Reviewer could not start. ExampleAdapter cannot restrict read_file to docs/.” Construction-time schema failures still follow D54/D55. [D73](decisions.md#d73--unsupported-tool-resolution)
+
+### Preparing tools inside run
+
+Under [D75](decisions.md#d75--prepare-tools-inside-the-adapter-invocation), the harness makes one call to the selected adapter.
+
+```python
+result = await adapter.run(request, on_event=reviewer.handle_event)
+```
+
+For “Summarize docs/design.md”, the reviewer works in `/repo`, exposes `read_file` and denies reads under `private/`. The adapter prepares the individual bindings and options in local variables. Preparing `read_file` executes zero reads. A well-formed `raed_file` entry or an unenforceable denial raises `ToolResolutionError` before the provider starts, even if the model would never have used that tool. After successful preparation, the native runtime checks the actual requested path when it runs a tool. The adapter maps the resulting native evidence and awaits the handler for each event in order. Under D42/D47 the harness emits `ExecutionStarted` before entering the adapter. If preparation raises, the exception reaches the caller and the harness skips `ExecutionFinished`.
+
+In a future Claude adapter, preparation can produce `ClaudeAgentOptions` for `query()`. For this directory, the explicit absolute deny rule for the built-in Read tool is `Read(//repo/private/**)`. Add a scoped native allow rule only for preapproval the workflow actually requested. `tools=["Read"]` selects the tool surface. Stage 05 verifies effective access using the pinned runtime. [Anthropic’s scheduled reviewer example](https://platform.claude.com/cookbook/claude-agent-sdk-scheduled-repository-reviewer-scheduled-repository-reviewer)
+
+### Passing resolved tools to run
+
+**Historical D74 sequence, superseded by [D75](#preparing-tools-inside-run).**
+
+The role calls the shared harness with its request and event handler. Once the selected adapter has resolved the invocation’s explicit tools successfully, the harness calls:
+
+```python
+result = await adapter.run(request, resolved_tools=bindings, on_event=handler)
+```
+
+`resolved_tools` is required and keyword-only. The adapter receives the bindings it prepared for this invocation and uses them for native configuration. For example, two reviewers using the same adapter may request different read scopes, one for `docs` and one for `src`. Each call receives its own bindings even when the invocations overlap. The original request still carries its D60 settings, including the distinction between provider-default tools and an explicitly empty tool list. [D74](decisions.md#d74--passing-resolved-tools-to-an-adapter)
+
+### Shared tool request
+
+[D64](decisions.md#d64--one-toolrequest-from-settings-to-resolution) selects this Python contract for explicit tool configuration and for the input to `resolve_tool`:
+
+```python
+@dataclass(frozen=True)
+class ToolRequest:
+    tool_id: str
+    values: tuple[str, ...] | None = None
+```
+
+For example, a reviewer can reuse one configuration across tasks:
+
+```python
+review_settings = ExecutionSettings(
+    tools=ToolSettings(
+        available=(ToolRequest("read_file", ("README.md", "docs")),)
+    )
+)
+request = ExecutionRequest(task="Review docs/design.md", settings=review_settings)
+```
+
+During `run`, the adapter passes each configured entry directly to its resolver and uses the returned binding for the invocation. A resolution failure propagates under D73. A different tool, such as `ToolRequest("run_tests")`, defines its own value semantics. At the collection level, `available=None` selects the provider defaults and `available=()` selects zero tools.
+
+### File tool scopes
+
+[D68](decisions.md#d68--file-tool-scopes-and-preapproval) applies to read, write and edit entries in both `tools.available` and `permissions.auto_approved`. A file path selects that file alone. A folder selects all descendants, including nested folders. Relative paths use `SystemSettings.working_directory` or, if omitted, the process working directory at invocation start. With omitted values, `None` or `()`, the entry selects the whole effective working directory recursively.
+
+For example, with the working directory set to `/repo`:
+
+```python
+edit_settings = ExecutionSettings(
+    system=SystemSettings(working_directory="/repo"),
+    tools=ToolSettings(available=(ToolRequest("edit_file", ("src",)),)),
+    permissions=PermissionSettings(auto_approved=(ToolRequest("edit_file", ()),)),
+)
+```
+
+The preapproval covers `/repo`, but the available edit tool is limited to `/repo/src`. A nested edit such as `/repo/src/api/user.py` is preapproved. An edit to `/repo/README.md` is outside the available scope. To preapprove only generated files, supply `("src/generated",)` as the preapproval values. Other calls within the available scope follow the normal policy. Explicit denials take precedence and any call requiring human approval is denied in the MVP. An empty outer `auto_approved=()` adds no explicit preapprovals.
+
+When an agent needs both edit and write, its author can assign the same write-access policy to both. For example, allow both under `src` and deny both under `src/generated`. The available tool list still controls whether an agent may request a targeted edit, a whole-file write, or both. The agent author configures read access separately. See [D70](decisions.md#d70--edit-and-write-permissions-in-the-mvp).
+
+Claude’s [file-tool behavior](decisions.md#claude-file-tools-as-the-mvp-reference) guides adapter design. Stage 05 verifies whether each adapter can enforce a requested boundary before allowing native execution. [D77](decisions.md#d77--whole-file-writes) settles whole-file writes. [D78](#file-deletion) assigns deletion to Stage 05.
+
+### File deletion
+
+[D78](decisions.md#d78--defer-portable-file-deletion-to-stage-05) defers the portable deletion contract to Stage 05. D51 requires the eventual coder to remove obsolete files within its granted scope. Stage 05 will define how the workflow requests that capability and verify allowed and denied paths with a real adapter. M1 keeps the general `ToolRequest` model and D73’s failure for unsupported capabilities. Granting either write or edit carries no implied permission to delete. There is no deletion-specific M1 or M2 acceptance case.
+
+### Whole-file writes
+
+A coder can configure `ToolRequest("write_file", ("src",))`. The request values describe where the tool is available. The native tool receives the actual file path and full content later. On a permitted, successful write to `src/report.py`, a missing file is created. If that file exists, its complete contents are replaced, including any old trailing lines absent from the new content. Use `edit_file` for a targeted text change. A write grant alone carries no deletion capability. Existing path rules and native prerequisites still apply. [D77 and alternatives](decisions.md#d77--whole-file-writes)
+
+### Scoped denials
+
+An explicit `disallowed` entry uses `ToolRequest`. For example, an agent with the Edit tool can preapprove `ToolRequest("edit_file", ("src",))` and deny `ToolRequest("edit_file", ("src/generated",))`. A nested edit under `src/generated` is denied. An ordinary edit under `src` outside that subtree is preapproved. The outer denial collection defaults to empty. D69 records the accepted representation and the limits of the native Claude mapping. [D71](decisions.md#d71--default-scope-of-a-file-tool-denial) gives a listed read, write or edit denial the same working-directory default as a preapproval.
+
+For a working directory of `/repo`, `disallowed=(ToolRequest("edit_file"),)` denies edits to both `/repo/README.md` and `/repo/src/main.py`, even when a preapproval matches. Supplying `None` or `()` as that tool’s path values has the same effect. The entry adds no denial for a sibling directory. With `disallowed=()`, no explicit denial is added anywhere. Other applicable permissions still govern each call.
+
+### Default read scope
+
+[D67](decisions.md#d67--default-read-scope) introduced the recursive working-directory default. [D68](#file-tool-scopes) extends it to explicit empty values, write and edit, and automatic approvals.
+
+## Current M1 baseline — 2026-11-26
+
+Historical checkpoint. See the [December invocation contract](#m1-invocation-contract) for later decisions.
+
+The [current decision reconciliation](decisions.md#current-m1-decision-reconciliation--2026-11-26) consolidates the accepted foundation, alternatives and the seven remaining-work categories. D57 authorizes this documentation consolidation without changing approved behavior. Dated sections below retain their original state; their earlier “open” wording does not reopen later approvals.
+
+- D24–D26: three separate ABCs and a typed async callback; roles own handling, adapters own provider execution and mappers own native translation.
+- D34/D36–D38: five event variants, accepted fields/status vocabularies, frozen event/result dataclasses, union dispatch and no guessed tool pairing.
+- D42–D49: harness-owned lifecycle, the same returned/finished result, sequential awaited callbacks, exception propagation, terminal suppression and primary/secondary cleanup precedence.
+- D16–D18/D21: autonomous permissions, distinct tool categories and provider-local settings translation; exact settings/permission schema remains open.
+- D54/D55: construction-time validation, no silent coercion, TypeError/ValueError and model/field/rule diagnostics.
+- D56: deep immutable event snapshots; exact immutable representation and JSON conversion remain open.
+- D40/BC03: M1 contracts/data, M2 harness/fake, M3 standalone DemoAgent, M4 CrewAI integration. Real adapters/roles remain Stage 05. BC04 hooks and future control mechanisms remain unapproved.
+
+M1 is ready to continue detailed design, with no approved implementation baseline. Residual choices concern precise request/settings/permission schemas and defaults, ID/field/result invariants, concrete immutable representation/conversion, remaining diagnostics, scoped timeout/cancellation decisions and C01/Q12 guarded amendments. Completing meaningful tests/paths/checks and obtaining approval of one candidate revision remains the design owner's work. The [M1 handover](m1-contracts-models/design-agent-handover.md) points to the current records.
 
 ## Status and authority
 
@@ -84,12 +232,12 @@ Adding a required abstract method must make an incomplete adapter, mapper or age
 | ABC | Required method shape | Implemented by |
 |---|---|---|
 | Agent | async handle_event(self, event: AgentEvent) -> None | Each application agent role; explicit no-op allowed. |
-| ExecutionAdapter | async run(self, request: ExecutionRequest, *, on_event: EventHandler) -> ExecutionResult | Each concrete execution adapter. |
+| ExecutionAdapter | `async run(self, request, *, on_event) -> ExecutionResult` (D26/D75) and `resolve_tool(request)` (D63/D72/D73) | Each concrete execution adapter. |
 | EventMapper[NativeMessage] | map(self, message: NativeMessage) -> list[AgentEvent] | ClaudeEventMapper, CodexEventMapper or the corresponding concrete mapper. |
 
 These are the three ABCs. `EventHandler = Callable[[AgentEvent], Awaitable[None]]` is the callback type, not a fourth ABC. The common harness remains a concrete wrapper. “Provider mapper” means the concrete Claude/Codex event mapper, not an additional component. Related payload types live in the shared data-model modules; their precise fields remain open.
 
-The current required methods are `Agent.handle_event`, `ExecutionAdapter.run` and `EventMapper.map`, on their respective classes. No future permission, system or hook methods are committed by this decision; these remain design questions. An ABC is our abstract class contract, while a provider SDK is an integration library used inside an adapter.
+The required methods are `Agent.handle_event`, `ExecutionAdapter.resolve_tool`, `ExecutionAdapter.run` and `EventMapper.map`, on their respective classes. No future permission, system or hook methods are committed by this decision; these remain design questions. An ABC is our abstract class contract, while a provider SDK is an integration library used inside an adapter.
 
 The product scope is a **robust MVP**, not a disposable experiment. Small means fewer supported features, not weaker typing, silent permission failures or untested boundary behavior. Adding events and capabilities should be deliberate and practical; this does not require building every future capability now.
 
@@ -143,20 +291,20 @@ The planned distinction is about ownership: role-facing execution evidence versu
 
 | Question | Missing decision |
 |---|---|
-| Q01 | Partly answered by D34: five event names/basic meanings accepted. Payloads, IDs, timing and truthful mapping rules remain open. |
-| Q02 | Minimal declaration shapes are accepted (D26). Request/result fields, terminal-event/result relationship and handler-failure behavior remain open. |
+| Q01 | D61/D65: Execution-local scope, missing call IDs and ID string validation are settled. Provider integrations still need to verify native evidence mapping. |
+| Q02 | D58–D63: Request shape, defaults, result/error semantics and the required tool resolver are settled. D76 settles model selection inside `run`. |
 | Q03 | Codex transport/SDK and supported version; Claude SDK mode/version. |
-| Q04 | Common settings versus provider-specific settings and configuration ownership. |
-| Q05 | Answered for MVP: no human interaction (D16). Automatic policy defaults remain open; interactive permission/input callbacks are future scope. |
+| Q04 | D58–D63: Four settings groups and provider-owned model/version and effort mappings are accepted. D63 settles portable string IDs and per-agent checks. D64 fixes the input to ToolRequest. D68 settles available and preapproved file-tool entries. D69 settles the denial entry type. D71 settles default denial scopes. D72/D73 settle the resolver's success and failure outcomes. D75 places resolution inside `run` before native startup. |
+| Q05 | D58–D62: Unattended: deny calls requiring a human. If a denied action prevents completion, report failure. |
 | Q06 | Hooks, interruption/cancellation, steering and session reuse scope. |
 | Q07 | Which reference project's code or dependency, if any, to adopt. |
-| Q08 | All three ABCs and minimal method/callback declarations are settled (D25/D26); payload models, validation and serialization/versioning needs remain open. |
+| Q08 | D58–D62: D66 settles dict/list inputs for event payloads. D61 governs immutable storage and fresh JSON-compatible export. Finalize helper placement/signature and remaining validation diagnostics. |
 | Q09 | Correlation and observability integration without duplicating work in the logging/context stream. |
-| Q10 | Backpressure, callback exceptions, stream disconnects and retry behavior. |
+| Q10 | D58–D62: Sequential awaits without an automatic timeout, cancellation propagation and formatted secondary cleanup notes are settled. Runtime controls are deferred. |
 | Q11 | Any UI requirement and separation from the execution core. |
-| Q12 | Reconcile canonical guarded architecture/structure wording (C01). |
+| Q12 | Answered for M1. The guarded architecture and project structure record execution-owned mapping, role delivery and package placement. |
 | Q17 | What does execution logging include: normalized events, native diagnostics, outputs, storage and failure policy? |
-| Q18 | Exact initial role scenario and enforceable read/write policy across tools and subprocesses. |
+| Q18 | D60/D68/D70/D77 settle file scopes, preapproval and whole-file write behavior. D78 assigns deletion to Stage 05 along with native verification. |
 | Q19 | Answered: expanded structure and common wrapper accepted (D14); detailed method/data semantics remain open. |
 | Q20 | Answered by D29: native SDK adapters and their concrete native mappers are deferred; fake adapter and fake mapper belong in the foundation. |
 | Q32 | Answered (D24/D25): Agent ABC in agents/agent.py requires handle_event; each role implements it explicitly, and the method is supplied as the execution callback. No separate EventHandler ABC is required. |
@@ -362,11 +510,19 @@ The event stream alone is not the entire execution API. Current handle_event ret
 
 P14 in the decision board compares reference designs and proposes observation/control separation and portable data. BC04 remains pending; no hook response, cancellation API, network protocol or new required method is selected.
 
+## Construction-time schema validation — revision 31
+
+D54 — **Approved:** validate M1 data models when they are constructed. Check all agreed schema constraints decidable from the supplied object data, including nested values and any agreed cross-field invariants. Invalid construction raises to its caller without returning a substitute object or silently coercing invalid input. Exact exception types/messages and still-undecided field constraints remain detailed-design choices.
+
+This preserves D37 frozen event/result dataclasses and adds no library choice. Validation at creation does not promise deep immutability after creation. It does not prove provider support, actual permission enforcement, event-sequence correctness or missing tool relationships; those remain with their existing owners and decisions. No custom tool/policy contradiction engine is introduced.
+
+M1 expresses and tests the data contract. M2 later implements the harness/fake and applies D42–D49 if object creation fails during execution. Hooks, cancellation controls, runtime implementation and milestone scope are unchanged. The synchronized [M1 design](m1-contracts-models/design.md#construction-time-validation--approved-d54), acceptance cases and implementation plan remain drafts pending remaining choices and approval at a pinned revision.
+
 ## Research status
 
-Reference review from revision 12 is preserved. Revision 15 adds a focused source refresh for P12; other upstream claims retain their historical verification status. The [decision board](decisions.md#design-proposals-and-acceptance-status) contains the native mapping comparison and proposals P01–P07. P02's Protocol recommendation is historical. D14 accepts P07's displayed structure and responsibilities; D25/D26 accept the three ABCs and minimum declaration shapes. Event/result fields and representation are now accepted under D36/D37; validation, lifecycle guarantees and permission settings remain unresolved.
+Reference review from revision 12 is preserved. Revision 15 adds a focused source refresh for P12; other upstream claims retain their historical verification status. The [decision board](decisions.md#design-proposals-and-acceptance-status) contains the native mapping comparison and proposals P01–P07. P02's Protocol recommendation is historical. D14 accepts P07's displayed structure and responsibilities; D25/D26 accept the three ABCs and minimum declaration shapes. Event/result fields and representation are accepted under D36/D37; D42–D49 settle the recorded lifecycle/delivery/failure rules and D54–D56 settle validation policy and deep event immutability. Only their residual details and concrete permission settings remain open.
 
-The event schema and future control interfaces remain open; P10/P11's minimal ABC/callback declarations are accepted under D25/D26, while execution data and behavioral details remain unresolved. Research confirms that events can cover more than assistant text and that settings/permission responses are different contract categories. Exact SDK versions, payloads and interactive permission support through the chosen Codex surface still require selection and verification.
+The initial event schema and P10/P11 minimal ABC/callback declarations are accepted under D25/D26/D34/D36/D37. Exact residual data constraints and future control interfaces remain open; use the current M1 reconciliation for their scope. Research confirms that events can cover more than assistant text and that settings/permission responses are different contract categories. Exact SDK versions, payloads and interactive permission support through the chosen Codex surface still require selection and verification.
 
 ## References
 
@@ -396,6 +552,20 @@ Reference projects to study, not adopted dependencies:
 Read this specification, the complete decision board, milestone plan and relevant governing sources before progressing. Apply the [boundary-change protocol](milestone-plan.md#boundary-change-protocol--required-every-iteration): a scope change is first recorded as Pending in the plan, cross-checked for contradictions, then reflected in the board, this specification and affected milestone documents once agreed. Tell Sharon before changing any existing agreement; preserve superseded reasoning and approval evidence.
 
 Maintain both active records in this repository package with matching revision entries. Mark questions Answered, Deferred or Open explicitly. Do not promote a recommendation merely because it appears here. History snapshots retain their original bytes. Future sessions must load the active files and plan; a remembered folder diagram is insufficient.
+
+## Standard validation exceptions — revision 32
+
+D55 — **Approved:** a wrong supplied type raises `TypeError`; a correctly typed value violating an agreed constraint raises `ValueError`. Messages identify the model, field and violated rule. These creation errors propagate under D54. No custom validation exception is selected.
+
+This refines Q08's exception representation only. Exact constraints, diagnostic formatting, multiple-error reporting and nested mutation remain open. Existing frozen dataclasses, lifecycle rules and milestone boundaries are unchanged. The M1 design/test/plan remain drafts pending full approval.
+
+## Immutable event snapshots and future hooks — revision 33
+
+D56 — **Approved:** events are immutable snapshots after construction, including nested JSON data. Mutating a producer's original containers must not change an event; consumers cannot mutate its nested contents through supported operations. This strengthens D37's frozen dataclasses. Exact container representation, helper placement and JSON conversion remain open.
+
+Immutability fixes an instance, not the schema forever: future reviewed contract revisions may add fields and create new instances. Future hooks may separately return newly constructed responses carrying additional context through supported adapter/native control points. The current observation callback still returns None. This extension direction does not approve any hook contract/implementation, provider guarantee or BC04 expansion; BC04 remains Pending.
+
+D54/D55 validation and construction errors remain unchanged. Preserving accepted JSON meaning in immutable containers is distinct from coercing invalid values. M1-T10/T11 and implementation steps 3–4 express the guarantee; request/settings/permission immutability and exact representation/serialization remain to be designed.
 
 ## Revision history
 
@@ -431,3 +601,24 @@ Maintain both active records in this repository package with matching revision e
 | 28 | 2026-11-16 | D50/D51 add explicit low-coupling constraint and coder/reviewer product target; proposed controls remain open. |
 | 29 | 2026-11-21 | D52 records Stage 04-only PR scope and the methodology reconciliation. Product decisions and milestone boundaries retain their existing approvals. |
 | 30 | 2026-11-21 | D53 authorizes four shared navigation files. Stage requirements and milestone approvals retain their existing status. |
+| 31 | 2026-11-25 | D54 requires construction-time schema validation and propagation of creation errors; exact constraints/exception representation remain open; M1 detailed design resumes in #72. |
+| 32 | 2026-11-25 | D55 approves standard TypeError/ValueError validation exceptions and model/field/rule diagnostics; matching M1 design/test/plan updated. |
+| 33 | 2026-11-25 | D56 approves immutable event snapshots including nested data and preserves schema evolution/future hook responses; BC04 stays Pending. |
+| 34 | 2026-11-26 | D57 reconciles current M1 approval/open-choice summaries with D16–D56 and the focused design package; historical reasoning and all boundaries preserved. |
+| 35 | 2026-12-01 | D58–D62 synchronize the four settings classes, defaults, recursive permission requirement, immutable data and failure rules. |
+| 36 | 2026-12-02 | D63 selects portable tool IDs and one required resolver before each agent starts. Whole-workflow checks and version constraints are deferred. |
+| 37 | 2026-12-02 | D64 locks the frozen ToolRequest shared by tool settings and adapter resolution. |
+| 38 | 2026-12-02 | D65 defines nonblank, verbatim event identifiers and assigns validation to event construction. |
+| 39 | 2026-12-02 | D66 selects dict/list input for event payloads. The provider mapper converts native tuples. |
+| 40 | 2026-12-02 | D67 sets recursive working-directory reads for omitted read_file values and zero paths for an empty tuple. |
+| 41 | 2026-12-02 | Record Claude's file tools as the design reference and Claude-first as the preferred native adapter order. |
+| 42 | 2026-12-03 | D68 applies one recursive path rule to read, write and edit in availability and preapproval. Empty values now select the working directory. Corrected the earlier interpretation of adapter order. |
+| 43 | 2026-12-03 | D69 records the shared denial entry and Claude’s documented native allow/deny support and edit/write limitation. |
+| 44 | 2026-12-03 | D70 accepts a shared path policy for edit and write in the MVP. The agent author chooses tools and scopes. |
+| 45 | 2026-12-03 | D71 applies the recursive working-directory default to a file tool in the denial list. An empty outer list adds zero denials. |
+| 46 | 2026-12-03 | D72 selects a typed, adapter-owned tool binding. D73 selects one ToolResolutionError for unsupported tools or scopes. Passing the binding into the invocation remains open. |
+| 47 | 2026-12-03 | D74 adds the required keyword-only `resolved_tools` argument to adapter `run`. Each invocation receives the bindings its adapter prepared. |
+| 48 | 2026-12-03 | D75 supersedes D74. Each adapter prepares tools inside `run(request, *, on_event)` before starting the native session. |
+| 49 | 2026-12-03 | D76 keeps model tier and effort translation inside adapter `run`. The M1 adapter ABC needs no separate model resolver. |
+| 50 | 2026-12-03 | D77 gives `write_file` Claude-style whole-file semantics for both creation and replacement. Deletion remains open. |
+| 51 | 2026-12-03 | D78 defers portable file deletion to Stage 05 and preserves D51’s coder requirement. |

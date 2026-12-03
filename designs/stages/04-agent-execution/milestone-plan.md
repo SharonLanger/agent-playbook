@@ -2,12 +2,12 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Revision: 14 · 2026-11-16 · Owner: Sharon
-Status: **overall milestone boundaries and BC03 gates approved (D40); detailed milestone design/test/plan not yet locked; no implementation authorization.**
+Revision: 19 · 2026-12-03 · Owner: Sharon
+Status: **D40/BC03 milestone boundaries approved. M1 accepted and merged. M2 detailed design can begin.**
 
 [Start here](README.md) · [Specification](specifications.md) · [Decision board](decisions.md) · [Repository reconciliation](repository-updates.md)
 
-Use the [stage README](README.md#canonical-milestone-and-readiness-index) for current milestone status and the [alignment checkpoint](decisions.md#scope-and-methodology-checkpoint) for current prerequisites. This plan owns boundaries and their change history. Earlier revision checkpoints retain the state known at the time.
+Use the [stage README](README.md#canonical-milestone-and-readiness-index) for current milestone status and the [current M1 reconciliation](decisions.md#m1-invocation-settings-and-permissions) for current prerequisites. This plan owns boundaries and their change history. Earlier revision checkpoints retain the state known at the time.
 
 ## Authority and sequence
 
@@ -38,13 +38,13 @@ Different folders reduce textual overlap; shared contracts still create dependen
 
 **Goal:** make the owned boundary concrete enough that incomplete implementations and incompatible signatures can be detected without introducing a provider.
 
-**In scope:** `Agent.handle_event`, `ExecutionAdapter.run`, `EventMapper.map`, the `EventHandler` callback; the smallest agreed event union, request/result and basic settings/permission data; meaningful boundary validation. Each behavioral interface remains in its separate accepted module. Data classes may share their owner module. Runtime models must not import SDK, CrewAI or Langfuse types.
+**In scope:** `Agent.handle_event`, `ExecutionAdapter.run`, `ExecutionAdapter.resolve_tool` (D63), `EventMapper.map`, the `EventHandler` callback; the smallest agreed event union, request/result and basic settings/permission data; meaningful boundary validation. Each behavioral interface remains in its separate accepted module. Data classes may share their owner module. Runtime models must not import SDK, CrewAI or Langfuse types.
 
 **Out of scope:** production harness behavior, fake or native adapter/mapper implementations, DemoAgent, role catalogue, workflow registration, context forwarding, logging backend. Tiny test subclasses used to verify the ABC/type contract are test fixtures, not the M2 fake implementation.
 
 **Placement:** proposed runtime files under `app/src/agent_playbook/agents/agent.py` and `execution/{contracts,events.py,request.py,result.py,settings.py,permissions.py}`; tests under maintained `app/tests/` owners. Exact test/model choices belong in the detailed M1 design. No empty coder/reviewer/provider folders are required.
 
-**Entry / decisions to close:** Q01/Q02/Q08 for event/data semantics and result/error representation; Q04/Q26 for the initial configuration subset; Q10 for the contract-level failure promises; C01/Q12 for canonical ownership. Resolve only the portions required by M1, explicitly defer the rest. D34 accepts the five initial event names and basic meanings. D36/D37 subsequently accept event/result fields, status vocabulary and frozen dataclasses. Validation, invocation identity/order, request/settings models and abnormal terminal delivery remain open. D42 assigns normal start/finish emission to the common harness. Do not add required context fields now or silently forbid later context integration.
+**Entry / decisions to close:** Q01/Q02/Q08 for event/data semantics and result/error representation; Q04/Q26 for the initial configuration subset; Q10 for the contract-level failure promises; C01/Q12 for canonical ownership. Resolve only the portions required by M1, explicitly defer the rest. D34 accepts the five initial event names and basic meanings. D36/D37 subsequently accept event/result fields, status vocabulary and frozen dataclasses. D42–D49 subsequently settle lifecycle ownership, result reuse, sequential delivery and the recorded failure/cleanup policies. D54–D56 settle construction validation, standard exceptions and deep event immutability. D58–D62 settle request and grouped settings defaults, ID scope, result constraints, snapshot/conversion behavior and cleanup/timeout handling. D63 settles portable string tool IDs, one required resolver and per-invocation timing. D64 selects the shared frozen ToolRequest input. D68–D73 settle file scopes and tool resolution outcomes. D75 places tool preparation inside `run`, and [D76](decisions.md#d76--model-selection-inside-run) settles model selection there. [D77](decisions.md#d77--whole-file-writes) settles whole-file creation and replacement. D78 defers the portable deletion contract to Stage 05. The approved M1 package settles the typed declarations and the M1 portion of C01/Q12. Do not add required context fields now or silently forbid later context integration.
 
 **Proposed acceptance:** incomplete ordinary subclasses cannot instantiate; a concrete role can explicitly implement a no-op handler; static checking catches incompatible overrides/callbacks; supported data values and genuinely invalid inputs follow the agreed schema; contracts stay independent of native SDKs and roles. Do not write a test solely to assert each filename exists or add a custom metaclass to police every descendant class.
 
@@ -54,7 +54,7 @@ Different folders reduce textual overlap; shared contracts still create dependen
 
 **Goal:** exercise the real application-facing path from request through translation and callbacks to the returned result.
 
-**In scope:** common setup/validation and callback composition, injected adapter selection seam, `FakeAdapter` implementing `run`, a fake mapper implementing `map`, scripted fake native messages, normal and controlled failure outcomes. A test recorder can observe deliveries; it is not a production logging system. Small explicit construction is sufficient; full application YAML/registry wiring belongs to M4 if needed.
+**In scope:** common setup/validation and callback composition, injected adapter selection seam, `FakeAdapter` implementing `resolve_tool` and `run`, a fake mapper implementing `map`, scripted fake native messages, normal and controlled failure outcomes. A test recorder can observe deliveries; it is not a production logging system. Small explicit construction is sufficient; full application YAML/registry wiring belongs to M4 if needed.
 
 **Out of scope:** actual provider SDKs, native mapper implementations, role logic, CrewAI integration, session reuse/pooling, native permission enforcement, tracing/export and log persistence. Logging remains a requirement to integrate with its owning track, not a second subsystem built here.
 
@@ -120,7 +120,7 @@ For later deltas use stable BC02, BC03… entries with the fields in the protoco
 
 ## Next design step
 
-Review these boundaries, then develop **S04.M1** one decision at a time: the payloads for the accepted five event types, request/result data and completion ownership first, followed by the basic settings/permission subset. Prepare its detailed design, meaningful acceptance cases and file-specific canonical amendments before asking to lock or implement it. No detailed M1 design or executable implementation brief is claimed to exist yet.
+Sharon approved the M1 design, tests and plan at [915e5228](https://github.com/SharonLanger/agent-playbook/tree/915e522853f1d61bc15c445398f77f3a06ed4409/designs/stages/04-agent-execution/m1-contracts-models) and accepted [#73](https://github.com/SharonLanger/agent-playbook/pull/73), merged into `main` at [0cb2184e](https://github.com/SharonLanger/agent-playbook/commit/0cb2184ecf5ea2a71158321d48c54214394c1fae). Begin the S04.M2 detailed design on a focused PR targeting #45. The approved milestone scope and Pending BC04 remain as recorded.
 
 ## Revision 2 checkpoint — 2026-11-14
 
@@ -159,12 +159,12 @@ BC03 impacts D27/Q35/Q09 and M3/M4 entry wording, not accepted event fields, nat
 
 ## Design progression and readiness — D40/D41
 
-The stage README owns the canonical milestone/status index. Boundaries and dependency gates are accepted; no exact implementation contract is locked. Each detailed milestone package will live in its own folder with README.md, design.md, test-cases.md and implementation-plan.md, created together when that milestone enters detailed design. Do not publish speculative later designs as approved or create empty review PASS reports. Existing specifications.md remains the shared requirement owner rather than introducing a competing requirements.md.
+The stage README owns the canonical milestone/status index. The milestone boundaries and dependency gates are accepted. The exact M1 contract is pinned in the stage README. Each detailed milestone package will live in its own folder with README.md, design.md, test-cases.md and implementation-plan.md, created together when that milestone enters detailed design. Do not publish speculative later designs as approved or create empty review PASS reports. Existing specifications.md remains the shared requirement owner rather than introducing a competing requirements.md.
 
 | Milestone / future folder | Design readiness | Resolve in that design | Wait for predecessor / avoid now |
 |---|---|---|---|
-| M1 / m1-contracts-models | Ready to draft now with listed choices | D42 ownership accepted; abnormal terminal/result consistency and callback ordering/error contract; request/settings/permissions; JSON/nested-mutation validation policy; event-local identity; C01 canonical ownership amendment | No Stage 02/03 wait. Do not specify real SDK mapping or build harness code |
-| M2 / m2-fake-execution | Boundary ready; detailed design waits for M1 contract approval, with review against merged M1 before implementation | Fake scripts/native fixtures, mapper isolation, harness cleanup/failure behavior and observable acceptance | M1 settles field shape, lifecycle and callback promises; do not reopen them speculatively |
+| M1 / m1-contracts-models | Accepted and merged | [915e5228](https://github.com/SharonLanger/agent-playbook/tree/915e522853f1d61bc15c445398f77f3a06ed4409/designs/stages/04-agent-execution/m1-contracts-models) and [#73](https://github.com/SharonLanger/agent-playbook/pull/73) | Standalone M1 contracts available on main |
+| M2 / m2-fake-execution | Boundary ready. M1 accepted and merged. Detailed M2 design can proceed | Fake scripts/native fixtures, mapper isolation, harness cleanup/failure behavior and observable acceptance | M1 settles field shape, lifecycle and callback promises; do not reopen them speculatively |
 | M3 / m3-demo-agent | Boundary ready; detailed design waits for M2 design to settle the executable path; implementation waits for accepted/merged M2 | One simple task/input/result, no-op versus useful handler behavior, optional visible delay, repeated invocation evidence | Use M1 request/result and M2 fake behavior. Do not design reviewer prompts, AgentContext or a role framework |
 | M4 / m4-workflow-integration | Boundary/dependencies ready to assess; concrete design waits for M3's invocation contract and current main compatibility review | Workflow input/output and sync/async entry, construction/config selection, context at the integration boundary only where necessary, success/failure CLI evidence | Reuse actual merged context. No Stage 03 parallel/join requirement unless explicitly added; no tracing/logging redesign |
 
@@ -172,7 +172,7 @@ Detailed design may begin after the prior design is approved without waiting for
 
 Every milestone entry requires: approved design/test/plan at a pinned SHA; its listed prerequisite capabilities accepted/merged and checked; scoped implementation authorization. Every exit requires meaningful tests, reviewed evidence, explicit acceptance and separate implementation merge. Stage Design PR stays open. These are not yet satisfied by this planning update.
 
-First next action: draft M1's four-file package, building on D42 lifecycle ownership and next resolving callback/error semantics. Track its open choices in that draft and resolve them before lock. Later milestone questions stay assigned to their owners; they do not block M1.
+Current next action: continue the existing M1 package from the reconciled residual choices. Preserve approved lifecycle/failure/validation/immutability policy and complete the design/test/plan before lock. Later milestone questions remain with their owners; they do not block M1.
 
 ## Lifecycle checkpoint — revision 20
 
@@ -217,3 +217,15 @@ Owner/trigger/evidence: Stage 04 design owns this pending contract/scope choice;
 D50/D51 record the explicit low-coupling requirement and coder/reviewer product target. Stage 04 remains the deterministic foundation; native adapters and real roles remain Stage 05. No roadmap renumbering or implicit M4 expansion. A fake demonstration alone does not satisfy the real product MVP. BC04 remains Pending: request for assessment and conditional support for a small response shape does not approve its complete hook/failure/capability design.
 
 P14 proposes keeping observations, optional hook responses and cancellation controls distinct, with serializable boundary data and shared adapter contract tests. These are design recommendations, not new required ABC methods or remote transport implementation. If cancellation or hooks are added to M1/M2 acceptance, first amend BC04 or add a separately reviewed boundary delta. The product scenario should inform minimal request/settings/artifact/result design without importing all later-stage work into M1.
+
+## Documentation reconciliation — 2026-11-26
+
+D57 updates current M1 readiness/question summaries using D42–D49 and D54–D56. The older dated checkpoints retain their historical state. This is editorial reconciliation within the approved M1 boundary; BC03 remains accepted and BC04 Pending. No inclusion, exclusion, prerequisite or acceptance boundary changes, so no new BC proposal is introduced.
+
+## Design checkpoint — 2026-12-01
+
+[D58–D62](decisions.md#m1-invocation-settings-and-permissions) refine the existing M1 data and behavior contracts. Stage 05 owns native mapping, effective permission checks and provider acceptance. [Scenario and evidence](research/README.md#unattended-filesystem-scenario). The review adds no milestone or boundary change.
+
+## Deletion handoff to Stage 05 — 2026-12-03
+
+[D78](decisions.md#d78--defer-portable-file-deletion-to-stage-05) answers the previously open M1 question. D51 requires the eventual coder to remove obsolete files. The accepted M1 boundary includes basic tool and permission data and has never required a portable deletion operation. Stage 05 owns its design and native evidence when the coder needs it. M1–M4 acceptance and prerequisites stay as allocated under D40. No effective milestone boundary moves.
