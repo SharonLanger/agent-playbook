@@ -470,3 +470,51 @@ def test_t14_rejects_cycles_through_objects_and_arrays() -> None:
         ValueError, match=r"ToolResultObserved.output.*\[0\].*entries.*cycle"
     ):
         ToolResultObserved(None, nested, ToolStatus.UNKNOWN)
+
+
+@pytest.mark.parametrize("is_output", [False, True], ids=["tool-input", "tool-output"])
+def test_t10_t14_deep_json_arrays_round_trip_without_recursion(is_output: bool) -> None:
+    depth = 600
+    encoded = "[" * depth + "0" + "]" * depth
+    array = cast("list[JsonValue]", json.loads(encoded))
+    snapshot: FrozenJsonValue
+    if is_output:
+        snapshot = ToolResultObserved(None, array, ToolStatus.SUCCEEDED).output
+        assert json.dumps(to_json_value(snapshot)) == encoded
+    else:
+        payload: dict[str, JsonValue] = {"tree": array}
+        frozen = ToolCallObserved(None, "Read", payload).input
+        assert frozen is not None
+        assert json.dumps(to_json_value(frozen)) == json.dumps(payload)
+        snapshot = frozen["tree"]
+
+    for _ in range(depth):
+        assert isinstance(snapshot, tuple)
+        assert len(snapshot) == 1
+        snapshot = snapshot[0]
+    assert type(snapshot) is int and snapshot == 0
+
+
+@pytest.mark.parametrize("is_output", [False, True], ids=["tool-input", "tool-output"])
+def test_t14_rejects_deep_json_cycles_with_the_payload_path(is_output: bool) -> None:
+    depth = 600
+    root: list[JsonValue] = []
+    tail = root
+    for _ in range(depth - 1):
+        child: list[JsonValue] = []
+        tail.append(child)
+        tail = child
+    tail.append(root)
+
+    with pytest.raises(ValueError) as error:
+        if is_output:
+            ToolResultObserved(None, root, ToolStatus.UNKNOWN)
+        else:
+            ToolCallObserved(None, "Read", {"tree": root})
+
+    field = (
+        "ToolResultObserved.output" if is_output else "ToolCallObserved.input['tree']"
+    )
+    message = str(error.value)
+    assert field + "[0]" * depth in message
+    assert "cycle" in message
