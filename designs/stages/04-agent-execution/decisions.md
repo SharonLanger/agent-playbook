@@ -2,10 +2,18 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Revision: 49 · Updated: 2026-12-03 · Owner: Sharon
+Revision: 50 · Updated: 2026-12-03 · Owner: Sharon
 Companion: [Specifications](specifications.md)
 
 The [M1 alignment checkpoint](#m1-alignment-checkpoint--2026-11-25) records the resumed detailed design in PR #72. The [November 21 checkpoint](#scope-and-methodology-checkpoint) retains the earlier scope/status record. Dated checkpoints retain the evidence and open questions from their revision.
+
+## D77 — whole-file writes
+
+2026-12-03 · Revision 50 · **Approved by Sharon.** `write_file` takes the full contents of the intended file at tool-call time. A successful call creates a missing file or replaces all contents of an existing file. `edit_file` is the targeted-change operation. D68–D71 govern paths, preapproval and denial in both cases. `ToolRequest` still configures which tool and scope are available before the session. Actual calls go through the native runtime under D75.
+
+Sharon chose Claude’s behavior after comparing three options. A create-only write would protect existing files but prevent regenerating an output at the same path. Separate create and overwrite grants would support finer permissions, at the cost of defining and enforcing an additional distinction across adapters. The selected meaning lets the coder regenerate a complete file in its authorized directory. Native prerequisites, such as reading an existing file when required, apply to the actual call.
+
+Claude documents a whole-file Write and a targeted Edit. OpenCode documents the same distinction. AgentDock provides the architectural reference for keeping native launch and event mapping with the adapter. Deletion is a separate open question under D51. [Claude tools](https://code.claude.com/docs/en/tools-reference#write-tool-behavior) · [OpenCode tools](https://opencode.ai/docs/tools) · [AgentDock adapters](https://docs.agdc.dev/developer/agent-adapters) · [Specification](specifications.md#whole-file-writes) · [Acceptance cases](m1-contracts-models/test-cases.md#m1-t19--whole-file-writes)
 
 ## D76 — model selection inside run
 
@@ -75,7 +83,7 @@ Availability defines where the requested tool may operate. Preapproval authorize
 | `write_file` | `Write` | Supply the whole file: create it, or overwrite its existing contents. |
 | `edit_file` | `Edit` | Replace matching text for a targeted change. |
 
-The earlier create/edit/delete permission split was a proposal. The Claude example illustrates how each adapter can map a shared request to a native operation. The table illustrates the proposed mapping. D68 defines file and directory scopes for all three operations. D70 accepts a common path policy for edits and writes. Deletion and the detailed operation guarantees remain open. Claude evaluates Write and Edit paths using its Edit permission rules, so a tool name alone cannot establish a distinct path guarantee. D63 requires rejection before the session starts if the adapter cannot enforce a requested scope. [Claude tool reference](https://code.claude.com/docs/en/tools-reference) · [Claude file permission rules](https://code.claude.com/docs/en/permissions#read-and-edit).
+The earlier create/edit/delete permission split was a proposal. The Claude example illustrates how each adapter can map a shared request to a native operation. The table illustrates the proposed mapping. D68 defines file and directory scopes for all three operations. D70 accepts a common path policy for edits and writes. [D77](#d77--whole-file-writes) subsequently approved the meaning of a whole-file write. Deletion remains open. Claude evaluates Write and Edit paths using its Edit permission rules, so a tool name alone cannot establish a distinct path guarantee. D63 requires rejection before the session starts if the adapter cannot enforce a requested scope. [Claude tool reference](https://code.claude.com/docs/en/tools-reference) · [Claude file permission rules](https://code.claude.com/docs/en/permissions#read-and-edit).
 
 ## D67 — default read scope
 
@@ -316,7 +324,7 @@ New questions from the MVP clarification:
 | ID | Question | Status | Answer / next evidence |
 |---|---|---|---|
 | Q17 | What exactly must the harness log, and through which existing integration? | **Open** | D12 requires logging. Propose normalized execution events/results first; CLI-equivalent raw diagnostics, retention and export-failure policy need scope. |
-| Q18 | Is coder read/edit plus reviewer read the initial scenario, and what enforces it? | **Partly answered · D60/D68** | File and folder scopes, the working-directory default and scoped preapproval are settled. Exact operation guarantees and native enforcement evidence remain. |
+| Q18 | Is coder read/edit plus reviewer read the initial scenario, and what enforces it? | **Partly answered · D60/D68/D70/D77** | File scopes and preapproval are settled. A permitted write creates or replaces the whole file. Deletion remains open, and Stage 05 must verify effective native enforcement. |
 | Q19 | Accept the expanded tree and shared harness wrapper? | **Answered** | D14 accepts the displayed tree and module responsibilities. Exact call/error/payload semantics remain open. |
 | Q20 | Are concrete native event mappers deferred along with real adapters? | **Answered by D29** | Native SDK integration includes its concrete adapter and mapper later; the fake mapper belongs to the foundation. Earlier open status is retained in historical sections/snapshots. |
 | Q21 | Does TextProduced mean the end of a turn/execution? | **Answered — proposed semantics clarified** | No. It represents a completed text unit; several may occur around tool calls before ExecutionFinished. P01 remains an unapproved event schema. |
@@ -1438,3 +1446,4 @@ This is within M1's existing event-data boundary. No milestone scope delta, guar
 | 47 | 2026-12-03 | D74 adds the required keyword-only `resolved_tools` argument to adapter `run`. Each invocation receives the bindings its adapter prepared. |
 | 48 | 2026-12-03 | D75 supersedes D74. Each adapter prepares tools inside `run(request, *, on_event)` before starting the native session. |
 | 49 | 2026-12-03 | D76 keeps model tier and effort translation inside adapter `run`. The M1 adapter ABC needs no separate model resolver. |
+| 50 | 2026-12-03 | D77 gives `write_file` Claude-style whole-file semantics for both creation and replacement. Deletion remains open. |

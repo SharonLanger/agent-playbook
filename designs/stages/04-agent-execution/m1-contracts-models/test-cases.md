@@ -43,6 +43,11 @@ These are test-design scenarios for the contracts. Final IDs, expected values an
 - **M2 behavior.** Give the fake adapter deterministic mappings. Run two medium-tier requests, first with medium effort and then with high effort. Inspect the options consumed at fake session start. Both runs use the same model and each uses the requested effort. Configure the fake to lack the high-effort mapping and repeat the second request. The caller receives the failure and the fake records zero session starts or model calls for that attempt.
 - **Stage 05 evidence.** Each native adapter verifies its model/effort translation against its selected SDK and supported model/version.
 
+### M1-T19 — whole-file writes
+
+- **M1 and M2.** In M1, configure a coder with just `ToolRequest("write_file", ("src",))` available and a denial under `src/generated`. Assert both scopes survive request construction and that the explicit tool list contains only `write_file`. M2's recording fake verifies that one scoped write binding reaches session options without executing a filesystem operation during preparation.
+- **Stage 05.** In a temporary workspace, grant and preapprove writes under `src`, with the denial above. Start with `src/report.py` absent and a sibling containing a sentinel. Write a two-line file and check its full contents. Meet the runtime's native prerequisites for overwrites, write a shorter one-line replacement to the same path, and assert the entire result equals the replacement and the sibling is unchanged. Under the denied folder, attempt both operations. Check that the missing file stays absent and the existing file retains its original contents.
+
 M1-T05/T08/T09 specify approved validation behavior. D55 fixes exception classes and required message content; the exact field matrix and remaining diagnostic assertions must be completed before design lock; this update is not implementation/test execution evidence.
 
 No fake native stream or executed tool is required to satisfy M1. M2 will verify callback order, real mapping, cleanup behavior and successful/failed runs. Native permission effectiveness and provider parity belong to Stage 05. Evidence for this milestone will record exact command, revision, meaningful assertions and limits.
