@@ -19,12 +19,15 @@ Frozen design, test cases and implementation plan at [915e522853f1d61bc15c445398
 |---|---|---|---|---|
 | 01 | `04c8363bbb6bfcb6be70bec904476ac02c5318a2` | [CHANGES REQUIRED](round-01/design-drift.md) | [CHANGES REQUIRED](round-01/test-gap.md) | [Five findings assigned](round-01/orchestrator.md) |
 | 02 | `619afa70e9b1b2cc6ed8a8e8178c0b1c4e4c53bb` | [PASS](round-02/design-drift.md) | [PASS](round-02/test-gap.md) | [All five closed](round-02/orchestrator.md) |
+| 03 | `e62259bcb5ad418562152ee92bdd99effd33f0dd` | [PASS](round-03/design-drift.md) | [PASS](round-03/test-gap.md) | [M1-FR-01 closed](round-03/orchestrator.md) |
 
-Two of three allowed rounds used. Both reviewers inspected the same code/test commit per round and preserved candidate files. All delegated roles used Sharon's approved Sol replacement. No Astra escalation was used.
+Three of three allowed rounds used. Both reviewers inspected the same code/test commit per round and preserved candidate files. All delegated roles used Sharon's approved Sol replacement. No Astra escalation was used.
+
+Sharon authorized round 03 for M1-FR-01 on draft [PR #73](https://github.com/SharonLanger/agent-playbook/pull/73) under the original contract. Both 600-level JSON round trips and both deep-cycle diagnostics passed with the recursion limit unchanged. No required findings remain. The test-gap report records S04M1-TG-05 as an advisory coverage limit and includes independent deeper export evidence.
 
 ## Acceptance and evidence
 
-- [Final test map for every M1-T01–T19](round-02/test-gap.md). This records exact pytest nodes, assertion evidence and any deferred milestone scenarios.
-- [Candidate checks and qualification](round-02/orchestrator.md). This also records the main baseline and the environmental recovery.
-- [Round 01 implementation](round-01/implementation.md) and [round 02 corrections](round-02/implementation.md).
+- [Final test map for every M1-T01–T19 and M1-FR-01](round-03/test-gap.md). This records exact pytest nodes, assertion evidence and any deferred milestone scenarios.
+- [Candidate checks and qualification](round-03/orchestrator.md) and [earlier baseline evidence](round-02/orchestrator.md).
+- [Round 01 implementation](round-01/implementation.md), [round 02 corrections](round-02/implementation.md), and [round 03 correction](round-03/implementation.md).
 - Stage design PR [#45](https://github.com/SharonLanger/agent-playbook/pull/45) and milestone design PR [#72](https://github.com/SharonLanger/agent-playbook/pull/72) were verified open and draft.
