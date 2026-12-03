@@ -29,8 +29,9 @@ Python libraries. Langfuse is accessed through its configurable integration.
 | Workflow contract and definition | ABC lifecycle guards, typed input/output validation and serialization; CrewAI steps and branches | Selected input + CrewAI result → validated outcome and display text |
 | CrewAI Flows | Execution of transitions and workflow state | Workflow definition + input → workflow outcome |
 | Python step | Deterministic application logic | Typed step input → typed result or error |
-| Agent execution contract | Provider-independent request/result semantics | Task + execution settings → result, failure and correlation metadata |
-| Claude / Codex adapters | SDK-specific invocation and session handling | Generic request → SDK execution → normalized outcome |
+| Application agent role | Role behavior and consumption of typed execution events | Shared event → role handler |
+| Agent execution contract | Provider-independent request, callback and result semantics | Task + execution settings + typed callback → execution events, result or failure and applicable correlation metadata |
+| Claude / Codex adapters | SDK-specific invocation, native session handling and native message mapping | Execution request → native run → shared content/tool events and outcome |
 | Deterministic executor | Controlled behavior for workflow regression tests | Fixture request → prescribed success or failure |
 | Observability boundary | Native tracing setup and selected application correlation; future event/logging contracts remain deferred | Execution scopes → native observations |
 | Langfuse adapter | Native client setup and delivery policy | Configured endpoint/credentials + native SDK/instrumentor → traces/spans |
@@ -50,8 +51,7 @@ same contract; incompatible capabilities require an explicit contract decision.
 2. The runner validates input and required configuration, selects integrations,
    creates a run identity, and starts observation of that run.
 3. CrewAI executes the workflow's first eligible step and passes it the required data.
-4. A Python step computes a result; an agent step calls the execution contract.
-   Its adapter handles SDK-specific execution and maps the outcome back.
+4. A Python step computes a result. An agent step uses the shared harness, which delivers the local start event before invoking the selected execution adapter. The adapter starts the native session and maps messages from the provider-owned loop into shared content and tool events. It awaits the supplied callback for each event in order. On a normal adapter return the harness delivers the local finish event with the same result it returns to the caller.
 5. The workflow validates the result, updates its state, and selects the next step,
    branch, completion condition, or failure route.
 6. The runner returns the final outcome and run identity. An unrecovered failure
@@ -64,9 +64,9 @@ and failure semantics must be explicit in the relevant workflow's design.
 |---|---|
 | Invalid input or missing required configuration | Reject the run with an actionable error before starting work |
 | Invalid step output | Treat as a step failure; do not feed malformed data into another step |
-| SDK execution error or timeout | Adapter reports a classified failure; workflow applies its declared policy |
+| SDK execution error or timeout | A normal unsuccessful adapter outcome is an execution result. Unexpected adapter or handler exceptions and cancellation propagate through the harness. The workflow applies its failure policy at its boundary. |
 | Retryable failure | Retry only within an explicit bound, accounting for SDK retries and side effects |
-| Unrecoverable failure | Record failure and return it; no successful completion claim |
+| Unrecoverable failure | At the workflow boundary, record and report failure through the existing workflow contract. An escaping exception in the inner harness produces no finish event. |
 | Observation export failure | Make the telemetry problem visible; specify whether execution continues or stops before integration acceptance |
 
 This design does not promise exactly-once execution, automatic crash recovery or
@@ -81,10 +81,11 @@ idempotency and SDK behavior decisions before they can be claimed.
 
 | Information | Owner | Boundary |
 |---|---|---|
-| Run identity and overall outcome | Runner | Returned to caller and attached to execution events |
+| Run identity and overall outcome | Runner | Returned to the workflow caller and used to correlate telemetry at integration. The five standalone M1 role events require no workflow run ID. |
 | Workflow state and step outputs | Workflow execution | Explicit inputs to subsequent steps |
 | Agent session identity and SDK lifecycle | SDK adapter | Session references mapped to run/step identities |
-| Traces, timing and diagnostic events | Observability integration | Inspection and diagnosis; not authoritative workflow state |
+| Shared role-facing execution events | Execution layer | The adapter maps provider evidence and the harness owns local lifecycle notifications. Roles consume these events with telemetry enabled or disabled. |
+| Traces, logs, timing and diagnostic export | Observability integration | Inspection and diagnosis; not authoritative workflow state |
 | Endpoints and provider selection | Configuration | Supplied at application assembly, outside workflow logic |
 | Credentials | External secret configuration | Used by adapters; excluded from source control and telemetry |
 
@@ -138,9 +139,9 @@ tracked in [progress.md](progress.md).
 
 ## Maintained views and exploratory boundaries
 
-The Atlas is a visual projection, not another design authority. Its Current view identifies the implementation revision and labels approved-but-unimplemented capabilities. Explorations contains unfinished alternatives, including reviewer/coder/verifier roles and shared execution events; their detailed classes, schema and candidate folders are not approved implementation commitments.
+The Atlas projects implementation status and approved design. Explorations retains alternatives for concrete coder, reviewer and verifier roles and for future execution controls.
 
-The approved agent execution boundary remains provider-independent requests/results and explicitly compatible capabilities. Native SDK types stay inside adapters. The proposed refinement that maps native messages into execution events before projecting telemetry is preserved in the [agent execution exploration](explorations/agent-execution/README.md); its precise event/control schema remains under investigation.
+Agent execution owns the provider-independent requests, results and shared event types delivered to application roles. Native SDK types and concrete native message mapping stay inside execution adapters. The [Stage 04 execution specification](stages/04-agent-execution/specifications.md) defines the five-event contract and its milestone ownership. The [agent execution exploration](explorations/agent-execution/README.md) preserves the earlier alternatives.
 
 Langfuse remains the approved initial tracing integration. Alternatives and application logging requirements are indexed in [observability exploration](explorations/observability.md). Traces and application logs have distinct purposes; their future storage/export choices are not decided by this Atlas update.
 
