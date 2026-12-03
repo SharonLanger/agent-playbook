@@ -2,14 +2,22 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Revision: 47 · Updated: 2026-12-03 · Owner: Sharon
+Revision: 48 · Updated: 2026-12-03 · Owner: Sharon
 Companion: [Specifications](specifications.md)
 
 The [M1 alignment checkpoint](#m1-alignment-checkpoint--2026-11-25) records the resumed detailed design in PR #72. The [November 21 checkpoint](#scope-and-methodology-checkpoint) retains the earlier scope/status record. Dated checkpoints retain the evidence and open questions from their revision.
 
+## D75 — prepare tools inside the adapter invocation
+
+2026-12-03 · Revision 48 · **Approved by Sharon.** The harness calls `await adapter.run(request, on_event=handler)` once per invocation. Inside `run`, the selected adapter resolves each explicit tool individually, checks every requested permission scope and builds the provider options before starting the native session. D63's required `resolve_tool(ToolRequest)` remains callable without a session. Its D72 typed binding stays local to the invocation. The adapter uses the prepared options once, including when two invocations overlap on the same adapter instance.
+
+**Why the decision changed.** In the reviewer example, the harness had no use for a prepared Claude `Read` binding except to pass it back to the adapter that created it. Local variables provide the isolation that motivated D74. Sharon preferred the single call and approved it after walking through a misspelled tool and a permitted read. D74’s explicit argument and D64’s harness-to-resolver call sequence are superseded. The D64 request type and D68–D71 scope rules still apply.
+
+A well-formed `raed_file` request raises D73’s `ToolResolutionError` from inside `run`. The caller receives the agent, adapter, offending request and reason. Native session starts, model calls and tool executions are all zero. D42’s `ExecutionStarted` marks the harness attempt. D47 suppresses `ExecutionFinished` on this exception. With valid settings, preparation maps tool declarations without executing a file read. The native runtime checks and executes actual calls during its loop. M2 verifies the sequence with a fake. Stage 05 verifies native enforcement. [Specification](specifications.md#preparing-tools-inside-run) · [M1 and M2 acceptance cases](m1-contracts-models/test-cases.md)
+
 ## D74 — passing resolved tools to an adapter
 
-2026-12-03 · Revision 47 · **Approved by Sharon.** The harness passes the results of D72 resolution to the selected adapter as a required keyword-only argument: `await adapter.run(request, resolved_tools=bindings, on_event=handler)`. Bindings belong to the invocation that prepared them. The role still supplies its portable request and handler to the harness. If resolution fails, D73 propagates the error before this call.
+2026-12-03 · Revision 47 · **Approved at this revision. Superseded by [D75](#d75--prepare-tools-inside-the-adapter-invocation).** The harness passes the results of D72 resolution to the selected adapter as a required keyword-only argument: `await adapter.run(request, resolved_tools=bindings, on_event=handler)`. Bindings belong to the invocation that prepared them. The role still supplies its portable request and handler to the harness. If resolution fails, D73 propagates the error before this call.
 
 **Reason and alternative.** Passing the bindings explicitly keeps them local even when two invocations use the same adapter concurrently. A `PreparedExecution` wrapper could carry multiple prepared values later. For the current handoff it would introduce another class and construction step. D74 amends the adapter call in D26. The previously recorded two-argument adapter examples are historical. The concrete binding type belongs to the adapter, and the collection’s precise Python type annotation remains a detailed declaration choice. [Specification](specifications.md#passing-resolved-tools-to-run) · [Planned contract and isolation cases](m1-contracts-models/test-cases.md).
 
@@ -17,7 +25,7 @@ The [M1 alignment checkpoint](#m1-alignment-checkpoint--2026-11-25) records the 
 
 2026-12-03 · Revision 46 · **Approved by Sharon.** `resolve_tool(request)` returns a typed binding owned by the selected adapter. For a request to read `docs`, the binding is the adapter's prepared configuration for that tool and scope. The harness treats it as opaque. The role and its portable `ExecutionRequest` need no knowledge of native fields.
 
-Returning just a native name would leave path translation for a second step. A shared result schema would require M1 to predict fields across providers before implementing either one. The adapter-owned type lets each provider prepare its configuration once. D74 subsequently selects the explicit `resolved_tools` keyword argument on the adapter call. [Specification](specifications.md#tool-resolution-outcomes) · [Planned tests](m1-contracts-models/test-cases.md).
+Returning just a native name would leave path translation for a second step. A shared result schema would require M1 to predict fields across providers before implementing either one. The adapter-owned type lets each provider prepare its configuration once. D74 briefly passed that binding through the harness. D75 keeps the binding inside the adapter invocation. [Specification](specifications.md#tool-resolution-outcomes) · [Planned tests](m1-contracts-models/test-cases.md).
 
 ## D73 — unsupported tool resolution
 
@@ -95,14 +103,14 @@ Q01 is answered for ID string validity. Native correlation evidence remains with
 
 2026-12-02 · Revision 37 · **Approved.** Sharon asked for one representation when configuring an agent and when resolving its tools. He approved the frozen dataclass shown in the reviewer example and asked to lock that choice.
 
-An explicit entry in `ToolSettings.available` is a `ToolRequest(tool_id: str, values: tuple[str, ...] | None = None)`. The harness passes that configured entry directly to `ExecutionAdapter.resolve_tool(request)` before the agent starts (D63). Each tool defines the meaning of its values. They describe the invocation's tool configuration. The model supplies arguments to an actual tool call later. D60 still distinguishes tool availability, automatic approval and access enforcement.
+An explicit entry in `ToolSettings.available` is a `ToolRequest(tool_id: str, values: tuple[str, ...] | None = None)`. D64 originally assigned the call to the harness. Under D75 the adapter passes that same entry to `resolve_tool(request)` inside `run`, before the native session starts. Each tool defines the meaning of its values. They describe the invocation's tool configuration. The model supplies arguments to an actual tool call later. D60 still distinguishes tool availability, automatic approval and access enforcement.
 
 | Alternative discussed | Reason for the choice |
 |---|---|
 | Positional pair or dictionary keyed by tool ID | Named, typed fields make one entry readable to workflow and adapter authors and remove the need for an intermediate conversion. |
 | A dedicated request class for every tool | A single class covers the current configuration. A future tool with named options or additional validation could introduce a specialized request at the same call site. |
 
-**Open at D64.** D68 now settles read/write/edit path values for available and preapproved tools. D72/D73 settle the resolver’s outcomes. D74 settles binding delivery. Other tools’ defaults and remaining operation details are open. The model resolver is a separate decision. The example uses an immutable tuple in Python. It selects no YAML syntax, list-input overload, tool catalog or provider mapping. This approval applies to the request type within M1. The full design/test/plan remains draft. See the [specification](specifications.md#shared-tool-request) and [planned acceptance](m1-contracts-models/test-cases.md).
+**Open at D64.** D68 now settles read/write/edit path values for available and preapproved tools. D72/D73 settle the resolver’s outcomes. D75 settles where the adapter consumes the binding. Other tools’ defaults and remaining operation details are open. The model resolver is a separate decision. The example uses an immutable tuple in Python. It selects no YAML syntax, list-input overload, tool catalog or provider mapping. This approval applies to the request type within M1. The full design/test/plan remains draft. See the [specification](specifications.md#shared-tool-request) and [planned acceptance](m1-contracts-models/test-cases.md).
 
 Changed Markdown references, the Python examples and M1-T17 traceability were checked. Atlas reported the stale generated index already recorded for D63. This decision changes design prose only and keeps the existing Atlas entries and public product documentation applicable.
 
@@ -276,7 +284,7 @@ No current PR/merge status is inferred from stale handover prose. The decision r
 | Q01 | Which events and payloads are necessary first? | **Partly answered · D61/D65** | Execution-local scope, missing call IDs and ID string validation are settled. Native evidence mapping remains with the provider integrations. |
 | Q02 | What execution/callback interface, class mechanism and delivery semantics? | **Partly answered · D58–D63** | Request shape, defaults and result/error semantics are settled. D63 adds the required tool resolver. A separate model resolver signature is still proposed. |
 | Q03 | Which Codex integration surface and Claude SDK mode/version? | **Open** | SDK versus app-server affects streaming, permissions and controls. |
-| Q04 | Which settings are common and which stay provider-specific? | **Partly answered · D58–D63** | Four settings groups, provider-owned model/effort mappings and portable string tool IDs are settled. D64 settles the shared ToolRequest input. D68–D71 settle the file-tool path defaults and explicit denials. D72/D73 settle the outcomes. D74 settles passing bindings into the invocation. |
+| Q04 | Which settings are common and which stay provider-specific? | **Partly answered · D58–D63** | Four settings groups, provider-owned model/effort mappings and portable string tool IDs are settled. D64 settles the shared ToolRequest input. D68–D71 settle the file-tool path defaults and explicit denials. D72/D73 settle the outcomes. D75 keeps the bindings local to the adapter invocation. |
 | Q05 | Are interactive permissions and user questions needed in the first scope? | **Answered for MVP · D58–D62** | Unattended: deny calls requiring a human. If a denied action prevents completion, report failure. |
 | Q06 | Which hooks, cancellation, steering and session controls are required? | **Open** | Capability evidence and concrete first use case needed. |
 | Q07 | Reuse a dependency, copy permitted components, or write thin native wrappers? | **Open** | Study the five projects and licenses; no adoption yet. |
@@ -1422,3 +1430,4 @@ This is within M1's existing event-data boundary. No milestone scope delta, guar
 | 45 | 2026-12-03 | D71 applies the recursive working-directory default to a file tool in the denial list. An empty outer list adds zero denials. |
 | 46 | 2026-12-03 | D72 selects a typed, adapter-owned tool binding. D73 selects one ToolResolutionError for unsupported tools or scopes. Passing the binding into the invocation remains open. |
 | 47 | 2026-12-03 | D74 adds the required keyword-only `resolved_tools` argument to adapter `run`. Each invocation receives the bindings its adapter prepared. |
+| 48 | 2026-12-03 | D75 supersedes D74. Each adapter prepares tools inside `run(request, *, on_event)` before starting the native session. |

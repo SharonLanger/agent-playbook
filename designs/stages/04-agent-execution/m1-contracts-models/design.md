@@ -9,7 +9,7 @@ M1 makes incomplete concrete implementations detectable and makes event/request/
 | Approved contract | M1 responsibility | Source |
 |---|---|---|
 | `Agent.handle_event(event: AgentEvent) -> None` | Required async role method. An explicit no-op is permitted. | D24–D26 |
-| `ExecutionAdapter.run(request: ExecutionRequest, *, resolved_tools, on_event: EventHandler) -> ExecutionResult` | Required async method. The harness passes the selected adapter its invocation-local bindings. | [D26/D74](../specifications.md#passing-resolved-tools-to-run) |
+| `ExecutionAdapter.run(request: ExecutionRequest, *, on_event: EventHandler) -> ExecutionResult` | Required async method. The adapter prepares this request’s native options inside the invocation before starting the provider. | [D26/D75](../specifications.md#preparing-tools-inside-run) |
 | `ExecutionAdapter.resolve_tool(request: ToolRequest)` | Required before session start. D64 defines the frozen input shared with tool settings. D72 returns a typed adapter-owned binding. D73 raises one shared `ToolResolutionError` for an unknown tool or unsupported required scope. | [D63](../decisions.md#d63--tool-resolution-before-each-agent-starts) |
 | `EventMapper.map(native_message) -> list[AgentEvent]` | Required mapper method, generic over native message type. | D26 |
 | `EventHandler` | `Callable[[AgentEvent], Awaitable[None]]` signature. | D25/D26 |
@@ -56,7 +56,7 @@ M1 does not construct a harness, fake/provider adapter, demo role, workflow or r
 
 Example request, in words: read a nested file under the docs root and edit a file under its drafts subdirectory without a human prompt. D68 represents the two scopes with file-tool entries carrying plain directory paths. The shared contract must carry the requested file scope and report an unsupported mandatory restriction before the provider starts. [Cross-runtime evidence and acceptance fixtures](../research/README.md#unattended-filesystem-scenario).
 
-For each invocation, resolve every declared tool before calling `run`. With a valid coder followed by a reviewer requesting an unsupported tool, the coder completes, the resolver rejects the reviewer, and the error stops the workflow. An unsupported scope on a known tool follows the same path. See the [specification](../specifications.md#per-agent-tool-resolution) for diagnostics and the standalone case. M1 specifies signatures and behavior. M2 verifies dispatch order with the fake.
+The harness emits `ExecutionStarted` and calls `run` once with the request and callback. Inside that call, the adapter resolves each explicit tool, validates all required scopes and keeps the resulting bindings and options local to the invocation. Preparation executes zero tools. If the coder completed but the reviewer's `raed_file` is unknown, or the reviewer’s `private/` denial cannot be enforced, `ToolResolutionError` escapes the reviewer's `run`. The workflow retains the coder's work. The reviewer starts zero native sessions, makes zero model calls and receives no `ExecutionFinished` (D42/D47). After successful preparation, the native runtime handles actual tool calls. M2 verifies sequence and invocation isolation with the fake. [D75 reviewer example](../specifications.md#preparing-tools-inside-run)
 
 ### ToolRequest in the invocation
 
@@ -69,7 +69,7 @@ For each invocation, resolve every declared tool before calling `run`. With a va
 | Owner | Work before design lock |
 |---|---|
 | M1 permission design | Apply [D68](../specifications.md#file-tool-scopes) to available and preapproved file tools. Use [D69](../decisions.md#d69--scoped-denial-entries) for scoped denial entries. [D70](../decisions.md#d70--edit-and-write-permissions-in-the-mvp) accepts a shared edit/write path policy. Apply [D71](../specifications.md#scoped-denials) to omitted or empty values on a file-tool denial. Finalize remaining write/edit operation guarantees. Deletion remains open. |
-| M1 contract design | Decide whether model resolution needs an additional public abstract method and its exact signature, apply the accepted [binding handoff](../specifications.md#passing-resolved-tools-to-run), and finish the typed declarations, JSON export helper and diagnostic assertions. Apply D58–D62 defaults and D54/D55 validation. |
+| M1 contract design | Decide whether model resolution needs an additional public abstract method and its exact signature, apply [D75’s adapter-local preparation](../specifications.md#preparing-tools-inside-run), and finish the typed declarations, JSON export helper and diagnostic assertions. Apply D58–D62 defaults and D54/D55 validation. |
 | M1 design owner | Present precise C01/Q12 guarded ownership/placement changes, exact paths, tests and implementation steps. Reconcile requirements → decisions → assertions at a candidate commit for Sharon's approval. |
 | M2 / Stage 05 | M2 verifies fake execution, sequence, cleanup notes and result identity. Each native integration later proves actual permissions, evidence mapping and unattended operation. |
 

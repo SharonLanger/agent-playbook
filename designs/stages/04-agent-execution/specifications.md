@@ -2,7 +2,7 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Revision: 47 · Updated: 2026-12-03 · Owner: Sharon
+Revision: 48 · Updated: 2026-12-03 · Owner: Sharon
 Companion: [Decision board](decisions.md)
 
 The [milestone table](README.md#canonical-milestone-and-readiness-index) owns current status. The [M1 alignment checkpoint](decisions.md#m1-alignment-checkpoint--2026-11-25) records resumed detailed design in PR #72; D54 below settles construction-time validation. Dated sections below preserve their original revision context.
@@ -38,16 +38,30 @@ For example, a provider may return `files = ("a.md", "b.md")`. Its mapper passes
 
 ### Per-agent tool resolution
 
-[D63](decisions.md#d63--tool-resolution-before-each-agent-starts) requires each execution adapter to implement `resolve_tool(request)`, callable before a session exists. The execution layer checks all tools explicitly requested for the current agent, including their mandatory scope. An unknown ID or unsupported restriction raises an error that identifies the agent, adapter and offending request. The rejected invocation never enters `run` or calls a model.
+[D63](decisions.md#d63--tool-resolution-before-each-agent-starts) requires each execution adapter to implement `resolve_tool(request)`, callable before a session exists. Inside `run`, the adapter resolves the explicit tools individually and checks all mandatory scopes for availability, preapproval and denial before starting the native session. An unknown ID or unsupported restriction raises an error that identifies the agent, adapter and offending request. The error escapes `run` before any native session, model call or tool execution.
 
 The workflow can start without resolving later agents. In a coder-then-reviewer workflow, the coder can finish before the reviewer's check fails. That error propagates, the workflow stops, and the coder's work remains. A standalone reviewer follows the same rule. Whole-workflow validation and version constraints are deferred. D64 defines the resolver input. D72/D73 define its outcomes.
 
 ### Tool resolution outcomes
 
-- **Supported.** For `ToolRequest("read_file", ("docs",))`, an adapter that can enforce the request returns its own typed binding, prepared for the read tool and the requested directory scope. The harness can carry this value without interpreting native fields. The adapter uses it when configuring the invocation. [D72](decisions.md#d72--successful-tool-resolution)
+- **Supported.** For `ToolRequest("read_file", ("docs",))`, an adapter that can enforce the request returns its own typed binding, prepared for the read tool and the requested directory scope. The binding stays local to the adapter's `run` call and supplies that invocation's native options. [D72](decisions.md#d72--successful-tool-resolution)
 - **Unsupported.** A well-formed request for an unknown tool, or a known tool with an unenforceable scope, raises `ToolResolutionError`. For example, the caller could see “Reviewer could not start. ExampleAdapter cannot restrict read_file to docs/.” Construction-time schema failures still follow D54/D55. [D73](decisions.md#d73--unsupported-tool-resolution)
 
+### Preparing tools inside run
+
+Under [D75](decisions.md#d75--prepare-tools-inside-the-adapter-invocation), the harness makes one call to the selected adapter.
+
+```python
+result = await adapter.run(request, on_event=reviewer.handle_event)
+```
+
+For “Summarize docs/design.md”, the reviewer works in `/repo`, exposes `read_file` and denies reads under `private/`. The adapter prepares the individual bindings and options in local variables. Preparing `read_file` executes zero reads. A well-formed `raed_file` entry or an unenforceable denial raises `ToolResolutionError` before the provider starts, even if the model would never have used that tool. After successful preparation, the native runtime checks the actual requested path when it runs a tool. The adapter maps the resulting native evidence and awaits the handler for each event in order. Under D42/D47 the harness emits `ExecutionStarted` before entering the adapter. If preparation raises, the exception reaches the caller and the harness skips `ExecutionFinished`.
+
+In a future Claude adapter, preparation can produce `ClaudeAgentOptions` for `query()`. For this directory, the explicit absolute deny rule for the built-in Read tool is `Read(//repo/private/**)`. Add a scoped native allow rule only for preapproval the workflow actually requested. `tools=["Read"]` selects the tool surface. Stage 05 verifies effective access using the pinned runtime. [Anthropic’s scheduled reviewer example](https://platform.claude.com/cookbook/claude-agent-sdk-scheduled-repository-reviewer-scheduled-repository-reviewer)
+
 ### Passing resolved tools to run
+
+**Historical D74 sequence, superseded by [D75](#preparing-tools-inside-run).**
 
 The role calls the shared harness with its request and event handler. Once the selected adapter has resolved the invocation’s explicit tools successfully, the harness calls:
 
@@ -79,7 +93,7 @@ review_settings = ExecutionSettings(
 request = ExecutionRequest(task="Review docs/design.md", settings=review_settings)
 ```
 
-The harness passes each configured available tool directly to the adapter. The adapter returns its binding or rejects the request under D63. A different tool, such as `ToolRequest("run_tests")`, defines its own value semantics. At the collection level, `available=None` selects the provider defaults and `available=()` selects zero tools.
+During `run`, the adapter passes each configured entry directly to its resolver and uses the returned binding for the invocation. A resolution failure propagates under D73. A different tool, such as `ToolRequest("run_tests")`, defines its own value semantics. At the collection level, `available=None` selects the provider defaults and `available=()` selects zero tools.
 
 ### File tool scopes
 
@@ -204,7 +218,7 @@ Adding a required abstract method must make an incomplete adapter, mapper or age
 | ABC | Required method shape | Implemented by |
 |---|---|---|
 | Agent | async handle_event(self, event: AgentEvent) -> None | Each application agent role; explicit no-op allowed. |
-| ExecutionAdapter | `async run(self, request, *, resolved_tools, on_event) -> ExecutionResult` (D74) and `resolve_tool(request)` (D63/D72/D73) | Each concrete execution adapter. |
+| ExecutionAdapter | `async run(self, request, *, on_event) -> ExecutionResult` (D26/D75) and `resolve_tool(request)` (D63/D72/D73) | Each concrete execution adapter. |
 | EventMapper[NativeMessage] | map(self, message: NativeMessage) -> list[AgentEvent] | ClaudeEventMapper, CodexEventMapper or the corresponding concrete mapper. |
 
 These are the three ABCs. `EventHandler = Callable[[AgentEvent], Awaitable[None]]` is the callback type, not a fourth ABC. The common harness remains a concrete wrapper. “Provider mapper” means the concrete Claude/Codex event mapper, not an additional component. Related payload types live in the shared data-model modules; their precise fields remain open.
@@ -266,7 +280,7 @@ The planned distinction is about ownership: role-facing execution evidence versu
 | Q01 | D61/D65: Execution-local scope, missing call IDs and ID string validation are settled. Provider integrations still need to verify native evidence mapping. |
 | Q02 | D58–D63: Request shape, defaults, result/error semantics and the required tool resolver are settled. The additional model resolver signature is proposed. |
 | Q03 | Codex transport/SDK and supported version; Claude SDK mode/version. |
-| Q04 | D58–D63: Four settings groups and provider-owned model/version and effort mappings are accepted. D63 settles portable string IDs and per-agent checks. D64 fixes the input to ToolRequest. D68 settles available and preapproved file-tool entries. D69 settles the denial entry type. D71 settles default denial scopes. D72/D73 settle the resolver's success and failure outcomes. D74 selects the explicit adapter argument. |
+| Q04 | D58–D63: Four settings groups and provider-owned model/version and effort mappings are accepted. D63 settles portable string IDs and per-agent checks. D64 fixes the input to ToolRequest. D68 settles available and preapproved file-tool entries. D69 settles the denial entry type. D71 settles default denial scopes. D72/D73 settle the resolver's success and failure outcomes. D75 places resolution inside `run` before native startup. |
 | Q05 | D58–D62: Unattended: deny calls requiring a human. If a denied action prevents completion, report failure. |
 | Q06 | Hooks, interruption/cancellation, steering and session reuse scope. |
 | Q07 | Which reference project's code or dependency, if any, to adopt. |
@@ -590,3 +604,4 @@ D54/D55 validation and construction errors remain unchanged. Preserving accepted
 | 45 | 2026-12-03 | D71 applies the recursive working-directory default to a file tool in the denial list. An empty outer list adds zero denials. |
 | 46 | 2026-12-03 | D72 selects a typed, adapter-owned tool binding. D73 selects one ToolResolutionError for unsupported tools or scopes. Passing the binding into the invocation remains open. |
 | 47 | 2026-12-03 | D74 adds the required keyword-only `resolved_tools` argument to adapter `run`. Each invocation receives the bindings its adapter prepared. |
+| 48 | 2026-12-03 | D75 supersedes D74. Each adapter prepares tools inside `run(request, *, on_event)` before starting the native session. |
