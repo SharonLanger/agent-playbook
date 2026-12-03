@@ -30,4 +30,4 @@ This package is a focused design proposal based on Stage 04 PR #45 at `b9d912fa5
 
 **2026-12-03.** [D68](../decisions.md#d68--file-tool-scopes-and-preapproval) settles the read/write/edit path defaults, recursive folder scope and preapproval boundary.
 
-**Remaining before approval.** Settle the remaining operation and denial details and tool binding/error types, decide the proposed model resolver signature and reconcile C01/Q12 before presenting the design, tests and plan at one candidate SHA.
+**Remaining before approval.** Use [D69](../decisions.md#d69--scoped-denial-entries) for explicit denial entries. Settle the remaining operation and denial-default details and tool binding/error types, decide the proposed model resolver signature and reconcile C01/Q12 before presenting the design, tests and plan at one candidate SHA.

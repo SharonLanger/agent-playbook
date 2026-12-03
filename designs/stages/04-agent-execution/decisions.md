@@ -2,10 +2,16 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Revision: 42 · Updated: 2026-12-03 · Owner: Sharon
+Revision: 43 · Updated: 2026-12-03 · Owner: Sharon
 Companion: [Specifications](specifications.md)
 
 The [M1 alignment checkpoint](#m1-alignment-checkpoint--2026-11-25) records the resumed detailed design in PR #72. The [November 21 checkpoint](#scope-and-methodology-checkpoint) retains the earlier scope/status record. Dated checkpoints retain the evidence and open questions from their revision.
+
+## D69 — scoped denial entries
+
+2026-12-03 · Revision 43 · **Approved representation.** Sharon confirmed “we'll use tool request” for `PermissionSettings.disallowed`. Reuse D64’s frozen `ToolRequest` so a workflow can name a tool and an explicit file or recursive folder. A list of names alone cannot express the example of preapproving edits under `src` while denying edits under `src/generated`. An empty outer denial list adds zero denials. D60 already gives explicit denial precedence. The proposed interpretation of omitted/empty *inner* denial values awaits confirmation. D68 settled those defaults for availability and preapproval.
+
+**Provider evidence.** With the working directory at the project root, the Claude Python SDK accepts `allowed_tools=["Edit(/src/**)"]` and `disallowed_tools=["Edit(/src/generated/**)"]`. Claude checks matching deny rules before ask and allow rules. The adapter translates the entries and the runtime enforces them. Claude applies that path rule to both Edit and Write. Independent path permissions for these operations cannot be expressed with those rules alone. Playbook’s existing D63 preflight rejects a required distinction the adapter cannot enforce. Stage 05 owns the live acceptance test. [SDK permissions](https://code.claude.com/docs/en/agent-sdk/permissions) · [File permission rules and coverage](https://code.claude.com/docs/en/permissions#read-and-edit) · [M1-T13](m1-contracts-models/test-cases.md).
 
 ## D68 — file tool scopes and preapproval
 
@@ -1381,3 +1387,4 @@ This is within M1's existing event-data boundary. No milestone scope delta, guar
 | 40 | 2026-12-02 | D67 sets recursive working-directory reads for omitted read_file values and zero paths for an empty tuple. |
 | 41 | 2026-12-02 | Record Claude's file tools as the design reference and Claude-first as the preferred native adapter order. |
 | 42 | 2026-12-03 | D68 applies one recursive path rule to read, write and edit in availability and preapproval. Empty values now select the working directory. Corrected the earlier interpretation of adapter order. |
+| 43 | 2026-12-03 | D69 records the shared denial entry and Claude’s documented native allow/deny support and edit/write limitation. |
