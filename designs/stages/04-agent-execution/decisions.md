@@ -2,10 +2,16 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Revision: 44 · Updated: 2026-12-03 · Owner: Sharon
+Revision: 45 · Updated: 2026-12-03 · Owner: Sharon
 Companion: [Specifications](specifications.md)
 
 The [M1 alignment checkpoint](#m1-alignment-checkpoint--2026-11-25) records the resumed detailed design in PR #72. The [November 21 checkpoint](#scope-and-methodology-checkpoint) retains the earlier scope/status record. Dated checkpoints retain the evidence and open questions from their revision.
+
+## D71 — default scope of a file tool denial
+
+2026-12-03 · Revision 45 · **Approved by Sharon.** For a read, write or edit entry in `PermissionSettings.disallowed`, omitted `values`, explicit `None` and `()` all deny that tool throughout the effective working directory, including its subfolders. Use the invocation’s configured working directory when supplied, otherwise the process working directory at invocation start. An empty outer `disallowed=()` adds zero explicit denials. Paths outside the root are evaluated under the rest of the effective policy.
+
+This gives each explicitly listed file tool the same path interpretation across availability, preapproval and denial (D68–D69). Interpreting an empty path tuple as zero denied paths would silently discard the listed restriction. Removing that entry from the list expresses the absence of that denial. D60 gives an explicit denial precedence over a matching preapproval, and D63 requires the adapter to reject an unenforceable scope before the agent starts. [Specification and example](specifications.md#scoped-denials) · [M1-T13](m1-contracts-models/test-cases.md).
 
 ## D70 — edit and write permissions in the MVP
 
@@ -15,7 +21,7 @@ This lets the common coder configuration use Claude’s documented shared path r
 
 ## D69 — scoped denial entries
 
-2026-12-03 · Revision 43 · **Approved representation.** Sharon confirmed “we'll use tool request” for `PermissionSettings.disallowed`. Reuse D64’s frozen `ToolRequest` so a workflow can name a tool and an explicit file or recursive folder. A list of names alone cannot express the example of preapproving edits under `src` while denying edits under `src/generated`. An empty outer denial list adds zero denials. D60 already gives explicit denial precedence. The proposed interpretation of omitted/empty *inner* denial values awaits confirmation. D68 settled those defaults for availability and preapproval.
+2026-12-03 · Revision 43 · **Approved representation.** Sharon confirmed “we'll use tool request” for `PermissionSettings.disallowed`. Reuse D64’s frozen `ToolRequest` so a workflow can name a tool and an explicit file or recursive folder. A list of names alone cannot express the example of preapproving edits under `src` while denying edits under `src/generated`. An empty outer denial list adds zero denials. D60 already gives explicit denial precedence. [D71](#d71--default-scope-of-a-file-tool-denial) subsequently confirmed the working-directory default for omitted or empty path values on a listed file tool. D68 settled those defaults for availability and preapproval.
 
 **Provider evidence.** With the working directory at the project root, the Claude Python SDK accepts `allowed_tools=["Edit(/src/**)"]` and `disallowed_tools=["Edit(/src/generated/**)"]`. Claude checks matching deny rules before ask and allow rules. The adapter translates the entries and the runtime enforces them. Claude applies that path rule to both Edit and Write. Independent path permissions for these operations cannot be expressed with those rules alone. Playbook’s existing D63 preflight rejects a required distinction the adapter cannot enforce. Stage 05 owns the live acceptance test. [SDK permissions](https://code.claude.com/docs/en/agent-sdk/permissions) · [File permission rules and coverage](https://code.claude.com/docs/en/permissions#read-and-edit) · [M1-T13](m1-contracts-models/test-cases.md).
 
@@ -252,7 +258,7 @@ No current PR/merge status is inferred from stale handover prose. The decision r
 | Q01 | Which events and payloads are necessary first? | **Partly answered · D61/D65** | Execution-local scope, missing call IDs and ID string validation are settled. Native evidence mapping remains with the provider integrations. |
 | Q02 | What execution/callback interface, class mechanism and delivery semantics? | **Partly answered · D58–D63** | Request shape, defaults and result/error semantics are settled. D63 adds the required tool resolver. A separate model resolver signature is still proposed. |
 | Q03 | Which Codex integration surface and Claude SDK mode/version? | **Open** | SDK versus app-server affects streaming, permissions and controls. |
-| Q04 | Which settings are common and which stay provider-specific? | **Partly answered · D58–D63** | Four settings groups, provider-owned model/effort mappings and portable string tool IDs are settled. D64 settles the shared ToolRequest input. Finish scoped permissions and the resolver’s return and failure types. |
+| Q04 | Which settings are common and which stay provider-specific? | **Partly answered · D58–D63** | Four settings groups, provider-owned model/effort mappings and portable string tool IDs are settled. D64 settles the shared ToolRequest input. D68–D71 settle the file-tool path defaults and explicit denials. The resolver’s return and failure types remain open. |
 | Q05 | Are interactive permissions and user questions needed in the first scope? | **Answered for MVP · D58–D62** | Unattended: deny calls requiring a human. If a denied action prevents completion, report failure. |
 | Q06 | Which hooks, cancellation, steering and session controls are required? | **Open** | Capability evidence and concrete first use case needed. |
 | Q07 | Reuse a dependency, copy permitted components, or write thin native wrappers? | **Open** | Study the five projects and licenses; no adoption yet. |
@@ -1395,3 +1401,4 @@ This is within M1's existing event-data boundary. No milestone scope delta, guar
 | 42 | 2026-12-03 | D68 applies one recursive path rule to read, write and edit in availability and preapproval. Empty values now select the working directory. Corrected the earlier interpretation of adapter order. |
 | 43 | 2026-12-03 | D69 records the shared denial entry and Claude’s documented native allow/deny support and edit/write limitation. |
 | 44 | 2026-12-03 | D70 accepts a shared path policy for edit and write in the MVP. The agent author chooses tools and scopes. |
+| 45 | 2026-12-03 | D71 applies the recursive working-directory default to a file tool in the denial list. An empty outer list adds zero denials. |

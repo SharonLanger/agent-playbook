@@ -2,7 +2,7 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Revision: 44 · Updated: 2026-12-03 · Owner: Sharon
+Revision: 45 · Updated: 2026-12-03 · Owner: Sharon
 Companion: [Decision board](decisions.md)
 
 The [milestone table](README.md#canonical-milestone-and-readiness-index) owns current status. The [M1 alignment checkpoint](decisions.md#m1-alignment-checkpoint--2026-11-25) records resumed detailed design in PR #72; D54 below settles construction-time validation. Dated sections below preserve their original revision context.
@@ -88,7 +88,9 @@ Claude’s [file-tool behavior](decisions.md#claude-file-tools-as-the-mvp-refere
 
 ### Scoped denials
 
-An explicit `disallowed` entry uses `ToolRequest`. For example, an agent with the Edit tool can preapprove `ToolRequest("edit_file", ("src",))` and deny `ToolRequest("edit_file", ("src/generated",))`. A nested edit under `src/generated` is denied. An ordinary edit under `src` outside that subtree is preapproved. The outer denial collection defaults to empty. D69 records the accepted representation and the limits of the native Claude mapping. The meaning of omitted or empty path values inside a denial is still proposed.
+An explicit `disallowed` entry uses `ToolRequest`. For example, an agent with the Edit tool can preapprove `ToolRequest("edit_file", ("src",))` and deny `ToolRequest("edit_file", ("src/generated",))`. A nested edit under `src/generated` is denied. An ordinary edit under `src` outside that subtree is preapproved. The outer denial collection defaults to empty. D69 records the accepted representation and the limits of the native Claude mapping. [D71](decisions.md#d71--default-scope-of-a-file-tool-denial) gives a listed read, write or edit denial the same working-directory default as a preapproval.
+
+For a working directory of `/repo`, `disallowed=(ToolRequest("edit_file"),)` denies edits to both `/repo/README.md` and `/repo/src/main.py`, even when a preapproval matches. Supplying `None` or `()` as that tool’s path values has the same effect. The entry adds no denial for a sibling directory. With `disallowed=()`, no explicit denial is added anywhere. Other applicable permissions still govern each call.
 
 ### Default read scope
 
@@ -249,7 +251,7 @@ The planned distinction is about ownership: role-facing execution evidence versu
 | Q01 | D61/D65: Execution-local scope, missing call IDs and ID string validation are settled. Provider integrations still need to verify native evidence mapping. |
 | Q02 | D58–D63: Request shape, defaults, result/error semantics and the required tool resolver are settled. The additional model resolver signature is proposed. |
 | Q03 | Codex transport/SDK and supported version; Claude SDK mode/version. |
-| Q04 | D58–D63: Four settings groups and provider-owned model/version and effort mappings are accepted. D63 settles portable string IDs and per-agent checks. D64 fixes the input to ToolRequest. D68 settles available and preapproved file-tool entries. D69 settles the denial entry type. Denial path defaults and resolver return and failure types remain open. |
+| Q04 | D58–D63: Four settings groups and provider-owned model/version and effort mappings are accepted. D63 settles portable string IDs and per-agent checks. D64 fixes the input to ToolRequest. D68 settles available and preapproved file-tool entries. D69 settles the denial entry type. D71 settles default denial scopes. Resolver return and failure types remain open. |
 | Q05 | D58–D62: Unattended: deny calls requiring a human. If a denied action prevents completion, report failure. |
 | Q06 | Hooks, interruption/cancellation, steering and session reuse scope. |
 | Q07 | Which reference project's code or dependency, if any, to adopt. |
@@ -570,3 +572,4 @@ D54/D55 validation and construction errors remain unchanged. Preserving accepted
 | 42 | 2026-12-03 | D68 applies one recursive path rule to read, write and edit in availability and preapproval. Empty values now select the working directory. Corrected the earlier interpretation of adapter order. |
 | 43 | 2026-12-03 | D69 records the shared denial entry and Claude’s documented native allow/deny support and edit/write limitation. |
 | 44 | 2026-12-03 | D70 accepts a shared path policy for edit and write in the MVP. The agent author chooses tools and scopes. |
+| 45 | 2026-12-03 | D71 applies the recursive working-directory default to a file tool in the denial list. An empty outer list adds zero denials. |
