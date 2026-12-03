@@ -54,7 +54,7 @@ M1 does not construct a harness, fake/provider adapter, demo role, workflow or r
 
 [D58–D62](../decisions.md#m1-invocation-settings-and-permissions) and the [specification](../specifications.md#m1-invocation-contract) define the behavior. A caller may supply just the task. Each default settings object is constructed independently. The four nested groups describe model, system, tools and permissions for that invocation. SDK imports and provider-specific mapping tables stay in later concrete adapters. Each adapter supplies its own mapping. The Python declaration for model resolution remains proposed. Tool resolution uses the separate required method accepted in D63.
 
-Example request, in words: read a nested file under the docs root and edit a file under its drafts subdirectory without a human prompt. A tool-availability tuple, an approval list and the working directory do not fully represent this request. The shared contract must carry the requested file scope and report an unsupported mandatory restriction before the provider starts. [Cross-runtime evidence and acceptance fixtures](../research/README.md#unattended-filesystem-scenario).
+Example request, in words: read a nested file under the docs root and edit a file under its drafts subdirectory without a human prompt. D68 represents the two scopes with file-tool entries carrying plain directory paths. The shared contract must carry the requested file scope and report an unsupported mandatory restriction before the provider starts. [Cross-runtime evidence and acceptance fixtures](../research/README.md#unattended-filesystem-scenario).
 
 For each invocation, resolve every declared tool before calling `run`. With a valid coder followed by a reviewer requesting an unsupported tool, the coder completes, the resolver rejects the reviewer, and the error stops the workflow. An unsupported scope on a known tool follows the same path. See the [specification](../specifications.md#per-agent-tool-resolution) for diagnostics and the standalone case. M1 specifies signatures and behavior. M2 verifies dispatch order with the fake.
 
@@ -68,7 +68,7 @@ For each invocation, resolve every declared tool before calling `run`. With a va
 
 | Owner | Work before design lock |
 |---|---|
-| M1 permission design | Select typed recursive read/edit scopes inside PermissionSettings. Apply [D67](../specifications.md#default-read-scope) to omitted/empty read values. Define explicit path patterns, edit/create/delete meaning and how path-scoped approvals compose with hard limits. |
+| M1 permission design | Apply [D68](../specifications.md#file-tool-scopes) to available and preapproved file tools. Finalize denial entries and remaining write/edit operation guarantees. Deletion remains open. |
 | M1 contract design | Decide whether model resolution needs an additional public abstract method and its exact signature, finish the tool binding/error declarations, JSON export helper declaration and diagnostic assertions. Apply D58–D62 defaults and D54/D55 validation. |
 | M1 design owner | Present precise C01/Q12 guarded ownership/placement changes, exact paths, tests and implementation steps. Reconcile requirements → decisions → assertions at a candidate commit for Sharon's approval. |
 | M2 / Stage 05 | M2 verifies fake execution, sequence, cleanup notes and result identity. Each native integration later proves actual permissions, evidence mapping and unattended operation. |

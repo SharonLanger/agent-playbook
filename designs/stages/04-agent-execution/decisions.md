@@ -2,26 +2,34 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Revision: 41 · Updated: 2026-12-02 · Owner: Sharon
+Revision: 42 · Updated: 2026-12-03 · Owner: Sharon
 Companion: [Specifications](specifications.md)
 
 The [M1 alignment checkpoint](#m1-alignment-checkpoint--2026-11-25) records the resumed detailed design in PR #72. The [November 21 checkpoint](#scope-and-methodology-checkpoint) retains the earlier scope/status record. Dated checkpoints retain the evidence and open questions from their revision.
 
+## D68 — file tool scopes and preapproval
+
+2026-12-03 · Revision 42 · **Approved by Sharon.** Both `ToolSettings.available` and `PermissionSettings.auto_approved` accept the frozen `ToolRequest` from D64. For a read, write or edit entry, each string denotes a path. A file selects that file alone. A directory selects the entire subtree without a wildcard. Resolve relative paths from the invocation’s effective working directory. Omitted values, `None` and `()` all select that directory recursively. Other tools define their own value semantics.
+
+Availability defines where the requested tool may operate. Preapproval authorizes calls within that boundary to run without asking. A wider preapproval cannot expand availability or override a denial. Sharon explicitly confirmed that an empty path tuple on a preapproved edit covers the working directory recursively, subject to those limits. D60 still applies to the outer collections: `available=()` exposes zero tools and `auto_approved=()` preapproves zero calls explicitly. The provider resolves ordinary calls under the effective policy and any call that still needs a human is denied.
+
+**Alternative and reason.** D67 originally made empty read values grant zero paths. Sharon chose one useful default across all three file operations and both lists. A workflow author can omit the tool from an explicit available list to withhold it. Native adapters must reject an unenforceable required scope before starting the agent (D63). M1 defines configuration only. [Specification and example](specifications.md#file-tool-scopes) · [Acceptance case M1-T13](m1-contracts-models/test-cases.md).
+
 ## Claude file tools as the MVP reference
 
-2026-12-02 · Revision 41 · **Design direction.** Sharon wants Claude's basic file tools to guide the MVP. He prefers Claude for the first native adapter. Stage 04 still exercises the contract with the deterministic fake. The [Stage 05 roadmap](../../roadmap.md#stage-05--native-agent-integration) identifies Claude and Codex and leaves their integration order open.
+2026-12-02 · Revision 41, clarified 2026-12-03. Claude’s handling of tools, permissions, events and execution is a design reference across adapters. The earlier entry inferred a preference about which provider to build first. Sharon clarified that the choice of reference expresses no build order. Stage 04 uses the deterministic fake. The [Stage 05 roadmap](../../roadmap.md#stage-05--native-agent-integration) leaves the native integration order open.
 
 | Proposed Playbook ID | Claude tool | Operation to map |
 |---|---|---|
-| `read_file` | `Read` | Read the contents of a file. D67 governs the Playbook read scope. |
+| `read_file` | `Read` | Read the contents of a file. D68 governs the Playbook path scope. |
 | `write_file` | `Write` | Supply the whole file: create it, or overwrite its existing contents. |
 | `edit_file` | `Edit` | Replace matching text for a targeted change. |
 
-The earlier create/edit/delete permission split was a proposal. Following Claude gives the first adapter a concrete mapping and allows later adapters to use the same Playbook IDs. The table illustrates the proposed mapping. The precise write/edit scope and any deletion capability remain open. Claude evaluates Write and Edit paths using its Edit permission rules, so a tool name alone cannot establish a distinct path guarantee. D63 requires rejection before the session starts if the adapter cannot enforce a requested scope. [Claude tool reference](https://code.claude.com/docs/en/tools-reference) · [Claude file permission rules](https://code.claude.com/docs/en/permissions#read-and-edit).
+The earlier create/edit/delete permission split was a proposal. The Claude example illustrates how each adapter can map a shared request to a native operation. The table illustrates the proposed mapping. D68 defines file and directory scopes for all three operations. Delete and exact write/edit operation guarantees remain open. Claude evaluates Write and Edit paths using its Edit permission rules, so a tool name alone cannot establish a distinct path guarantee. D63 requires rejection before the session starts if the adapter cannot enforce a requested scope. [Claude tool reference](https://code.claude.com/docs/en/tools-reference) · [Claude file permission rules](https://code.claude.com/docs/en/permissions#read-and-edit).
 
 ## D67 — default read scope
 
-2026-12-02 · Revision 40 · **Approved.** Sharon chose a useful default for an explicitly selected `read_file` tool and accepted the distinction between omitted and empty values.
+2026-12-02 · Revision 40 · **Historical approval. [D68](#d68--file-tool-scopes-and-preapproval) supersedes the empty-tuple rule and extends the scope to write and edit.** Sharon chose a useful default for an explicitly selected `read_file` tool and accepted the distinction between omitted and empty values.
 
 - `ToolRequest("read_file")` and `ToolRequest("read_file", None)` request recursive reads under the invocation's effective working directory. Use `SystemSettings.working_directory` when configured. Otherwise use the Playbook process's current working directory at invocation start.
 - `ToolRequest("read_file", ())` grants this tool zero readable paths. An adapter that cannot honor the requested scope rejects the invocation before the agent starts (D63).
@@ -58,7 +66,7 @@ An explicit entry in `ToolSettings.available` is a `ToolRequest(tool_id: str, va
 | Positional pair or dictionary keyed by tool ID | Named, typed fields make one entry readable to workflow and adapter authors and remove the need for an intermediate conversion. |
 | A dedicated request class for every tool | A single class covers the current configuration. A future tool with named options or additional validation could introduce a specialized request at the same call site. |
 
-**Open at D64.** D67 subsequently settles omitted and empty values for `read_file`. Other tools' defaults, explicit filesystem patterns, operation/approval semantics and the resolver's return and failure types remain open. The model resolver is a separate decision. The example uses an immutable tuple in Python. It selects no YAML syntax, list-input overload, tool catalog or provider mapping. This approval applies to the request type within M1. The full design/test/plan remains draft. See the [specification](specifications.md#shared-tool-request) and [planned acceptance](m1-contracts-models/test-cases.md).
+**Open at D64.** D68 now settles read/write/edit path values for available and preapproved tools. Other tools’ defaults, remaining operation details and the resolver’s return and failure types remain open. The model resolver is a separate decision. The example uses an immutable tuple in Python. It selects no YAML syntax, list-input overload, tool catalog or provider mapping. This approval applies to the request type within M1. The full design/test/plan remains draft. See the [specification](specifications.md#shared-tool-request) and [planned acceptance](m1-contracts-models/test-cases.md).
 
 Changed Markdown references, the Python examples and M1-T17 traceability were checked. Atlas reported the stale generated index already recorded for D63. This decision changes design prose only and keeps the existing Atlas entries and public product documentation applicable.
 
@@ -258,7 +266,7 @@ New questions from the MVP clarification:
 | ID | Question | Status | Answer / next evidence |
 |---|---|---|---|
 | Q17 | What exactly must the harness log, and through which existing integration? | **Open** | D12 requires logging. Propose normalized execution events/results first; CLI-equivalent raw diagnostics, retention and export-failure policy need scope. |
-| Q18 | Is coder read/edit plus reviewer read the initial scenario, and what enforces it? | **Partly answered · D60/D67** | D67 answers omitted and empty read scopes. Explicit path patterns, edit operations and native enforcement evidence remain. |
+| Q18 | Is coder read/edit plus reviewer read the initial scenario, and what enforces it? | **Partly answered · D60/D68** | File and folder scopes, the working-directory default and scoped preapproval are settled. Exact operation guarantees and native enforcement evidence remain. |
 | Q19 | Accept the expanded tree and shared harness wrapper? | **Answered** | D14 accepts the displayed tree and module responsibilities. Exact call/error/payload semantics remain open. |
 | Q20 | Are concrete native event mappers deferred along with real adapters? | **Answered by D29** | Native SDK integration includes its concrete adapter and mapper later; the fake mapper belongs to the foundation. Earlier open status is retained in historical sections/snapshots. |
 | Q21 | Does TextProduced mean the end of a turn/execution? | **Answered — proposed semantics clarified** | No. It represents a completed text unit; several may occur around tool calls before ExecutionFinished. P01 remains an unapproved event schema. |
@@ -1372,3 +1380,4 @@ This is within M1's existing event-data boundary. No milestone scope delta, guar
 | 39 | 2026-12-02 | D66 selects dict/list input for event payloads. The provider mapper converts native tuples. |
 | 40 | 2026-12-02 | D67 sets recursive working-directory reads for omitted read_file values and zero paths for an empty tuple. |
 | 41 | 2026-12-02 | Record Claude's file tools as the design reference and Claude-first as the preferred native adapter order. |
+| 42 | 2026-12-03 | D68 applies one recursive path rule to read, write and edit in availability and preapproval. Empty values now select the working directory. Corrected the earlier interpretation of adapter order. |

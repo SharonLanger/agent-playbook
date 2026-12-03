@@ -2,7 +2,7 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Revision: 41 · Updated: 2026-12-02 · Owner: Sharon
+Revision: 42 · Updated: 2026-12-03 · Owner: Sharon
 Companion: [Decision board](decisions.md)
 
 The [milestone table](README.md#canonical-milestone-and-readiness-index) owns current status. The [M1 alignment checkpoint](decisions.md#m1-alignment-checkpoint--2026-11-25) records resumed detailed design in PR #72; D54 below settles construction-time validation. Dated sections below preserve their original revision context.
@@ -18,9 +18,9 @@ The [milestone table](README.md#canonical-milestone-and-readiness-index) owns cu
 | `ModelSettings` | Independent `tier` and `effort`, both low/medium/high, both default medium. Adapter owns the native model/version and effort mapping. No MVP overrides. |
 | `SystemSettings` | Optional `working_directory` and `additional_instructions`. Default to the caller's current directory at execution and retain provider instructions. Supplied instructions supplement them. A directory alone grants no confinement guarantee. |
 | `ToolSettings` | `available=None` requests provider defaults. An empty tuple requests zero tools. Explicit entries are frozen `ToolRequest` objects passed individually to the selected adapter. |
-| `PermissionSettings` | `auto_approved` and `disallowed` default to empty tuples. Explicit denial wins. Calls requiring human approval are denied immediately. The workflow receives a failed outcome if blocked work prevents completion. A required access boundary must be enforceable before native work starts. |
+| `PermissionSettings` | `auto_approved` and `disallowed` default to empty tuples. Explicit preapprovals use the same frozen `ToolRequest` as available tools. Explicit denial wins. Calls requiring human approval are denied immediately. The workflow receives a failed outcome if blocked work prevents completion. A required access boundary must be enforceable before native work starts. |
 
-The permission model must distinguish a pre-approved call from an enforced read/edit boundary. It must express recursive access to project files, for example reads under `docs/` with edits only under `docs/drafts/`. D63 selects Playbook string IDs for explicit tool requests. Exact permission fields and path rules remain open. Native capability checks and enforcement belong to the adapter integration. M1 constructors validate only facts decidable from their data.
+The permission model must distinguish a pre-approved call from an enforced read/edit boundary. It must express recursive access to project files, for example reads under `docs/` with edits only under `docs/drafts/`. D63 selects Playbook string IDs for explicit tool requests. [D68](#file-tool-scopes) defines file and directory scopes for available tools and automatic approvals. The exact denial entry shape remains open. Native capability checks and enforcement belong to the adapter integration. M1 constructors validate only facts decidable from their data.
 
 Request and settings instances can be reused as immutable values. JSON event payloads freeze recursively into read-only copied mappings and tuples and convert to fresh JSON-compatible data. Reject cycles, non-string object keys, non-finite numbers and native objects. IDs are execution-local, missing tool IDs stay absent. With status `completed`, error is absent. Other statuses may carry known errors. Final or partial text is optional. D42 governs the returned result and terminal event.
 
@@ -40,7 +40,7 @@ For example, a provider may return `files = ("a.md", "b.md")`. Its mapper passes
 
 [D63](decisions.md#d63--tool-resolution-before-each-agent-starts) requires each execution adapter to implement `resolve_tool(request)`, callable before a session exists. The execution layer checks all tools explicitly requested for the current agent, including their mandatory scope. An unknown ID or unsupported restriction raises an error that identifies the agent, adapter and offending request. The rejected invocation never enters `run` or calls a model.
 
-The workflow can start without resolving later agents. In a coder-then-reviewer workflow, the coder can finish before the reviewer's check fails. That error propagates, the workflow stops, and the coder's work remains. A standalone reviewer follows the same rule. Whole-workflow validation and version constraints are deferred. D64 defines the resolver input. Its return and failure types and the exact permission scope representation remain open.
+The workflow can start without resolving later agents. In a coder-then-reviewer workflow, the coder can finish before the reviewer's check fails. That error propagates, the workflow stops, and the coder's work remains. A standalone reviewer follows the same rule. Whole-workflow validation and version constraints are deferred. D64 defines the resolver input. Its return and failure types remain open.
 
 ### Shared tool request
 
@@ -58,21 +58,35 @@ For example, a reviewer can reuse one configuration across tasks:
 ```python
 review_settings = ExecutionSettings(
     tools=ToolSettings(
-        available=(ToolRequest("read_file", ("README.md", "docs/**")),)
+        available=(ToolRequest("read_file", ("README.md", "docs")),)
     )
 )
 request = ExecutionRequest(task="Review docs/design.md", settings=review_settings)
 ```
 
-The harness passes each configured entry directly to the adapter. The adapter returns its binding or rejects the request under D63. A tool can receive `ToolRequest("run_tests")`, whose values default to `None`. The tool defines how it handles those values. Here `read_file`, the paths and `run_tests` illustrate the data shape. D67 defines the default read scope below. Explicit path patterns and edit semantics remain open. At the collection level, `available=None` and `available=()` retain D60's provider-default and zero-tools meanings.
+The harness passes each configured available tool directly to the adapter. The adapter returns its binding or rejects the request under D63. A different tool, such as `ToolRequest("run_tests")`, defines its own value semantics. At the collection level, `available=None` selects the provider defaults and `available=()` selects zero tools.
 
-**Open file-tool design.** Use Claude’s Read, Write and Edit as the reference operations. The [decision board](decisions.md#claude-file-tools-as-the-mvp-reference) records the proposed Playbook names, native permission behavior and preferred provider order. The exact write/edit permission contract is open.
+### File tool scopes
+
+[D68](decisions.md#d68--file-tool-scopes-and-preapproval) applies to read, write and edit entries in both `tools.available` and `permissions.auto_approved`. A file path selects that file alone. A folder selects all descendants, including nested folders. Relative paths use `SystemSettings.working_directory` or, if omitted, the process working directory at invocation start. With omitted values, `None` or `()`, the entry selects the whole effective working directory recursively.
+
+For example, with the working directory set to `/repo`:
+
+```python
+edit_settings = ExecutionSettings(
+    system=SystemSettings(working_directory="/repo"),
+    tools=ToolSettings(available=(ToolRequest("edit_file", ("src",)),)),
+    permissions=PermissionSettings(auto_approved=(ToolRequest("edit_file", ()),)),
+)
+```
+
+The preapproval covers `/repo`, but the available edit tool is limited to `/repo/src`. A nested edit such as `/repo/src/api/user.py` is preapproved. An edit to `/repo/README.md` is outside the available scope. To preapprove only generated files, supply `("src/generated",)` as the preapproval values. Other calls within the available scope follow the normal policy. Explicit denials take precedence and any call requiring human approval is denied in the MVP. An empty outer `auto_approved=()` adds no explicit preapprovals.
+
+Claude’s [file-tool behavior](decisions.md#claude-file-tools-as-the-mvp-reference) guides adapter design. Stage 05 verifies whether each adapter can enforce a requested boundary before allowing native execution. Exact create/overwrite/edit guarantees and any deletion capability remain open.
 
 ### Default read scope
 
-[D67](decisions.md#d67--default-read-scope) applies when an agent explicitly requests `read_file`. Omitted values or `None` request recursive reads within the effective working directory. For a process launched from `/repo` and an invocation configured with `SystemSettings.working_directory="/repo/docs"`, the scope includes `/repo/docs/guide/setup.md` and excludes `/repo/src/main.py`. If the invocation omits the working directory, the root is the process working directory when the invocation starts. An explicit `values=()` grants this tool zero paths.
-
-The working directory supplies the root. The selected adapter must honor the scope or report an unsupported request before the agent starts under D63. Tool approval and explicit denial follow D60. This default specifies read access only.
+[D67](decisions.md#d67--default-read-scope) introduced the recursive working-directory default. [D68](#file-tool-scopes) extends it to explicit empty values, write and edit, and automatic approvals.
 
 ## Current M1 baseline — 2026-11-26
 
@@ -229,7 +243,7 @@ The planned distinction is about ownership: role-facing execution evidence versu
 | Q01 | D61/D65: Execution-local scope, missing call IDs and ID string validation are settled. Provider integrations still need to verify native evidence mapping. |
 | Q02 | D58–D63: Request shape, defaults, result/error semantics and the required tool resolver are settled. The additional model resolver signature is proposed. |
 | Q03 | Codex transport/SDK and supported version; Claude SDK mode/version. |
-| Q04 | D58–D63: Four settings groups and provider-owned model/version and effort mappings are accepted. D63 settles portable string IDs and per-agent checks. D64 fixes the input to ToolRequest. Scoped permission fields and the return and failure types still need a precise representation. |
+| Q04 | D58–D63: Four settings groups and provider-owned model/version and effort mappings are accepted. D63 settles portable string IDs and per-agent checks. D64 fixes the input to ToolRequest. D68 settles available and preapproved file-tool entries. Denial entries and resolver return and failure types remain open. |
 | Q05 | D58–D62: Unattended: deny calls requiring a human. If a denied action prevents completion, report failure. |
 | Q06 | Hooks, interruption/cancellation, steering and session reuse scope. |
 | Q07 | Which reference project's code or dependency, if any, to adopt. |
@@ -239,7 +253,7 @@ The planned distinction is about ownership: role-facing execution evidence versu
 | Q11 | Any UI requirement and separation from the execution core. |
 | Q12 | Reconcile canonical guarded architecture/structure wording (C01). |
 | Q17 | What does execution logging include: normalized events, native diagnostics, outputs, storage and failure policy? |
-| Q18 | D60/D67: D67 defines omitted and empty read scopes. Explicit path patterns, edit operations and native enforcement evidence remain. |
+| Q18 | D60/D68: File and folder scopes and their preapproval rules are settled. Exact operation guarantees and native enforcement evidence remain. |
 | Q19 | Answered: expanded structure and common wrapper accepted (D14); detailed method/data semantics remain open. |
 | Q20 | Answered by D29: native SDK adapters and their concrete native mappers are deferred; fake adapter and fake mapper belong in the foundation. |
 | Q32 | Answered (D24/D25): Agent ABC in agents/agent.py requires handle_event; each role implements it explicitly, and the method is supplied as the execution callback. No separate EventHandler ABC is required. |
@@ -547,3 +561,4 @@ D54/D55 validation and construction errors remain unchanged. Preserving accepted
 | 39 | 2026-12-02 | D66 selects dict/list input for event payloads. The provider mapper converts native tuples. |
 | 40 | 2026-12-02 | D67 sets recursive working-directory reads for omitted read_file values and zero paths for an empty tuple. |
 | 41 | 2026-12-02 | Record Claude's file tools as the design reference and Claude-first as the preferred native adapter order. |
+| 42 | 2026-12-03 | D68 applies one recursive path rule to read, write and edit in availability and preapproval. Empty values now select the working directory. Corrected the earlier interpretation of adapter order. |
