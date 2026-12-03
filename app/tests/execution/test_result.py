@@ -7,6 +7,17 @@ import pytest
 from agent_playbook.execution.result import ExecutionResult, ExecutionStatus
 
 
+def test_t03_t15_exact_execution_status_members() -> None:
+    assert {
+        name: status.value for name, status in ExecutionStatus.__members__.items()
+    } == {
+        "COMPLETED": "completed",
+        "FAILED": "failed",
+        "CANCELLED": "cancelled",
+        "INDETERMINATE": "indeterminate",
+    }
+
+
 @pytest.mark.parametrize(
     ("status", "spelling"),
     [

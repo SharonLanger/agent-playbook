@@ -128,14 +128,17 @@ def _validate_id(value: object, field: str, *, allow_none: bool = False) -> None
 
 
 def _freeze_json(value: object, path: str, ancestors: set[int]) -> FrozenJsonValue:
-    if value is None or isinstance(value, (bool, int, str)):
+    # Scalar subclasses can attach mutable state that would escape the snapshot.
+    if value is None or type(value) is bool or type(value) is int or type(value) is str:
         return value
-    if isinstance(value, float):
+    if type(value) is float:
         if not isfinite(value):
             raise ValueError(f"{path} must be a finite JSON number")
         return value
     if not isinstance(value, (dict, list)):
-        raise TypeError(f"{path} must be a JSON value (scalar, dict, or list)")
+        raise TypeError(
+            f"{path} must be a JSON value (None, plain bool, int, float, str, dict, or list)"
+        )
 
     identity = id(cast(object, value))
     if identity in ancestors:
@@ -150,8 +153,8 @@ def _freeze_json(value: object, path: str, ancestors: set[int]) -> FrozenJsonVal
         snapshot: dict[str, FrozenJsonValue] = {}
         items = cast("dict[object, object]", value).items()
         for index, (key, item) in enumerate(items):
-            if not isinstance(key, str):
-                raise TypeError(f"{path} key at index {index} must be a string")
+            if type(key) is not str:
+                raise TypeError(f"{path} key at index {index} must be a plain string")
             snapshot[key] = _freeze_json(item, f"{path}[{key!r}]", ancestors)
         return MappingProxyType(snapshot)
     finally:

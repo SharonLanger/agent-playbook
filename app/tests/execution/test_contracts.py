@@ -175,7 +175,10 @@ _NEGATIVE_TYPES = dedent("""\
         def map(self, message: str) -> list[str]:  # reportIncompatibleMethodOverride
             return [message]
 
-    class InvalidAdapter(Adapter):
+    class InvalidAdapter(ExecutionAdapter[str]):
+        def resolve_tool(self, request: ToolRequest) -> str:
+            return request.tool_id
+
         async def run(  # reportIncompatibleMethodOverride
             self, request: ExecutionRequest, *,
             on_event: EventHandler, resolved_tools: tuple[str, ...],

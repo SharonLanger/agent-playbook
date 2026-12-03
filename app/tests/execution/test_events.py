@@ -3,6 +3,7 @@
 import asyncio
 import json
 import operator
+import re
 from collections.abc import Callable, Mapping
 from dataclasses import FrozenInstanceError
 from types import MappingProxyType
@@ -160,6 +161,14 @@ def test_t04_t15_missing_ids_and_unknown_status_are_independent() -> None:
     )
 
 
+def test_t03_t15_exact_tool_status_members() -> None:
+    assert {name: status.value for name, status in ToolStatus.__members__.items()} == {
+        "SUCCEEDED": "succeeded",
+        "FAILED": "failed",
+        "UNKNOWN": "unknown",
+    }
+
+
 @pytest.mark.parametrize(
     ("status", "spelling"),
     [
@@ -198,7 +207,7 @@ def test_t05_event_field_types_and_free_text() -> None:
     ("construct", "exception", "diagnostic"),
     [
         (
-            lambda: TextProduced("text", cast(str, 42)),
+            lambda: TextProduced("valid-id", cast(str, 42)),
             TypeError,
             ("TextProduced", "text", "string"),
         ),
@@ -224,21 +233,21 @@ def test_t08_invalid_creation_propagates_without_returning_a_substitute(
         construct_then_continue()
 
     assert returned == []
-    assert all(fragment in str(error.value) for fragment in diagnostic)
+    assert set(diagnostic) <= set(re.findall(r"\w+", str(error.value)))
 
 
 def test_t05_multiple_invalid_fields_report_one_correct_error() -> None:
     with pytest.raises((TypeError, ValueError)) as error:
         TextProduced(" ", cast(str, 42))
 
-    message = str(error.value)
+    words = set(re.findall(r"\w+", str(error.value)))
     routes = (
         (ValueError, "text_id", "nonblank"),
         (TypeError, "text", "string"),
     )
-    assert "TextProduced" in message
+    assert "TextProduced" in words
     assert any(
-        isinstance(error.value, exception) and field in message and rule in message
+        isinstance(error.value, exception) and {field, rule} <= words
         for exception, field, rule in routes
     )
 
@@ -329,6 +338,14 @@ def test_t11_nested_mutation_and_outer_field_assignment_are_rejected() -> None:
 
     for snapshot in (call.input, result.output):
         assert isinstance(snapshot, Mapping)
+        runtime_root = cast("dict[str, FrozenJsonValue]", snapshot)
+        with pytest.raises(TypeError):
+            operator.setitem(runtime_root, "new", "value")
+        with pytest.raises(TypeError):
+            operator.setitem(runtime_root, "files", "changed")
+        with pytest.raises(TypeError):
+            operator.delitem(runtime_root, "files")
+
         files = snapshot["files"]
         assert isinstance(files, tuple)
         nested = files[0]
@@ -392,6 +409,51 @@ def test_t14_rejects_json_invalid_keys_numbers_and_objects(
     with pytest.raises(exception, match=f"ToolCallObserved.input.*data.*{reason}"):
         ToolCallObserved(None, "Read", payload)
     with pytest.raises(exception, match=f"ToolResultObserved.output.*data.*{reason}"):
+        ToolResultObserved(None, payload, ToolStatus.UNKNOWN)
+
+
+class IntWithMetadata(int):
+    metadata: list[str]
+
+
+class FloatWithMetadata(float):
+    metadata: list[str]
+
+
+class StrWithMetadata(str):
+    metadata: list[str]
+
+
+@pytest.mark.parametrize(
+    "scalar", [IntWithMetadata(7), FloatWithMetadata(2.5), StrWithMetadata("docs")]
+)
+def test_t09_t14_rejects_nonplain_json_scalars(
+    scalar: IntWithMetadata | FloatWithMetadata | StrWithMetadata,
+) -> None:
+    scalar.metadata = []
+    payload: dict[str, JsonValue] = {"files": [scalar]}
+    with pytest.raises(
+        TypeError, match=r"ToolCallObserved.input.*files.*\[0\].*JSON value"
+    ):
+        ToolCallObserved(None, "Read", payload)
+    with pytest.raises(
+        TypeError, match=r"ToolResultObserved.output.*files.*\[0\].*JSON value"
+    ):
+        ToolResultObserved(None, payload, ToolStatus.UNKNOWN)
+
+
+def test_t09_t14_rejects_nonplain_json_object_keys() -> None:
+    key = StrWithMetadata("path")
+    key.metadata = []
+    payload: dict[str, JsonValue] = {"files": [{key: "docs"}]}
+    with pytest.raises(
+        TypeError, match=r"ToolCallObserved.input.*files.*\[0\].*key.*index 0.*string"
+    ):
+        ToolCallObserved(None, "Read", payload)
+    with pytest.raises(
+        TypeError,
+        match=r"ToolResultObserved.output.*files.*\[0\].*key.*index 0.*string",
+    ):
         ToolResultObserved(None, payload, ToolStatus.UNKNOWN)
 
 
