@@ -2,7 +2,7 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Revision: 48 · Updated: 2026-12-03 · Owner: Sharon
+Revision: 49 · Updated: 2026-12-03 · Owner: Sharon
 Companion: [Decision board](decisions.md)
 
 The [milestone table](README.md#canonical-milestone-and-readiness-index) owns current status. The [M1 alignment checkpoint](decisions.md#m1-alignment-checkpoint--2026-11-25) records resumed detailed design in PR #72; D54 below settles construction-time validation. Dated sections below preserve their original revision context.
@@ -25,6 +25,10 @@ The permission model must distinguish a pre-approved call from an enforced read/
 Request and settings instances can be reused as immutable values. JSON event payloads freeze recursively into read-only copied mappings and tuples and convert to fresh JSON-compatible data. Reject cycles, non-string object keys, non-finite numbers and native objects. IDs are execution-local, missing tool IDs stay absent. With status `completed`, error is absent. Other statuses may carry known errors. Final or partial text is optional. D42 governs the returned result and terminal event.
 
 D62 applies exception notes to secondary cleanup diagnostics and preserves the primary failure. Callbacks are awaited sequentially without an automatic timeout. Cancellation propagates. Existing execution context, logs and traces stay in the integration layer. Hooks, configurable policies, a new context and runtime controls remain deferred.
+
+### Model selection
+
+[D59/D76](decisions.md#d76--model-selection-inside-run) keep `ModelSettings.tier` and `ModelSettings.effort` portable and independent. Both default to medium. On entry to `run`, the selected adapter uses the tier to select its native model/version, then maps the effort to a supported setting for that model. For example, medium tier with high effort uses the medium-tier model and requests high effort on it. If the adapter cannot honor an explicit selection, it reports the incompatibility before starting the native session. The harness calls only `run(request, on_event=handler)`. The shared contract has no public model resolver or native model result type.
 
 ### Event payload containers
 
@@ -278,7 +282,7 @@ The planned distinction is about ownership: role-facing execution evidence versu
 | Question | Missing decision |
 |---|---|
 | Q01 | D61/D65: Execution-local scope, missing call IDs and ID string validation are settled. Provider integrations still need to verify native evidence mapping. |
-| Q02 | D58–D63: Request shape, defaults, result/error semantics and the required tool resolver are settled. The additional model resolver signature is proposed. |
+| Q02 | D58–D63: Request shape, defaults, result/error semantics and the required tool resolver are settled. D76 settles model selection inside `run`. |
 | Q03 | Codex transport/SDK and supported version; Claude SDK mode/version. |
 | Q04 | D58–D63: Four settings groups and provider-owned model/version and effort mappings are accepted. D63 settles portable string IDs and per-agent checks. D64 fixes the input to ToolRequest. D68 settles available and preapproved file-tool entries. D69 settles the denial entry type. D71 settles default denial scopes. D72/D73 settle the resolver's success and failure outcomes. D75 places resolution inside `run` before native startup. |
 | Q05 | D58–D62: Unattended: deny calls requiring a human. If a denied action prevents completion, report failure. |
@@ -605,3 +609,4 @@ D54/D55 validation and construction errors remain unchanged. Preserving accepted
 | 46 | 2026-12-03 | D72 selects a typed, adapter-owned tool binding. D73 selects one ToolResolutionError for unsupported tools or scopes. Passing the binding into the invocation remains open. |
 | 47 | 2026-12-03 | D74 adds the required keyword-only `resolved_tools` argument to adapter `run`. Each invocation receives the bindings its adapter prepared. |
 | 48 | 2026-12-03 | D75 supersedes D74. Each adapter prepares tools inside `run(request, *, on_event)` before starting the native session. |
+| 49 | 2026-12-03 | D76 keeps model tier and effort translation inside adapter `run`. The M1 adapter ABC needs no separate model resolver. |

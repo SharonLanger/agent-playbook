@@ -37,6 +37,12 @@ These are test-design scenarios for the contracts. Final IDs, expected values an
 
 **M2 failure sequence (D42/D47/D63/D73/D75).** Complete a coder invocation, then send a reviewer request with a valid tool followed by a misspelled ID. Repeat with a known tool and an unenforceable denial. In each failing case observe one `ExecutionStarted`, one adapter `run` entry, zero native session starts, zero model/tool calls and no `ExecutionFinished`. Assert the caller receives `ToolResolutionError` identifying the reviewer, adapter, failed request and reason. The coder's output survives. A standalone reviewer follows the same failure sequence.
 
+### M1-T18 — model selection
+
+- **M1 contract.** Instantiate a typed adapter stub implementing `run` and `resolve_tool` only. Pass a medium-tier, high-effort reviewer request through the declared `run(request, on_event=handler)` interface. The request received by the stub retains both values. M1-T12 covers omitted settings.
+- **M2 behavior.** Give the fake adapter deterministic mappings. Run two medium-tier requests, first with medium effort and then with high effort. Inspect the options consumed at fake session start. Both runs use the same model and each uses the requested effort. Configure the fake to lack the high-effort mapping and repeat the second request. The caller receives the failure and the fake records zero session starts or model calls for that attempt.
+- **Stage 05 evidence.** Each native adapter verifies its model/effort translation against its selected SDK and supported model/version.
+
 M1-T05/T08/T09 specify approved validation behavior. D55 fixes exception classes and required message content; the exact field matrix and remaining diagnostic assertions must be completed before design lock; this update is not implementation/test execution evidence.
 
 No fake native stream or executed tool is required to satisfy M1. M2 will verify callback order, real mapping, cleanup behavior and successful/failed runs. Native permission effectiveness and provider parity belong to Stage 05. Evidence for this milestone will record exact command, revision, meaningful assertions and limits.
