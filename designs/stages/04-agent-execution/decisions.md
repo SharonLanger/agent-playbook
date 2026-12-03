@@ -7,6 +7,8 @@ Companion: [Specifications](specifications.md)
 
 The [M1 alignment checkpoint](#m1-alignment-checkpoint--2026-11-25) records the resumed detailed design in PR #72. The [November 21 checkpoint](#scope-and-methodology-checkpoint) retains the earlier scope/status record. Dated checkpoints retain the evidence and open questions from their revision.
 
+**M1 review candidate.** The [concrete declarations](m1-contracts-models/design.md#candidate-declarations), [acceptance fixtures](m1-contracts-models/test-cases.md#concrete-fixtures-and-expected-results) and [traceability table](m1-contracts-models/implementation-plan.md#requirements-to-acceptance) complete the proposed package for review. D24–D78 retain their recorded status. Candidate details and C01/Q12 await explicit approval before implementation.
+
 ## D78 — defer portable file deletion to Stage 05
 
 2026-12-03 · Revision 51 · **Approved by Sharon.** Stage 05 will design the portable deletion contract and verify scoped deletion with a real adapter. D51 still requires the eventual coder to remove obsolete files. Stage 04 defines no standard `delete_file` operation, deletion-specific data or implicit deletion grant through `write_file` or `edit_file`. D64’s general-purpose string tool ID stays extensible. D73 still governs a request the selected adapter cannot support.

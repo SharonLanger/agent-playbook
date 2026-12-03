@@ -7,6 +7,8 @@ Companion: [Decision board](decisions.md)
 
 The [milestone table](README.md#canonical-milestone-and-readiness-index) owns current status. The [M1 alignment checkpoint](decisions.md#m1-alignment-checkpoint--2026-11-25) records resumed detailed design in PR #72; D54 below settles construction-time validation. Dated sections below preserve their original revision context.
 
+**M1 review candidate.** The [concrete declarations](m1-contracts-models/design.md#candidate-declarations), [acceptance fixtures](m1-contracts-models/test-cases.md#concrete-fixtures-and-expected-results) and [traceability table](m1-contracts-models/implementation-plan.md#requirements-to-acceptance) complete the proposed package for review. D24–D78 retain their recorded status. Candidate details and C01/Q12 await explicit approval before implementation.
+
 ## M1 invocation contract
 
 2026-12-01 · D58–D62 · [Decisions, alternatives and open questions](decisions.md#m1-invocation-settings-and-permissions).
