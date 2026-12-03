@@ -2,7 +2,7 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Revision: 46 · Updated: 2026-12-03 · Owner: Sharon
+Revision: 47 · Updated: 2026-12-03 · Owner: Sharon
 Companion: [Decision board](decisions.md)
 
 The [milestone table](README.md#canonical-milestone-and-readiness-index) owns current status. The [M1 alignment checkpoint](decisions.md#m1-alignment-checkpoint--2026-11-25) records resumed detailed design in PR #72; D54 below settles construction-time validation. Dated sections below preserve their original revision context.
@@ -47,7 +47,15 @@ The workflow can start without resolving later agents. In a coder-then-reviewer 
 - **Supported.** For `ToolRequest("read_file", ("docs",))`, an adapter that can enforce the request returns its own typed binding, prepared for the read tool and the requested directory scope. The harness can carry this value without interpreting native fields. The adapter uses it when configuring the invocation. [D72](decisions.md#d72--successful-tool-resolution)
 - **Unsupported.** A well-formed request for an unknown tool, or a known tool with an unenforceable scope, raises `ToolResolutionError`. For example, the caller could see “Reviewer could not start. ExampleAdapter cannot restrict read_file to docs/.” Construction-time schema failures still follow D54/D55. [D73](decisions.md#d73--unsupported-tool-resolution)
 
-**Open.** How should the harness pass resolved bindings to `run(request, *, on_event)`? The approved contract currently has no binding parameter. The two proposed choices are a keyword argument on the adapter method or a prepared invocation object carrying the request and its bindings. Either choice would require approval of the adapter signature.
+### Passing resolved tools to run
+
+The role calls the shared harness with its request and event handler. Once the selected adapter has resolved the invocation’s explicit tools successfully, the harness calls:
+
+```python
+result = await adapter.run(request, resolved_tools=bindings, on_event=handler)
+```
+
+`resolved_tools` is required and keyword-only. The adapter receives the bindings it prepared for this invocation and uses them for native configuration. For example, two reviewers using the same adapter may request different read scopes, one for `docs` and one for `src`. Each call receives its own bindings even when the invocations overlap. The original request still carries its D60 settings, including the distinction between provider-default tools and an explicitly empty tool list. [D74](decisions.md#d74--passing-resolved-tools-to-an-adapter)
 
 ### Shared tool request
 
@@ -196,12 +204,12 @@ Adding a required abstract method must make an incomplete adapter, mapper or age
 | ABC | Required method shape | Implemented by |
 |---|---|---|
 | Agent | async handle_event(self, event: AgentEvent) -> None | Each application agent role; explicit no-op allowed. |
-| ExecutionAdapter | async run(self, request: ExecutionRequest, *, on_event: EventHandler) -> ExecutionResult | Each concrete execution adapter. |
+| ExecutionAdapter | `async run(self, request, *, resolved_tools, on_event) -> ExecutionResult` (D74) and `resolve_tool(request)` (D63/D72/D73) | Each concrete execution adapter. |
 | EventMapper[NativeMessage] | map(self, message: NativeMessage) -> list[AgentEvent] | ClaudeEventMapper, CodexEventMapper or the corresponding concrete mapper. |
 
 These are the three ABCs. `EventHandler = Callable[[AgentEvent], Awaitable[None]]` is the callback type, not a fourth ABC. The common harness remains a concrete wrapper. “Provider mapper” means the concrete Claude/Codex event mapper, not an additional component. Related payload types live in the shared data-model modules; their precise fields remain open.
 
-The current required methods are `Agent.handle_event`, `ExecutionAdapter.run` and `EventMapper.map`, on their respective classes. No future permission, system or hook methods are committed by this decision; these remain design questions. An ABC is our abstract class contract, while a provider SDK is an integration library used inside an adapter.
+The required methods are `Agent.handle_event`, `ExecutionAdapter.resolve_tool`, `ExecutionAdapter.run` and `EventMapper.map`, on their respective classes. No future permission, system or hook methods are committed by this decision; these remain design questions. An ABC is our abstract class contract, while a provider SDK is an integration library used inside an adapter.
 
 The product scope is a **robust MVP**, not a disposable experiment. Small means fewer supported features, not weaker typing, silent permission failures or untested boundary behavior. Adding events and capabilities should be deliberate and practical; this does not require building every future capability now.
 
@@ -258,7 +266,7 @@ The planned distinction is about ownership: role-facing execution evidence versu
 | Q01 | D61/D65: Execution-local scope, missing call IDs and ID string validation are settled. Provider integrations still need to verify native evidence mapping. |
 | Q02 | D58–D63: Request shape, defaults, result/error semantics and the required tool resolver are settled. The additional model resolver signature is proposed. |
 | Q03 | Codex transport/SDK and supported version; Claude SDK mode/version. |
-| Q04 | D58–D63: Four settings groups and provider-owned model/version and effort mappings are accepted. D63 settles portable string IDs and per-agent checks. D64 fixes the input to ToolRequest. D68 settles available and preapproved file-tool entries. D69 settles the denial entry type. D71 settles default denial scopes. D72/D73 settle the resolver's success and failure outcomes. Binding delivery is open. |
+| Q04 | D58–D63: Four settings groups and provider-owned model/version and effort mappings are accepted. D63 settles portable string IDs and per-agent checks. D64 fixes the input to ToolRequest. D68 settles available and preapproved file-tool entries. D69 settles the denial entry type. D71 settles default denial scopes. D72/D73 settle the resolver's success and failure outcomes. D74 selects the explicit adapter argument. |
 | Q05 | D58–D62: Unattended: deny calls requiring a human. If a denied action prevents completion, report failure. |
 | Q06 | Hooks, interruption/cancellation, steering and session reuse scope. |
 | Q07 | Which reference project's code or dependency, if any, to adopt. |
@@ -581,3 +589,4 @@ D54/D55 validation and construction errors remain unchanged. Preserving accepted
 | 44 | 2026-12-03 | D70 accepts a shared path policy for edit and write in the MVP. The agent author chooses tools and scopes. |
 | 45 | 2026-12-03 | D71 applies the recursive working-directory default to a file tool in the denial list. An empty outer list adds zero denials. |
 | 46 | 2026-12-03 | D72 selects a typed, adapter-owned tool binding. D73 selects one ToolResolutionError for unsupported tools or scopes. Passing the binding into the invocation remains open. |
+| 47 | 2026-12-03 | D74 adds the required keyword-only `resolved_tools` argument to adapter `run`. Each invocation receives the bindings its adapter prepared. |
