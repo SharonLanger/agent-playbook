@@ -2,10 +2,22 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Revision: 45 · Updated: 2026-12-03 · Owner: Sharon
+Revision: 46 · Updated: 2026-12-03 · Owner: Sharon
 Companion: [Specifications](specifications.md)
 
 The [M1 alignment checkpoint](#m1-alignment-checkpoint--2026-11-25) records the resumed detailed design in PR #72. The [November 21 checkpoint](#scope-and-methodology-checkpoint) retains the earlier scope/status record. Dated checkpoints retain the evidence and open questions from their revision.
+
+## D72 — successful tool resolution
+
+2026-12-03 · Revision 46 · **Approved by Sharon.** `resolve_tool(request)` returns a typed binding owned by the selected adapter. For a request to read `docs`, the binding is the adapter's prepared configuration for that tool and scope. The harness treats it as opaque. The role and its portable `ExecutionRequest` need no knowledge of native fields.
+
+Returning just a native name would leave path translation for a second step. A shared result schema would require M1 to predict fields across providers before implementing either one. The adapter-owned type lets each provider prepare its configuration once. How the binding reaches the same invocation's `run()` is the next open design choice. D26's existing method signature still governs. [Specification](specifications.md#tool-resolution-outcomes) · [Planned tests](m1-contracts-models/test-cases.md).
+
+## D73 — unsupported tool resolution
+
+2026-12-03 · Revision 46 · **Approved by Sharon.** Raise one shared `ToolResolutionError` when a well-formed request names an unknown tool or when the selected adapter cannot enforce its required scope. Under D63 the error reaching the caller identifies the agent, adapter and offending request, explains the reason, and prevents that agent's session and model calls from starting.
+
+A plain `ValueError` would make it hard for callers to recognize a provider capability failure. One named exception covers both causes without requiring separate classes for tool IDs and scopes. D54/D55 still govern invalid data at construction. Reporting the reason does not prescribe an exception base class, reason enum or how the invocation supplies the agent name. [Specification](specifications.md#tool-resolution-outcomes) · [Planned tests](m1-contracts-models/test-cases.md).
 
 ## D71 — default scope of a file tool denial
 
@@ -84,7 +96,7 @@ An explicit entry in `ToolSettings.available` is a `ToolRequest(tool_id: str, va
 | Positional pair or dictionary keyed by tool ID | Named, typed fields make one entry readable to workflow and adapter authors and remove the need for an intermediate conversion. |
 | A dedicated request class for every tool | A single class covers the current configuration. A future tool with named options or additional validation could introduce a specialized request at the same call site. |
 
-**Open at D64.** D68 now settles read/write/edit path values for available and preapproved tools. Other tools’ defaults, remaining operation details and the resolver’s return and failure types remain open. The model resolver is a separate decision. The example uses an immutable tuple in Python. It selects no YAML syntax, list-input overload, tool catalog or provider mapping. This approval applies to the request type within M1. The full design/test/plan remains draft. See the [specification](specifications.md#shared-tool-request) and [planned acceptance](m1-contracts-models/test-cases.md).
+**Open at D64.** D68 now settles read/write/edit path values for available and preapproved tools. D72/D73 settle the resolver’s outcomes. Other tools’ defaults, remaining operation details and binding delivery are open. The model resolver is a separate decision. The example uses an immutable tuple in Python. It selects no YAML syntax, list-input overload, tool catalog or provider mapping. This approval applies to the request type within M1. The full design/test/plan remains draft. See the [specification](specifications.md#shared-tool-request) and [planned acceptance](m1-contracts-models/test-cases.md).
 
 Changed Markdown references, the Python examples and M1-T17 traceability were checked. Atlas reported the stale generated index already recorded for D63. This decision changes design prose only and keeps the existing Atlas entries and public product documentation applicable.
 
@@ -258,7 +270,7 @@ No current PR/merge status is inferred from stale handover prose. The decision r
 | Q01 | Which events and payloads are necessary first? | **Partly answered · D61/D65** | Execution-local scope, missing call IDs and ID string validation are settled. Native evidence mapping remains with the provider integrations. |
 | Q02 | What execution/callback interface, class mechanism and delivery semantics? | **Partly answered · D58–D63** | Request shape, defaults and result/error semantics are settled. D63 adds the required tool resolver. A separate model resolver signature is still proposed. |
 | Q03 | Which Codex integration surface and Claude SDK mode/version? | **Open** | SDK versus app-server affects streaming, permissions and controls. |
-| Q04 | Which settings are common and which stay provider-specific? | **Partly answered · D58–D63** | Four settings groups, provider-owned model/effort mappings and portable string tool IDs are settled. D64 settles the shared ToolRequest input. D68–D71 settle the file-tool path defaults and explicit denials. The resolver’s return and failure types remain open. |
+| Q04 | Which settings are common and which stay provider-specific? | **Partly answered · D58–D63** | Four settings groups, provider-owned model/effort mappings and portable string tool IDs are settled. D64 settles the shared ToolRequest input. D68–D71 settle the file-tool path defaults and explicit denials. D72/D73 settle the outcomes. Passing bindings into the invocation remains open. |
 | Q05 | Are interactive permissions and user questions needed in the first scope? | **Answered for MVP · D58–D62** | Unattended: deny calls requiring a human. If a denied action prevents completion, report failure. |
 | Q06 | Which hooks, cancellation, steering and session controls are required? | **Open** | Capability evidence and concrete first use case needed. |
 | Q07 | Reuse a dependency, copy permitted components, or write thin native wrappers? | **Open** | Study the five projects and licenses; no adoption yet. |
@@ -1402,3 +1414,4 @@ This is within M1's existing event-data boundary. No milestone scope delta, guar
 | 43 | 2026-12-03 | D69 records the shared denial entry and Claude’s documented native allow/deny support and edit/write limitation. |
 | 44 | 2026-12-03 | D70 accepts a shared path policy for edit and write in the MVP. The agent author chooses tools and scopes. |
 | 45 | 2026-12-03 | D71 applies the recursive working-directory default to a file tool in the denial list. An empty outer list adds zero denials. |
+| 46 | 2026-12-03 | D72 selects a typed, adapter-owned tool binding. D73 selects one ToolResolutionError for unsupported tools or scopes. Passing the binding into the invocation remains open. |

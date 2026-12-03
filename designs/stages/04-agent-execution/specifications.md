@@ -2,7 +2,7 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Revision: 45 · Updated: 2026-12-03 · Owner: Sharon
+Revision: 46 · Updated: 2026-12-03 · Owner: Sharon
 Companion: [Decision board](decisions.md)
 
 The [milestone table](README.md#canonical-milestone-and-readiness-index) owns current status. The [M1 alignment checkpoint](decisions.md#m1-alignment-checkpoint--2026-11-25) records resumed detailed design in PR #72; D54 below settles construction-time validation. Dated sections below preserve their original revision context.
@@ -40,7 +40,14 @@ For example, a provider may return `files = ("a.md", "b.md")`. Its mapper passes
 
 [D63](decisions.md#d63--tool-resolution-before-each-agent-starts) requires each execution adapter to implement `resolve_tool(request)`, callable before a session exists. The execution layer checks all tools explicitly requested for the current agent, including their mandatory scope. An unknown ID or unsupported restriction raises an error that identifies the agent, adapter and offending request. The rejected invocation never enters `run` or calls a model.
 
-The workflow can start without resolving later agents. In a coder-then-reviewer workflow, the coder can finish before the reviewer's check fails. That error propagates, the workflow stops, and the coder's work remains. A standalone reviewer follows the same rule. Whole-workflow validation and version constraints are deferred. D64 defines the resolver input. Its return and failure types remain open.
+The workflow can start without resolving later agents. In a coder-then-reviewer workflow, the coder can finish before the reviewer's check fails. That error propagates, the workflow stops, and the coder's work remains. A standalone reviewer follows the same rule. Whole-workflow validation and version constraints are deferred. D64 defines the resolver input. D72/D73 define its outcomes.
+
+### Tool resolution outcomes
+
+- **Supported.** For `ToolRequest("read_file", ("docs",))`, an adapter that can enforce the request returns its own typed binding, prepared for the read tool and the requested directory scope. The harness can carry this value without interpreting native fields. The adapter uses it when configuring the invocation. [D72](decisions.md#d72--successful-tool-resolution)
+- **Unsupported.** A well-formed request for an unknown tool, or a known tool with an unenforceable scope, raises `ToolResolutionError`. For example, the caller could see “Reviewer could not start. ExampleAdapter cannot restrict read_file to docs/.” Construction-time schema failures still follow D54/D55. [D73](decisions.md#d73--unsupported-tool-resolution)
+
+**Open.** How should the harness pass resolved bindings to `run(request, *, on_event)`? The approved contract currently has no binding parameter. The two proposed choices are a keyword argument on the adapter method or a prepared invocation object carrying the request and its bindings. Either choice would require approval of the adapter signature.
 
 ### Shared tool request
 
@@ -251,7 +258,7 @@ The planned distinction is about ownership: role-facing execution evidence versu
 | Q01 | D61/D65: Execution-local scope, missing call IDs and ID string validation are settled. Provider integrations still need to verify native evidence mapping. |
 | Q02 | D58–D63: Request shape, defaults, result/error semantics and the required tool resolver are settled. The additional model resolver signature is proposed. |
 | Q03 | Codex transport/SDK and supported version; Claude SDK mode/version. |
-| Q04 | D58–D63: Four settings groups and provider-owned model/version and effort mappings are accepted. D63 settles portable string IDs and per-agent checks. D64 fixes the input to ToolRequest. D68 settles available and preapproved file-tool entries. D69 settles the denial entry type. D71 settles default denial scopes. Resolver return and failure types remain open. |
+| Q04 | D58–D63: Four settings groups and provider-owned model/version and effort mappings are accepted. D63 settles portable string IDs and per-agent checks. D64 fixes the input to ToolRequest. D68 settles available and preapproved file-tool entries. D69 settles the denial entry type. D71 settles default denial scopes. D72/D73 settle the resolver's success and failure outcomes. Binding delivery is open. |
 | Q05 | D58–D62: Unattended: deny calls requiring a human. If a denied action prevents completion, report failure. |
 | Q06 | Hooks, interruption/cancellation, steering and session reuse scope. |
 | Q07 | Which reference project's code or dependency, if any, to adopt. |
@@ -573,3 +580,4 @@ D54/D55 validation and construction errors remain unchanged. Preserving accepted
 | 43 | 2026-12-03 | D69 records the shared denial entry and Claude’s documented native allow/deny support and edit/write limitation. |
 | 44 | 2026-12-03 | D70 accepts a shared path policy for edit and write in the MVP. The agent author chooses tools and scopes. |
 | 45 | 2026-12-03 | D71 applies the recursive working-directory default to a file tool in the denial list. An empty outer list adds zero denials. |
+| 46 | 2026-12-03 | D72 selects a typed, adapter-owned tool binding. D73 selects one ToolResolutionError for unsupported tools or scopes. Passing the binding into the invocation remains open. |
