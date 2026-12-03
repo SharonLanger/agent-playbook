@@ -2,10 +2,16 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Revision: 43 · Updated: 2026-12-03 · Owner: Sharon
+Revision: 44 · Updated: 2026-12-03 · Owner: Sharon
 Companion: [Specifications](specifications.md)
 
 The [M1 alignment checkpoint](#m1-alignment-checkpoint--2026-11-25) records the resumed detailed design in PR #72. The [November 21 checkpoint](#scope-and-methodology-checkpoint) retains the earlier scope/status record. Dated checkpoints retain the evidence and open questions from their revision.
+
+## D70 — edit and write permissions in the MVP
+
+2026-12-03 · Revision 44 · **Approved for the MVP.** Sharon accepts treating edit and write alike when defining where an agent may change files. The agent author chooses which tools to expose and may give both the same allowed and denied folders. Reading remains a separate permission. The tools keep their own operations: an edit can replace selected text and a write can supply the whole file. Giving an agent one of these tools does not expose the other.
+
+This lets the common coder configuration use Claude’s documented shared path rules (D69). For example, a coder with both tools can change files under `src` while both are denied under `src/generated`. Implementing separate per-operation filesystem controls to support this case would duplicate the native policy. D63 still requires the adapter to reject an explicitly requested boundary it cannot enforce before the agent starts. This decision settles the permission question only. [File tool scopes](specifications.md#file-tool-scopes) · [Acceptance case M1-T13](m1-contracts-models/test-cases.md).
 
 ## D69 — scoped denial entries
 
@@ -31,7 +37,7 @@ Availability defines where the requested tool may operate. Preapproval authorize
 | `write_file` | `Write` | Supply the whole file: create it, or overwrite its existing contents. |
 | `edit_file` | `Edit` | Replace matching text for a targeted change. |
 
-The earlier create/edit/delete permission split was a proposal. The Claude example illustrates how each adapter can map a shared request to a native operation. The table illustrates the proposed mapping. D68 defines file and directory scopes for all three operations. Delete and exact write/edit operation guarantees remain open. Claude evaluates Write and Edit paths using its Edit permission rules, so a tool name alone cannot establish a distinct path guarantee. D63 requires rejection before the session starts if the adapter cannot enforce a requested scope. [Claude tool reference](https://code.claude.com/docs/en/tools-reference) · [Claude file permission rules](https://code.claude.com/docs/en/permissions#read-and-edit).
+The earlier create/edit/delete permission split was a proposal. The Claude example illustrates how each adapter can map a shared request to a native operation. The table illustrates the proposed mapping. D68 defines file and directory scopes for all three operations. D70 accepts a common path policy for edits and writes. Deletion and the detailed operation guarantees remain open. Claude evaluates Write and Edit paths using its Edit permission rules, so a tool name alone cannot establish a distinct path guarantee. D63 requires rejection before the session starts if the adapter cannot enforce a requested scope. [Claude tool reference](https://code.claude.com/docs/en/tools-reference) · [Claude file permission rules](https://code.claude.com/docs/en/permissions#read-and-edit).
 
 ## D67 — default read scope
 
@@ -1388,3 +1394,4 @@ This is within M1's existing event-data boundary. No milestone scope delta, guar
 | 41 | 2026-12-02 | Record Claude's file tools as the design reference and Claude-first as the preferred native adapter order. |
 | 42 | 2026-12-03 | D68 applies one recursive path rule to read, write and edit in availability and preapproval. Empty values now select the working directory. Corrected the earlier interpretation of adapter order. |
 | 43 | 2026-12-03 | D69 records the shared denial entry and Claude’s documented native allow/deny support and edit/write limitation. |
+| 44 | 2026-12-03 | D70 accepts a shared path policy for edit and write in the MVP. The agent author chooses tools and scopes. |

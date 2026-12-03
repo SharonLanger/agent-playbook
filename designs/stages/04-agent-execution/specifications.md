@@ -2,7 +2,7 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Revision: 43 · Updated: 2026-12-03 · Owner: Sharon
+Revision: 44 · Updated: 2026-12-03 · Owner: Sharon
 Companion: [Decision board](decisions.md)
 
 The [milestone table](README.md#canonical-milestone-and-readiness-index) owns current status. The [M1 alignment checkpoint](decisions.md#m1-alignment-checkpoint--2026-11-25) records resumed detailed design in PR #72; D54 below settles construction-time validation. Dated sections below preserve their original revision context.
@@ -81,6 +81,8 @@ edit_settings = ExecutionSettings(
 ```
 
 The preapproval covers `/repo`, but the available edit tool is limited to `/repo/src`. A nested edit such as `/repo/src/api/user.py` is preapproved. An edit to `/repo/README.md` is outside the available scope. To preapprove only generated files, supply `("src/generated",)` as the preapproval values. Other calls within the available scope follow the normal policy. Explicit denials take precedence and any call requiring human approval is denied in the MVP. An empty outer `auto_approved=()` adds no explicit preapprovals.
+
+When an agent needs both edit and write, its author can assign the same write-access policy to both. For example, allow both under `src` and deny both under `src/generated`. The available tool list still controls whether an agent may request a targeted edit, a whole-file write, or both. The agent author configures read access separately. See [D70](decisions.md#d70--edit-and-write-permissions-in-the-mvp).
 
 Claude’s [file-tool behavior](decisions.md#claude-file-tools-as-the-mvp-reference) guides adapter design. Stage 05 verifies whether each adapter can enforce a requested boundary before allowing native execution. Exact create/overwrite/edit guarantees and any deletion capability remain open.
 
@@ -567,3 +569,4 @@ D54/D55 validation and construction errors remain unchanged. Preserving accepted
 | 41 | 2026-12-02 | Record Claude's file tools as the design reference and Claude-first as the preferred native adapter order. |
 | 42 | 2026-12-03 | D68 applies one recursive path rule to read, write and edit in availability and preapproval. Empty values now select the working directory. Corrected the earlier interpretation of adapter order. |
 | 43 | 2026-12-03 | D69 records the shared denial entry and Claude’s documented native allow/deny support and edit/write limitation. |
+| 44 | 2026-12-03 | D70 accepts a shared path policy for edit and write in the MVP. The agent author chooses tools and scopes. |

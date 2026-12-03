@@ -68,7 +68,7 @@ For each invocation, resolve every declared tool before calling `run`. With a va
 
 | Owner | Work before design lock |
 |---|---|
-| M1 permission design | Apply [D68](../specifications.md#file-tool-scopes) to available and preapproved file tools. Use [D69](../decisions.md#d69--scoped-denial-entries) for scoped denial entries. Finalize denial path defaults and remaining write/edit operation guarantees. Deletion remains open. |
+| M1 permission design | Apply [D68](../specifications.md#file-tool-scopes) to available and preapproved file tools. Use [D69](../decisions.md#d69--scoped-denial-entries) for scoped denial entries. [D70](../decisions.md#d70--edit-and-write-permissions-in-the-mvp) accepts a shared edit/write path policy. Finalize denial path defaults and remaining write/edit operation guarantees. Deletion remains open. |
 | M1 contract design | Decide whether model resolution needs an additional public abstract method and its exact signature, finish the tool binding/error declarations, JSON export helper declaration and diagnostic assertions. Apply D58–D62 defaults and D54/D55 validation. |
 | M1 design owner | Present precise C01/Q12 guarded ownership/placement changes, exact paths, tests and implementation steps. Reconcile requirements → decisions → assertions at a candidate commit for Sharon's approval. |
 | M2 / Stage 05 | M2 verifies fake execution, sequence, cleanup notes and result identity. Each native integration later proves actual permissions, evidence mapping and unattended operation. |
