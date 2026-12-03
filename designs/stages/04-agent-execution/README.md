@@ -2,8 +2,8 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Updated: 2026-12-03 · Working records revision 52
-Status: **M1 accepted and merged into main. M2 is the next design milestone. PR #45 remains the stage design workspace.**
+Updated: 2026-12-03 · Working records revision 53
+Status: **M1 accepted and merged into main. M2 design is in progress in [#74](https://github.com/SharonLanger/agent-playbook/pull/74). PR #45 remains the stage design workspace.**
 
 This is the permanent Stage 04 design workspace on `docs/agent-execution-foundation-planning`. Focused milestone design PRs target this branch. Implementation PRs target `main`. Sharon approved the M1 design, tests and plan at [915e5228](https://github.com/SharonLanger/agent-playbook/tree/915e522853f1d61bc15c445398f77f3a06ed4409/designs/stages/04-agent-execution/m1-contracts-models) and accepted [#73](https://github.com/SharonLanger/agent-playbook/pull/73), merged into `main` at [0cb2184e](https://github.com/SharonLanger/agent-playbook/commit/0cb2184ecf5ea2a71158321d48c54214394c1fae). The [navigation exception](decisions.md#shared-navigation-exception) and the four milestone boundaries remain in effect.
 
@@ -22,6 +22,8 @@ This is the permanent Stage 04 design workspace on `docs/agent-execution-foundat
 The accepted architecture direction is small: application agent roles, an injected common wrapper, a provider execution adapter, a native-to-shared event mapper and one typed asynchronous callback. The three ABCs are Agent, ExecutionAdapter and EventMapper. EventHandler is a callable signature. The native runtime keeps its model/tool loop; CrewAI keeps workflow scheduling.
 
 ## Canonical milestone and readiness index
+
+M1 is on main. The next milestone, M2, has an open [M2 design PR #74](https://github.com/SharonLanger/agent-playbook/pull/74) targeting this stage branch. The implementation column tracks implementation PRs only.
 
 | Milestone / bounded outcome | Design readiness and approval | Implementation PR | Review evidence | Acceptance / merge |
 |---|---|---|---|---|
@@ -46,7 +48,9 @@ The [M1 package](m1-contracts-models/README.md) records its approval and impleme
 - At implementation handoff, pin the approved design, test cases and plan. Freeze that contract. The design-drift and test-gap reviewers review the same candidate SHA in each round. Keep their evidence under the milestone and follow the three-round limit in the [handover rules](../../governance/codex-handover-rules.md). The design session records its final review before user acceptance and merge.
 - After meaningful progress, update these records and actual status/check evidence. This is an iteration rule, not an unattended scheduled task.
 
-## Next step
+<a id="next-step"></a>
+
+## Next step in [M2 design PR #74](https://github.com/SharonLanger/agent-playbook/pull/74)
 
 Open the focused M2 design against this stage branch. Start with the [M2 boundary](milestone-plan.md#s04m2--common-wrapper-and-deterministic-execution), the [approved M1 package](m1-contracts-models/README.md), and the existing [provider research](research/README.md). M2 will specify how the shared harness and deterministic fake exercise the contracts. Native enforcement stays in Stage 05.
 

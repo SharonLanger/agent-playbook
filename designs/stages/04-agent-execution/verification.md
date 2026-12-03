@@ -1,5 +1,13 @@
 # Documentation verification
 
+## M1 acceptance and stage reconciliation — 2026-12-03
+
+The approved M1 design, acceptance cases and implementation plan match their [pinned revision](https://github.com/SharonLanger/agent-playbook/tree/915e522853f1d61bc15c445398f77f3a06ed4409/designs/stages/04-agent-execution/m1-contracts-models). At the [#73 merge on main](https://github.com/SharonLanger/agent-playbook/commit/0cb2184ecf5ea2a71158321d48c54214394c1fae), the application tree matches the independently reviewed candidate `e62259bcb5ad418562152ee92bdd99effd33f0dd`. The [round-three report](https://github.com/SharonLanger/agent-playbook/blob/9787e1f860ea8837a746e97804e59d8eb6121d97/designs/stages/04-agent-execution/m1-contracts-models/reviews/round-03/orchestrator.md) records 96 focused tests, the positive and five negative Pyright checks, and 676 passing tests in each full gate. The exporter-only depth regression remains a coverage advisory.
+
+The December 3 audit found that the stage still described C01, several data choices and the M2 lifecycle as open. Revision 53 reconciles those entries with the [accepted package](m1-contracts-models/README.md#milestone-status), records RU04 and clarifies the caller-visible D73 failure fixture in the [M2 entry](milestone-plan.md#s04m2--common-wrapper-and-deterministic-execution). Checks for this documentation revision cover Atlas freshness, Markdown targets and anchors, and byte identity of the three approved files and historical snapshots. No supported CLI command, configuration, dependency or installation procedure changes.
+
+## Original planning verification
+
 Date: 2026-11-14 · Scope: draft agent execution foundation planning package.
 
 Repository baseline: `d12b5fc2867d3646b6fab2eb71f1447ff177d8c1`.

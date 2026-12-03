@@ -64,9 +64,9 @@ and failure semantics must be explicit in the relevant workflow's design.
 |---|---|
 | Invalid input or missing required configuration | Reject the run with an actionable error before starting work |
 | Invalid step output | Treat as a step failure; do not feed malformed data into another step |
-| SDK execution error or timeout | Adapter reports a classified failure; workflow applies its declared policy |
+| SDK execution error or timeout | A normal unsuccessful adapter outcome is an execution result. Unexpected adapter or handler exceptions and cancellation propagate through the harness. The workflow applies its failure policy at its boundary. |
 | Retryable failure | Retry only within an explicit bound, accounting for SDK retries and side effects |
-| Unrecoverable failure | Record failure and return it; no successful completion claim |
+| Unrecoverable failure | At the workflow boundary, record and report failure through the existing workflow contract. An escaping exception in the inner harness produces no finish event. |
 | Observation export failure | Make the telemetry problem visible; specify whether execution continues or stops before integration acceptance |
 
 This design does not promise exactly-once execution, automatic crash recovery or
@@ -81,7 +81,7 @@ idempotency and SDK behavior decisions before they can be claimed.
 
 | Information | Owner | Boundary |
 |---|---|---|
-| Run identity and overall outcome | Runner | Returned to caller and attached to execution events |
+| Run identity and overall outcome | Runner | Returned to the workflow caller and used to correlate telemetry at integration. The five standalone M1 role events require no workflow run ID. |
 | Workflow state and step outputs | Workflow execution | Explicit inputs to subsequent steps |
 | Agent session identity and SDK lifecycle | SDK adapter | Session references mapped to run/step identities |
 | Shared role-facing execution events | Execution layer | The adapter maps provider evidence and the harness owns local lifecycle notifications. Roles consume these events with telemetry enabled or disabled. |

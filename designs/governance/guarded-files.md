@@ -97,3 +97,13 @@ All earlier protection and Stage 02 history remain intact.
 - `designs/refactors/pr-ci/design.md`
 - `designs/refactors/pr-ci/test-cases.md`
 - `designs/refactors/pr-ci/implementation-plan.md`
+
+## S04.M1 approved baseline — 2026-12-03
+
+Sharon approved the M1 design, test cases, implementation plan, ownership and paths at [`915e522853f1d61bc15c445398f77f3a06ed4409`](https://github.com/SharonLanger/agent-playbook/tree/915e522853f1d61bc15c445398f77f3a06ed4409/designs/stages/04-agent-execution/m1-contracts-models). The guarded documents at that revision are:
+
+- `designs/stages/04-agent-execution/m1-contracts-models/design.md`
+- `designs/stages/04-agent-execution/m1-contracts-models/test-cases.md`
+- `designs/stages/04-agent-execution/m1-contracts-models/implementation-plan.md`
+
+[Design PR #72](https://github.com/SharonLanger/agent-playbook/pull/72) merged into the Stage 04 design branch. Sharon separately accepted [implementation PR #73](https://github.com/SharonLanger/agent-playbook/pull/73), merged into main at [`0cb2184e`](https://github.com/SharonLanger/agent-playbook/commit/0cb2184ecf5ea2a71158321d48c54214394c1fae). The [review index](https://github.com/SharonLanger/agent-playbook/blob/9787e1f860ea8837a746e97804e59d8eb6121d97/designs/stages/04-agent-execution/m1-contracts-models/reviews/status.md) identifies the tested candidate. Later Stage 04 milestones have their own approval gates.
