@@ -26,7 +26,7 @@ The accepted architecture direction is small: application agent roles, an inject
 | Milestone / bounded outcome | Design readiness and approval | Implementation PR | Review evidence | Acceptance / merge |
 |---|---|---|---|---|
 | S04.M1 — three ABCs, callback, event/request/result/settings/permission data | Approved at [915e5228](https://github.com/SharonLanger/agent-playbook/tree/915e522853f1d61bc15c445398f77f3a06ed4409/designs/stages/04-agent-execution/m1-contracts-models) in [#72](https://github.com/SharonLanger/agent-playbook/pull/72) | [#73](https://github.com/SharonLanger/agent-playbook/pull/73) | [Review reports](https://github.com/SharonLanger/agent-playbook/blob/9787e1f860ea8837a746e97804e59d8eb6121d97/designs/stages/04-agent-execution/m1-contracts-models/reviews/status.md). Final review passed in round 3 | Sharon accepted. Merged at [0cb2184e](https://github.com/SharonLanger/agent-playbook/commit/0cb2184ecf5ea2a71158321d48c54214394c1fae) |
-| S04.M2 — harness and fake adapter/mapper with success/failure | Boundary approved. M1 prerequisite met. Detailed design is next | Not opened | Pending | Pending |
+| S04.M2 — harness and fake adapter/mapper with success/failure | Boundary approved. M1 prerequisite met. [Detailed design in progress](m2-fake-execution/README.md) | Not opened | Pending | Pending |
 | S04.M3 — standalone DemoAgent with task/result and handler | Boundary approved; detailed design waits for M2 path; implementation requires accepted/merged M2 | Not opened | None | Pending / unmerged |
 | S04.M4 — one maintained CrewAI integration | Boundary approved; detailed design waits for M3 invocation plus current workflow/context compatibility; implementation requires accepted/merged M3 and concrete external prerequisites | Not opened | None | Pending / unmerged |
 
@@ -48,7 +48,7 @@ The [M1 package](m1-contracts-models/README.md) records its approval and impleme
 
 ## Next step
 
-Open the focused M2 design against this stage branch. Start with the [M2 boundary](milestone-plan.md#s04m2--common-wrapper-and-deterministic-execution), the [approved M1 package](m1-contracts-models/README.md), and the existing [provider research](research/README.md). M2 will specify how the shared harness and deterministic fake exercise the contracts. Native enforcement stays in Stage 05.
+Continue the [focused M2 design](m2-fake-execution/README.md) against this stage branch. Start with the [M2 boundary](milestone-plan.md#s04m2--common-wrapper-and-deterministic-execution), the [approved M1 package](m1-contracts-models/README.md), and the existing [provider research](research/README.md). M2 will specify how the shared harness and deterministic fake exercise the contracts. Native enforcement stays in Stage 05.
 
 Stage 02 context and tracing, Stage 03 orchestration and the logging refactor have merged. For M4, check the [actual workflow integration](../02-langfuse/m4-workflow-integration/README.md) against M3’s invocation contract. The [progress record](../../progress.md) links the merged evidence.
 
