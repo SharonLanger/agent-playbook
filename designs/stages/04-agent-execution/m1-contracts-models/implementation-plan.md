@@ -4,7 +4,7 @@
 
 ## Decision baseline before implementation planning
 
-Use [D58–D62](../decisions.md#m1-invocation-settings-and-permissions) with D24–D49 and D54–D56. Resolve the open deletion question and complete the typed tool-resolver declarations before implementation. See [provider acceptance](../research/README.md#unattended-filesystem-scenario) for the boundary between representation and native guarantees.
+Use [D58–D62](../decisions.md#m1-invocation-settings-and-permissions) with D24–D49 and D54–D56. Complete the typed tool-resolver declarations before implementation. [D78](../specifications.md#file-deletion) assigns the portable deletion contract and its native acceptance evidence to Stage 05. Keep M1’s generic tool request and unsupported-capability behavior. See [provider acceptance](../research/README.md#unattended-filesystem-scenario) for the boundary between representation and native guarantees.
 
 ## Planned work order
 

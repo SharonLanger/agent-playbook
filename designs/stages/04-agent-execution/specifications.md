@@ -2,7 +2,7 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Revision: 50 · Updated: 2026-12-03 · Owner: Sharon
+Revision: 51 · Updated: 2026-12-03 · Owner: Sharon
 Companion: [Decision board](decisions.md)
 
 The [milestone table](README.md#canonical-milestone-and-readiness-index) owns current status. The [M1 alignment checkpoint](decisions.md#m1-alignment-checkpoint--2026-11-25) records resumed detailed design in PR #72; D54 below settles construction-time validation. Dated sections below preserve their original revision context.
@@ -117,7 +117,11 @@ The preapproval covers `/repo`, but the available edit tool is limited to `/repo
 
 When an agent needs both edit and write, its author can assign the same write-access policy to both. For example, allow both under `src` and deny both under `src/generated`. The available tool list still controls whether an agent may request a targeted edit, a whole-file write, or both. The agent author configures read access separately. See [D70](decisions.md#d70--edit-and-write-permissions-in-the-mvp).
 
-Claude’s [file-tool behavior](decisions.md#claude-file-tools-as-the-mvp-reference) guides adapter design. Stage 05 verifies whether each adapter can enforce a requested boundary before allowing native execution. [D77](decisions.md#d77--whole-file-writes) settles whole-file writes. Deletion remains open.
+Claude’s [file-tool behavior](decisions.md#claude-file-tools-as-the-mvp-reference) guides adapter design. Stage 05 verifies whether each adapter can enforce a requested boundary before allowing native execution. [D77](decisions.md#d77--whole-file-writes) settles whole-file writes. [D78](#file-deletion) assigns deletion to Stage 05.
+
+### File deletion
+
+[D78](decisions.md#d78--defer-portable-file-deletion-to-stage-05) defers the portable deletion contract to Stage 05. D51 requires the eventual coder to remove obsolete files within its granted scope. Stage 05 will define how the workflow requests that capability and verify allowed and denied paths with a real adapter. M1 keeps the general `ToolRequest` model and D73’s failure for unsupported capabilities. Granting either write or edit carries no implied permission to delete. There is no deletion-specific M1 or M2 acceptance case.
 
 ### Whole-file writes
 
@@ -298,7 +302,7 @@ The planned distinction is about ownership: role-facing execution evidence versu
 | Q11 | Any UI requirement and separation from the execution core. |
 | Q12 | Reconcile canonical guarded architecture/structure wording (C01). |
 | Q17 | What does execution logging include: normalized events, native diagnostics, outputs, storage and failure policy? |
-| Q18 | D60/D68/D70/D77 settle file scopes, preapproval and whole-file write behavior. Deletion remains open. Real enforcement is verified in Stage 05. |
+| Q18 | D60/D68/D70/D77 settle file scopes, preapproval and whole-file write behavior. D78 assigns deletion to Stage 05 along with native verification. |
 | Q19 | Answered: expanded structure and common wrapper accepted (D14); detailed method/data semantics remain open. |
 | Q20 | Answered by D29: native SDK adapters and their concrete native mappers are deferred; fake adapter and fake mapper belong in the foundation. |
 | Q32 | Answered (D24/D25): Agent ABC in agents/agent.py requires handle_event; each role implements it explicitly, and the method is supplied as the execution callback. No separate EventHandler ABC is required. |
@@ -615,3 +619,4 @@ D54/D55 validation and construction errors remain unchanged. Preserving accepted
 | 48 | 2026-12-03 | D75 supersedes D74. Each adapter prepares tools inside `run(request, *, on_event)` before starting the native session. |
 | 49 | 2026-12-03 | D76 keeps model tier and effort translation inside adapter `run`. The M1 adapter ABC needs no separate model resolver. |
 | 50 | 2026-12-03 | D77 gives `write_file` Claude-style whole-file semantics for both creation and replacement. Deletion remains open. |
+| 51 | 2026-12-03 | D78 defers portable file deletion to Stage 05 and preserves D51’s coder requirement. |
