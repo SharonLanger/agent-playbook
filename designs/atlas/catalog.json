@@ -2607,7 +2607,7 @@
               "to": "stage04_planning_milestones"
             }
           ],
-          "note": "Milestone boundaries are approved. Detailed design for M1 is paused.",
+          "note": "M1 contracts and typed models are merged on main. M2 is the next design milestone.",
           "diagram": null,
           "status": "exploration",
           "source": "designs/stages/04-agent-execution/README.md"

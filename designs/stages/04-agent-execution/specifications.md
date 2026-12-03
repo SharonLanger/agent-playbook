@@ -2,12 +2,12 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Revision: 51 · Updated: 2026-12-03 · Owner: Sharon
+Revision: 52 · Updated: 2026-12-03 · Owner: Sharon
 Companion: [Decision board](decisions.md)
 
 The [milestone table](README.md#canonical-milestone-and-readiness-index) owns current status. The [M1 alignment checkpoint](decisions.md#m1-alignment-checkpoint--2026-11-25) records resumed detailed design in PR #72; D54 below settles construction-time validation. Dated sections below preserve their original revision context.
 
-**M1 review candidate.** The [concrete declarations](m1-contracts-models/design.md#candidate-declarations), [acceptance fixtures](m1-contracts-models/test-cases.md#concrete-fixtures-and-expected-results) and [traceability table](m1-contracts-models/implementation-plan.md#requirements-to-acceptance) complete the proposed package for review. D24–D78 retain their recorded status. Candidate details and C01/Q12 await explicit approval before implementation.
+**M1 accepted.** Sharon approved the M1 design, tests and plan at [915e5228](https://github.com/SharonLanger/agent-playbook/tree/915e522853f1d61bc15c445398f77f3a06ed4409/designs/stages/04-agent-execution/m1-contracts-models) and accepted [#73](https://github.com/SharonLanger/agent-playbook/pull/73), merged into `main` at [0cb2184e](https://github.com/SharonLanger/agent-playbook/commit/0cb2184ecf5ea2a71158321d48c54214394c1fae). [Architecture](../../architecture.md#system-structure) assigns native-message mapping and role delivery to execution. [Project structure](../../project-structure.md#runtime-components) places `agents/` beside `execution/`. These amendments resolve C01/Q12. D24–D78 and milestone boundaries retain their approved meanings.
 
 ## M1 invocation contract
 
@@ -302,7 +302,7 @@ The planned distinction is about ownership: role-facing execution evidence versu
 | Q09 | Correlation and observability integration without duplicating work in the logging/context stream. |
 | Q10 | D58–D62: Sequential awaits without an automatic timeout, cancellation propagation and formatted secondary cleanup notes are settled. Runtime controls are deferred. |
 | Q11 | Any UI requirement and separation from the execution core. |
-| Q12 | Reconcile canonical guarded architecture/structure wording (C01). |
+| Q12 | Answered for M1. The guarded architecture and project structure record execution-owned mapping, role delivery and package placement. |
 | Q17 | What does execution logging include: normalized events, native diagnostics, outputs, storage and failure policy? |
 | Q18 | D60/D68/D70/D77 settle file scopes, preapproval and whole-file write behavior. D78 assigns deletion to Stage 05 along with native verification. |
 | Q19 | Answered: expanded structure and common wrapper accepted (D14); detailed method/data semantics remain open. |

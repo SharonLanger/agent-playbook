@@ -2,12 +2,12 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Revision: 51 · Updated: 2026-12-03 · Owner: Sharon
+Revision: 52 · Updated: 2026-12-03 · Owner: Sharon
 Companion: [Specifications](specifications.md)
 
 The [M1 alignment checkpoint](#m1-alignment-checkpoint--2026-11-25) records the resumed detailed design in PR #72. The [November 21 checkpoint](#scope-and-methodology-checkpoint) retains the earlier scope/status record. Dated checkpoints retain the evidence and open questions from their revision.
 
-**M1 review candidate.** The [concrete declarations](m1-contracts-models/design.md#candidate-declarations), [acceptance fixtures](m1-contracts-models/test-cases.md#concrete-fixtures-and-expected-results) and [traceability table](m1-contracts-models/implementation-plan.md#requirements-to-acceptance) complete the proposed package for review. D24–D78 retain their recorded status. Candidate details and C01/Q12 await explicit approval before implementation.
+**M1 accepted.** Sharon approved the M1 design, tests and plan at [915e5228](https://github.com/SharonLanger/agent-playbook/tree/915e522853f1d61bc15c445398f77f3a06ed4409/designs/stages/04-agent-execution/m1-contracts-models) and accepted [#73](https://github.com/SharonLanger/agent-playbook/pull/73), merged into `main` at [0cb2184e](https://github.com/SharonLanger/agent-playbook/commit/0cb2184ecf5ea2a71158321d48c54214394c1fae). [Architecture](../../architecture.md#system-structure) assigns native-message mapping and role delivery to execution. [Project structure](../../project-structure.md#runtime-components) places `agents/` beside `execution/`. These amendments resolve C01/Q12. D24–D78 and milestone boundaries retain their approved meanings.
 
 ## D78 — defer portable file deletion to Stage 05
 
@@ -314,7 +314,7 @@ No current PR/merge status is inferred from stale handover prose. The decision r
 | Q09 | How do events connect to run/step context and observability? | **Open** | Coordinate with existing context/logging work; resolve C01. |
 | Q10 | What happens on slow/failed handlers, disconnects or partial evidence? | **Answered for MVP · D58–D62** | Sequential awaits without an automatic timeout, cancellation propagation and formatted secondary cleanup notes are settled. Runtime controls are deferred. |
 | Q11 | Is a UI needed; which actions may it issue? | **Open / later** | UI references are not a committed UI requirement. |
-| Q12 | How should canonical ownership wording be reconciled? | **Open** | C01; explain precise canonical changes before implementation. |
+| Q12 | How should canonical ownership wording be reconciled? | **Answered** | See [RU01/RU02](repository-updates.md#proposed-guarded-amendments-for-c01-and-q12). Role events are independent of telemetry. |
 | Q13 | Can these two records replace guarded repository authority silently? | **Answered** | No; D07 and inherited design contract. They record the new working agreement and pending reconciliation. |
 
 When a question is answered, retain its row, add the answer and decision ID, and record any prior rejected or superseded alternatives. Do not delete the question.
@@ -343,7 +343,7 @@ New questions from the MVP clarification:
 
 | ID | Conflict / tension | Status | Required handling |
 |---|---|---|---|
-| C01 | Approved observability normalization wording versus proposed execution-owned native-message mapping; new `agents/` role boundary is absent from current guarded folder table. | **Open; flagged to Sharon** | Preserve both sources. Before implementation, explain affected canonical ownership/dependency changes and reconcile them explicitly. No canonical file changed here. |
+| C01 | The earlier guarded architecture described execution mapping as exploratory and the structure table omitted application roles. | **Resolved for M1** | Sharon approved execution-owned event mapping and delivery and the sibling `agents/` and `execution/` packages. The amended guarded files record both decisions. Q34 on demo helper layout belongs to M3. |
 | C02 | “Minimal” integration versus settings/permissions/hooks/controls requested for investigation. | **Partly resolved** | D11/D12 establish robust MVP with basic settings/permissions/logging; advanced hooks and controls still need scope. |
 | C03 | Previous single-contract-file arrangement versus separate mandatory interfaces. | **Resolved** | D09 explicitly authorizes the change. Flagged before updating records; original arrangement retained under D03/H13. |
 

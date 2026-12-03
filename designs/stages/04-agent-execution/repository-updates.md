@@ -2,7 +2,7 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Status: **open checklist for future design/implementation; no guarded changes made by this PR.**
+Status: **RU01/RU02 applied for S04.M1. Later milestone and integration items remain open as identified below.**
 
 [Start here](README.md) · [Milestone boundaries](milestone-plan.md) · [Decision board](decisions.md)
 
@@ -20,7 +20,7 @@ D52 establishes the stage-local default. [D53](decisions.md#shared-navigation-ex
 
 ## Proposed guarded amendments for C01 and Q12
 
-**For Sharon’s review, 2026-12-03.** The [stage specification](specifications.md#agreed-structural-rules-and-mvp-scope) already assigns the three ABCs, the callback and the data to their owners. The guarded architecture still calls execution-owned mapping exploratory. The guarded structure table lists execution and observability but omits the application-agent boundary. RU01/RU02 propose the following changes to those two files on PR #72. Both await scoped approval.
+**Approved and applied in [PR #72](https://github.com/SharonLanger/agent-playbook/pull/72), 2026-12-03.** Sharon approved the two logical amendments below and directed that this milestone design PR carry them into the Stage 04 design branch. The original proposal reconciled exploratory wording in the architecture with the agreed execution boundary, and supplied the missing application-role entry in the structure table. Sharon approved the M1 design, tests and plan at [915e5228](https://github.com/SharonLanger/agent-playbook/tree/915e522853f1d61bc15c445398f77f3a06ed4409/designs/stages/04-agent-execution/m1-contracts-models) and accepted [#73](https://github.com/SharonLanger/agent-playbook/pull/73), merged into `main` at [0cb2184e](https://github.com/SharonLanger/agent-playbook/commit/0cb2184ecf5ea2a71158321d48c54214394c1fae).
 
 | Guarded file and section | Proposed logical change |
 |---|---|
@@ -35,8 +35,8 @@ For example, a native tool-use message becomes a Playbook `ToolCallObserved` bef
 
 | ID | Affected authority / surface | Proposed logical reconciliation | Gate / status |
 |---|---|---|---|
-| RU01 | [Architecture](../../architecture.md) | Explain execution-owned native-message normalization versus telemetry projection; identify role, harness, mapper and callback ownership while preserving native loop/CrewAI boundaries. Use the native tracing boundary on current main. | C01/Q12 open. Present exact logical amendment per file and obtain scoped approval before editing. |
-| RU02 | [Project structure](../../project-structure.md) | Add the agreed roles boundary, three separate behavioral-contract files, owned execution data/harness/fake and later native integrations. Resolve first-demo/helper paths without generating speculative folders. | C01/Q12/Q34 open; same guarded approval gate. |
+| RU01 | [Architecture](../../architecture.md) | Explain execution-owned native-message normalization versus telemetry projection; identify role, harness, mapper and callback ownership while preserving native loop/CrewAI boundaries. Use the native tracing boundary on current main. | Applied for S04.M1 with Sharon’s approval in #72. C01/Q12 resolved. |
+| RU02 | [Project structure](../../project-structure.md) | Add the agreed roles boundary, three separate behavioral-contract files, owned execution data/harness/fake and later native integrations. Resolve first-demo/helper paths without generating speculative folders. | Applied for S04.M1 with Sharon’s approval in #72. Q34 on demo helper placement remains for M3. |
 | RU03 | [Charter](../../charter.md), [principles](../../principles.md), [roadmap](../../roadmap.md) | Before implementation lock, review how this proposed foundation-first allocation fits future-stage/current-stage and learning sequence rules. Draft planning itself does not alter these rules. Native work must still respect the agreed learning prerequisites unless deliberately changed. | The merged roadmap records the Stage 04 sequencing exception. Check the actual milestone dependencies before lock. |
 | RU04 | [Guarded register](../../governance/guarded-files.md) and milestone design | Once a concrete milestone baseline is approved/locked, register its guarded authority with approval evidence. Protection already follows explicitly approved content even if omitted from the register. | Do not register this entire draft as locked merely because it exists. |
 | RU05 | [Merged Stage 02 workflow/context package](../02-langfuse/m4-workflow-integration/README.md) | Re-read actual context fields, constructor propagation and correlation requirements before integration. Decide standalone-agent context use; retain execution ownership of adapter/session lifetime. | Q09/Q35; no context implementation or copying of draft schema in this PR. |
