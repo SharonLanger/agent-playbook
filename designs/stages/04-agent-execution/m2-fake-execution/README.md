@@ -11,3 +11,5 @@
 ## Outcome
 
 A caller passes an M1 request through the harness. The injected fake adapter prepares the invocation, maps scripted native messages into the same typed events a role would consume, and returns a controlled result or raises a controlled failure. A recording handler provides evidence in tests. The demo role belongs to M3, CrewAI wiring to M4 and real providers to Stage 05.
+
+[D79](../decisions.md#d79--configurable-simulated-tool-call-count) settles the first part of Q36. Configure the call count on the fake; the next choice is the content of the repeatable script.

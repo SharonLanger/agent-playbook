@@ -9,5 +9,10 @@ These draft IDs collect behavior already allocated to M2. Select fixtures and ex
 | M2-T03 | Sequencing, cleanup and cancellation | Hold a callback until explicitly released and observe that subsequent delivery waits. Combine a primary failure with a cleanup fault and check the primary traceback and secondary note. Check cancellation propagation. |
 | M2-T04 | Tools, permissions and model preparation | With an unknown tool, unenforceable scope or unsupported explicit model choice, verify failure before fake session startup. Exercise the [M1-T13/T16/T18/T19 follow-through](../m1-contracts-models/test-cases.md), including working-directory fallback, denials, model tier/effort and scoped write binding. Preparation executes zero tools. |
 | M2-T05 | Overlapping invocations | Overlap two runs on the same adapter with different scopes. Inspect the options consumed at each fake session start. Each invocation receives its own scope and each explicit declaration is prepared once. |
+| M2-T06 | Configurable count through the mapper (D30/D79) | Use the same request with the fake configured for two and five calls. Observe the mapped pairs and repeat a configuration to check deterministic delivery. |
+
+### Configurable count acceptance
+
+For each count, capture the scripted messages entering the concrete fake mapper and the events delivered to the recording handler. Assert exactly N call events and N result events, N distinct call IDs and exactly one matching result for each ID. Include a repeated tool name so correlation by name alone would fail. Compare the observed order and payloads with the expected fixture, and repeat the same setup and request to verify repeatability. Separately assert the single start, the single finish and the returned result as in M2-T01. No file access or real tool call is needed to produce this evidence.
 
 The test recorder can show local delivery and fake state. Native permission and filesystem effects require separate Stage 05 evidence.

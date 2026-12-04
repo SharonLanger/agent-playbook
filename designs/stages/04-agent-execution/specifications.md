@@ -2,12 +2,16 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Revision: 52 · Updated: 2026-12-03 · Owner: Sharon
+Revision: 54 · Updated: 2026-12-04 · Owner: Sharon
 Companion: [Decision board](decisions.md)
 
-The [milestone table](README.md#canonical-milestone-and-readiness-index) owns current status. The [M1 alignment checkpoint](decisions.md#m1-alignment-checkpoint--2026-11-25) records resumed detailed design in PR #72; D54 below settles construction-time validation. Dated sections below preserve their original revision context.
+The [milestone table](README.md#canonical-milestone-and-readiness-index) tracks implementation and acceptance. The approved M1 declarations, acceptance cases and implementation plan are linked from the [M1 package](m1-contracts-models/README.md). Dated checkpoints describe their own revisions.
 
 **M1 accepted.** Sharon approved the M1 design, tests and plan at [915e5228](https://github.com/SharonLanger/agent-playbook/tree/915e522853f1d61bc15c445398f77f3a06ed4409/designs/stages/04-agent-execution/m1-contracts-models) and accepted [#73](https://github.com/SharonLanger/agent-playbook/pull/73), merged into `main` at [0cb2184e](https://github.com/SharonLanger/agent-playbook/commit/0cb2184ecf5ea2a71158321d48c54214394c1fae). [Architecture](../../architecture.md#system-structure) assigns native-message mapping and role delivery to execution. [Project structure](../../project-structure.md#runtime-components) places `agents/` beside `execution/`. These amendments resolve C01/Q12. D24–D78 and milestone boundaries retain their approved meanings.
+
+## M2 fake execution
+
+[D79](decisions.md#d79--configurable-simulated-tool-call-count) places the simulated tool-call count in fake setup. For a successful script configured with N calls, the adapter supplies scripted provider messages to the fake mapper. The handler observes N tool calls and N matching results in repeatable order, alongside the ordinary lifecycle and any scripted text. Call IDs distinguish repeated uses of a tool. Preparing the M1 request executes zero tools; the scripted actions also have no real tool effects. [M2 design](m2-fake-execution/design.md#configurable-simulated-calls)
 
 ## M1 invocation contract
 
@@ -141,7 +145,7 @@ For a working directory of `/repo`, `disallowed=(ToolRequest("edit_file"),)` den
 
 ## Current M1 baseline — 2026-11-26
 
-Historical checkpoint. See the [December invocation contract](#m1-invocation-contract) for later decisions.
+**Historical checkpoint at revision 34.** The remaining-work list below describes November 26. The [accepted M1 package](m1-contracts-models/README.md) and [invocation contract](#m1-invocation-contract) give the answers.
 
 The [current decision reconciliation](decisions.md#current-m1-decision-reconciliation--2026-11-26) consolidates the accepted foundation, alternatives and the seven remaining-work categories. D57 authorizes this documentation consolidation without changing approved behavior. Dated sections below retain their original state; their earlier “open” wording does not reopen later approvals.
 
@@ -161,7 +165,7 @@ This is the working specification for the agent-role and execution integration d
 
 **Approved** means explicitly accepted by Sharon in this discussion. **Inherited baseline** means an existing approved repository constraint. **Open** means unresolved; a suggested implementation is not approval. Desired structure does not mean implemented code.
 
-These two records do not silently override guarded repository documents. Before implementation, reconcile any affected canonical design files through their existing design-change process. D31 now authorizes this draft documentation PR. No runtime change, dependency installation, roadmap edit, merge or adoption of a third-party library is authorized. This package is a future-stage planning workspace, not a locked implementation baseline.
+The guarded architecture and project structure define component ownership. Sharon approved M1 at the revision above and separately accepted its implementation on main. This PR holds the stage design. Each later milestone requires its own approved design, implementation authorization and acceptance.
 
 ## Agreed goals
 
@@ -186,7 +190,7 @@ The approved separation remains: application roles under `agents/`, shared execu
 
 **2026-11-14 amendment:** Sharon explicitly replaced the single `contracts.py` arrangement with separate files for the behavioral interfaces. Adapters and event mappers must have explicit abstract contracts with required methods. The old single-file layout is retained as history in D03/D09, not as the current target.
 
-**Accepted in revision 4:** Sharon approved the expanded desired structure and the abstract-interface approach shown in the previous response (D14/D15). Python `ABC`/`abstractmethod` is the chosen behavioral contract mechanism. The tree is a design target; the real provider directories remain later integration. Exact parameter/payload schemas and failure policies remain open.
+**Accepted in revision 4:** Sharon approved the expanded desired structure and the abstract-interface approach shown in the previous response (D14/D15). Python `ABC`/`abstractmethod` is the chosen behavioral contract mechanism. The tree below records the revision 4 target. The [guarded project structure](../../project-structure.md#runtime-components) and [approved M1 declarations](m1-contracts-models/design.md#modules-and-public-types) give the actual M1 paths. The harness and fake belong to M2, the DemoAgent to M3, and real providers and roles to Stage 05.
 
 ```text
 agents/
@@ -223,7 +227,7 @@ execution/
 
 Adding a required abstract method must make an incomplete adapter, mapper or agent-role subclass non-instantiable through ordinary ABC inheritance. Adding an event type is a different change: keep the interface stable and update relevant mapping/handling logic and checks.
 
-**Separation reaffirmed (D23):** retain each behavioral contract in its own module even if it has only one method. `execution/events.py` holds our shared event types/payload schema; mapper and handler contracts refer to that schema rather than defining provider-specific payloads for roles. Actual event fields remain open.
+**Separation reaffirmed (D23):** retain each behavioral contract in its own module even if it has only one method. `execution/events.py` holds our shared event types/payload schema; mapper and handler contracts refer to that schema rather than defining provider-specific payloads for roles. The five event constructors and their fields are fixed in the [approved constructor table](m1-contracts-models/design.md#constructor-and-stored-field-contract).
 
 **Approved role contract (D24/D25):** `agents/agent.py` defines an `Agent` ABC requiring `async handle_event(self, event: AgentEvent) -> None`. Each participating reviewer/coder/other agent role explicitly implements it; a no-op is allowed. The role supplies its bound method to the harness, which composes logging and role delivery and passes the adapter an `EventHandler` callback. `EventHandler` remains the typed asynchronous callback signature in `execution/contracts/event_handler.py`. Provider adapters implement execution; provider mappers translate native messages. They do not implement role-specific event handling. [P11](decisions.md#p11--enforce-handling-on-the-agent-role-pass-a-callback-to-execution) records the accepted arrangement and alternatives. Q32 is answered.
 
@@ -235,13 +239,13 @@ Adding a required abstract method must make an incomplete adapter, mapper or age
 | ExecutionAdapter | `async run(self, request, *, on_event) -> ExecutionResult` (D26/D75) and `resolve_tool(request)` (D63/D72/D73) | Each concrete execution adapter. |
 | EventMapper[NativeMessage] | map(self, message: NativeMessage) -> list[AgentEvent] | ClaudeEventMapper, CodexEventMapper or the corresponding concrete mapper. |
 
-These are the three ABCs. `EventHandler = Callable[[AgentEvent], Awaitable[None]]` is the callback type, not a fourth ABC. The common harness remains a concrete wrapper. “Provider mapper” means the concrete Claude/Codex event mapper, not an additional component. Related payload types live in the shared data-model modules; their precise fields remain open.
+These are the three ABCs. `EventHandler = Callable[[AgentEvent], Awaitable[None]]` is the callback type, not a fourth ABC. The common harness remains a concrete wrapper. “Provider mapper” means the concrete Claude/Codex event mapper, not an additional component. The approved data-model modules own the fields and validate them at construction (D54–D56/D61/D66).
 
 The required methods are `Agent.handle_event`, `ExecutionAdapter.resolve_tool`, `ExecutionAdapter.run` and `EventMapper.map`, on their respective classes. No future permission, system or hook methods are committed by this decision; these remain design questions. An ABC is our abstract class contract, while a provider SDK is an integration library used inside an adapter.
 
 The product scope is a **robust MVP**, not a disposable experiment. Small means fewer supported features, not weaker typing, silent permission failures or untested boundary behavior. Adding events and capabilities should be deliberate and practical; this does not require building every future capability now.
 
-Basic settings, permissions and execution-event logging remain product requirements. D28/D29 now plan a deterministic DemoAgent before real coder/reviewer roles. D27 defers Stage 02 context, Langfuse and actual logging integration from the foundation checkpoints; this does not declare the logging requirement fulfilled. The precise role catalogue, permission fields and logging scope remain to be agreed.
+Basic settings, permissions and execution-event logging remain product requirements. D28/D29 now plan a deterministic DemoAgent before real coder/reviewer roles. D27 defers Stage 02 context, Langfuse and actual logging integration from the foundation checkpoints; this does not declare the logging requirement fulfilled. M1 defines the permission fields and defaults (D58–D60/D64/D68–D71). M3 defines the demo role. Q17/Q38 retain the logging integration questions.
 
 The requested delivery excludes actual provider adapter implementations. The shared interfaces/models and surrounding execution behavior are the intended focus. A deterministic fake is included in the accepted desired structure and design sequence (D14/D20); its exact fixtures and acceptance scenarios remain to be designed. Full Claude/Codex behavior and enforcement cannot be accepted until real adapters are connected and tested. D29 answers Q20: real native mappers are deferred together with their SDK adapters; the fake mapper is part of the planned foundation.
 
@@ -253,7 +257,7 @@ This iteration authorizes a draft repository design PR (D31), not runtime Python
 
 **Approved (D16):** the MVP runs unattended under permissions configured before execution. It has no human approval prompts, approval queue or wait-for-human state. If a permission request cannot be resolved under the configured automatic policy, surface a clear execution failure instead of waiting or silently widening access. Interactive permission/input callbacks remain future scope.
 
-Native policy denial can be tool feedback; whether every denial aborts the whole execution remains Q25. This is separate from the settled requirement that unresolved human approval must never suspend the MVP.
+A call requiring a person is denied immediately. The agent may try a permitted alternative. If the denied work prevents completion, the workflow receives a failed outcome (D60/Q25). A required tool or scope the adapter cannot support is a separate D73 error during invocation preparation, before native startup.
 
 **Approved (D17):** do not add a separate mechanism to police workflow authors' combinations of tools and permissions. Authors own those choices; existing input/configuration validation and accurate reporting of unsupported provider capabilities remain distinct. Native restrictions are not bypassed.
 
@@ -263,7 +267,7 @@ Our policy describes desired access. The adapter translates and validates it aga
 
 For built-in tools, configure the provider's actual tool availability and permission rules. For path restrictions, use its supported file-access rules; if shell execution is enabled and indirect writes must also be blocked, use the supported sandbox controls. Custom/external tools need their own appropriate controls and are not automatically covered by a shell sandbox.
 
-A requested policy that the integration cannot uphold must be rejected or reported as unsupported, not silently weakened. Exact read/write paths, approval behavior and settings remain Q18/Q05. This is a clarification of adapter responsibility, not approval of a concrete security configuration. Sources and the Claude `allowed_tools` distinction are recorded under Q23 in the decision board.
+An adapter must reject a required policy it cannot enforce before native startup (D63/D73/D75). M1 specifies file scopes, unattended approvals and explicit denials. M2 exercises preparation with the fake. Stage 05 verifies the effective restrictions with each native runtime. Q23 records the native evidence considered.
 
 ## Inherited architecture constraints
 
@@ -277,36 +281,36 @@ The approved repository design continues to govern the wider application:
 - Deterministic executors support offline regression checks; live provider checks are explicitly configured.
 - Unsupported required capabilities and execution failures must be reported honestly. No implicit guarantee of recovery, exactly-once effects or safe retries is introduced.
 
-The existing workflow ABC lifecycle is a separate contract. The requirement for mandatory abstract adapter/mapper contracts now comes directly from Sharon (D10); exact execution methods and data-model choices remain separate decisions.
+The workflow ABC lifecycle stays separate. D24–D26/D63/D75 establish the M1 role, mapper and execution adapter methods; the [accepted M1 declarations](m1-contracts-models/design.md#candidate-declarations) define their data.
 
 ## Boundary requiring reconciliation
 
-**C01 — Open.** The approved architecture and structure describe provider-neutral event normalization under observability. The execution exploration refines that into native SDK → shared execution events inside execution, followed by execution events → telemetry inside observability.
-
-Sharon has now accepted the desired role/execution folder structure. This record preserves that acceptance, while flagging that the corresponding canonical wording and dependency direction still need explicit reconciliation before implementation. The earlier files are not edited or declared superseded by this document.
-
-The planned distinction is about ownership: role-facing execution evidence versus telemetry export. Exact schema and control responsibilities are still open.
+**C01/Q12 resolved for M1.** The earlier target placed provider-neutral normalization under observability. [RU01/RU02](repository-updates.md#proposed-guarded-amendments-for-c01-and-q12) record why Sharon changed the ownership. The execution adapter uses its mapper to translate native content/tool evidence and awaits the callback. The common harness owns local start/finish delivery. Application roles handle shared events even with telemetry disabled. Observability owns correlation and export at integration. See [architecture](../../architecture.md#state-sessions-and-observation) and [project structure](../../project-structure.md#runtime-components).
 
 ## What is not yet specified
 
-| Question | Missing decision |
+The table distinguishes the M1 answers from the questions that remain for integration.
+
+| Question | M1 answer and remaining owner |
 |---|---|
 | Q01 | D61/D65: Execution-local scope, missing call IDs and ID string validation are settled. Provider integrations still need to verify native evidence mapping. |
 | Q02 | D58–D63: Request shape, defaults, result/error semantics and the required tool resolver are settled. D76 settles model selection inside `run`. |
 | Q03 | Codex transport/SDK and supported version; Claude SDK mode/version. |
 | Q04 | D58–D63: Four settings groups and provider-owned model/version and effort mappings are accepted. D63 settles portable string IDs and per-agent checks. D64 fixes the input to ToolRequest. D68 settles available and preapproved file-tool entries. D69 settles the denial entry type. D71 settles default denial scopes. D72/D73 settle the resolver's success and failure outcomes. D75 places resolution inside `run` before native startup. |
 | Q05 | D58–D62: Unattended: deny calls requiring a human. If a denied action prevents completion, report failure. |
-| Q06 | Hooks, interruption/cancellation, steering and session reuse scope. |
+| Q06 | D62 specifies cancellation propagation and sequential callback delivery without an automatic timeout. Runtime control requests, hooks (Pending BC04), steering and session reuse remain separate decisions. |
 | Q07 | Which reference project's code or dependency, if any, to adopt. |
-| Q08 | D58–D62: D66 settles dict/list inputs for event payloads. D61 governs immutable storage and fresh JSON-compatible export. Finalize helper placement/signature and remaining validation diagnostics. |
+| Q08 | Answered for M1. The three ABCs, callback, payload types, JSON export and validation diagnostics are pinned in the [design](m1-contracts-models/design.md#json-payloads-and-export). Wire serialization and versioning remain future integration questions. |
 | Q09 | Correlation and observability integration without duplicating work in the logging/context stream. |
 | Q10 | D58–D62: Sequential awaits without an automatic timeout, cancellation propagation and formatted secondary cleanup notes are settled. Runtime controls are deferred. |
 | Q11 | Any UI requirement and separation from the execution core. |
 | Q12 | Answered for M1. The guarded architecture and project structure record execution-owned mapping, role delivery and package placement. |
 | Q17 | What does execution logging include: normalized events, native diagnostics, outputs, storage and failure policy? |
 | Q18 | D60/D68/D70/D77 settle file scopes, preapproval and whole-file write behavior. D78 assigns deletion to Stage 05 along with native verification. |
-| Q19 | Answered: expanded structure and common wrapper accepted (D14); detailed method/data semantics remain open. |
+| Q19 | Answered. D14 approved the role/execution split and wrapper; the M1 package fixes the shared methods and data. M2 implements the wrapper. |
 | Q20 | Answered by D29: native SDK adapters and their concrete native mappers are deferred; fake adapter and fake mapper belong in the foundation. |
+| Q25 | D60 answers the shared outcome policy: deny the call immediately if it requires a human; report failure if blocked work prevents completion. Native feedback mapping belongs to Stage 05. |
+| Q26 | M1 fixes the three tool collections, defaults and reusable scoped ToolRequest (D58–D60/D64/D68–D71). Stage 05 checks native enforcement and hard filesystem limits. |
 | Q32 | Answered (D24/D25): Agent ABC in agents/agent.py requires handle_event; each role implements it explicitly, and the method is supplied as the execution callback. No separate EventHandler ABC is required. |
 | Q33 | Define the role's task invocation/input/result path; handle_event alone does not define how a workflow or script starts its task. |
 | Q34 | Clarify each role's event_handler.py helper versus its required handle_event method; avoid duplicate responsibilities without silently changing the approved tree. |
@@ -315,13 +319,13 @@ Detailed candidate solutions belong under explicitly labelled proposals in the d
 
 ## Design sequence and examples
 
-**Approved clarification (D18):** “support both” referred to tool configuration concepts: available tools, automatically allowed tools and disallowed tools. It did not request interactive human approval. Preserve that distinction; the exact initial shared fields, defaults and mapping remain Q26 because Sharon also mentioned starting with only a subset. D16's autonomous MVP scope is unchanged.
+**Approved clarification (D18).** Available tools, automatic approvals and explicit denials are distinct. The approved M1 model represents all three with portable declarations (Q26). D60 defines unattended behavior; D68–D71 define file scopes and denial precedence. Native option translation belongs to each adapter.
 
 **Approved working approach (D19):** design the surrounding execution system incrementally before defining role-specific code or implementing anything. Coder/reviewer are reference examples to keep requirements practical, not a prerequisite for deciding the shared contracts. A reviewer running alone is a possible later acceptance exercise, followed by a coder/reviewer workflow.
 
-The agreed desired tree is already recorded above. The system is ready for detailed design, not yet a complete implementation specification: minimal method declarations are accepted, while event/request/result payloads, tool-policy fields and failure/logging/lifetime semantics remain open.
+The approved M1 package fixes event/request/result fields, permission data, shared failures and callback ordering. M2 designs instance lifetime and deterministic execution. The scope of execution-event logging remains Q17/Q38.
 
-**Approved design sequence (D20):** [P08](decisions.md#p08--incremental-design-plan) is the agreed six-topic design sequence. Work remains design-only; step 1's ownership/wiring direction and step 2's minimal declarations are accepted (D22/D26). The delivery checkpoints below organize this continuing design work. Approval of the sequence does not finalize event payloads, exact signatures or failure policies.
+**Approved design sequence (D20).** [P08](decisions.md#p08--incremental-design-plan) records the six design topics. D22/D26 settled wiring and minimum declarations; the pinned M1 revision settled the detailed contracts. The [milestone plan](milestone-plan.md) identifies the remaining owners.
 
 **Approved simplicity decision (D21):** settings conversion begins as a small function inside the provider integration. No separate SettingsAdapter interface is required now; extract a private module if complexity later warrants it.
 
@@ -331,6 +335,8 @@ The agreed desired tree is already recorded above. The system is ready for detai
 
 
 ## Current planning checkpoint — revision 13
+
+**Historical planning record.** G11–G16 below still govern the stage. The draft allocation and open questions describe revision 13; D40/BC03 later approved the four boundaries. See the [current milestone status](README.md#canonical-milestone-and-readiness-index).
 
 D27–D32 capture the subsequent discussion and this PR authorization. [milestone-plan.md](milestone-plan.md) owns the delivery boundaries and their change log; [repository-updates.md](repository-updates.md) owns pending canonical reconciliation. This is the active repository specification; the original revision-12 files are preserved under [history](history/README.md) as frozen evidence, not parallel active specifications.
 
@@ -522,7 +528,7 @@ M1 expresses and tests the data contract. M2 later implements the harness/fake a
 
 Reference review from revision 12 is preserved. Revision 15 adds a focused source refresh for P12; other upstream claims retain their historical verification status. The [decision board](decisions.md#design-proposals-and-acceptance-status) contains the native mapping comparison and proposals P01–P07. P02's Protocol recommendation is historical. D14 accepts P07's displayed structure and responsibilities; D25/D26 accept the three ABCs and minimum declaration shapes. Event/result fields and representation are accepted under D36/D37; D42–D49 settle the recorded lifecycle/delivery/failure rules and D54–D56 settle validation policy and deep event immutability. Only their residual details and concrete permission settings remain open.
 
-The initial event schema and P10/P11 minimal ABC/callback declarations are accepted under D25/D26/D34/D36/D37. Exact residual data constraints and future control interfaces remain open; use the current M1 reconciliation for their scope. Research confirms that events can cover more than assistant text and that settings/permission responses are different contract categories. Exact SDK versions, payloads and interactive permission support through the chosen Codex surface still require selection and verification.
+D25/D26/D34/D36/D37 and the approved M1 package establish the initial catalogue, fields, handlers and validation. Earlier research considered additional observable messages. Future controls and events require a separate decision.
 
 ## References
 
@@ -622,3 +628,6 @@ D54/D55 validation and construction errors remain unchanged. Preserving accepted
 | 49 | 2026-12-03 | D76 keeps model tier and effort translation inside adapter `run`. The M1 adapter ABC needs no separate model resolver. |
 | 50 | 2026-12-03 | D77 gives `write_file` Claude-style whole-file semantics for both creation and replacement. Deletion remains open. |
 | 51 | 2026-12-03 | D78 defers portable file deletion to Stage 05 and preserves D51’s coder requirement. |
+| 52 | 2026-12-03 | Recorded M1 acceptance, the #73 merge on main and the guarded ownership and placement amendments from #72. |
+| 53 | 2026-12-03 | Reconciled current guidance with the accepted M1 package and merged #73. Registered the approval, distinguished settled contracts from M2 and Stage 05 evidence, and refreshed the stage index. |
+| 54 | 2026-12-04 | D79 settles the fake’s configurable call count and repeatable mapped pairs. Q36 retains the script-content choices. |
