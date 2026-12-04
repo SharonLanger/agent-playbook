@@ -2,7 +2,7 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Revision: 20 · 2026-12-03 · Owner: Sharon
+Revision: 23 · 2026-12-04 · Owner: Sharon
 Status: **D40/BC03 milestone boundaries approved. M1 accepted and merged. M2 detailed design is open in [M2 design PR #74](https://github.com/SharonLanger/agent-playbook/pull/74).**
 
 [Start here](README.md) · [Specification](specifications.md) · [Decision board](decisions.md) · [Repository reconciliation](repository-updates.md)
@@ -64,7 +64,7 @@ Different folders reduce textual overlap; shared contracts still create dependen
 
 **Fake fidelity requirement (accepted direction):** fake messages must pass through the concrete mapper; emitting final shared events directly must not be the only path. Use evidence from the preserved native/reference research when choosing representative shapes. This demonstrates local translation mechanics, not equivalence to a live provider.
 
-**Proposed acceptance:** repeatable success, paired simulated tool evidence, zero/one/multiple events per message where agreed, repeated invocations without leaked state, controlled adapter and handler failure, cleanup/result behavior and explicit unsupported-policy handling under the selected contract. Assert that the caller and finish handler receive the same result object on normal return. Prefer fixed scripts; e.g. a request for five simulated calls produces five ordered call/result pairs. Exact scenario input/event count, failure types and optional seeded variation remain Q36. Never run real tools merely to generate a fake tool event.
+**Proposed acceptance:** repeatable success, paired simulated tool evidence, zero/one/multiple events per message where agreed, repeated invocations without leaked state, controlled adapter and handler failure, cleanup/result behavior and explicit unsupported-policy handling under the selected contract. Assert that the caller and finish handler receive the same result object on normal return. D79 places the call count in fake setup: two and five calls produce two and five ordered call/result pairs for the same M1 request. D80 assigns tool selection and ordering to the scenario. Exercise a read-only sequence with an additional tool available, and distinguish grouped and alternating mixed sequences. Q36 still tracks setup, exact message shapes, payloads and script output. Optional seeded variation remains a proposal. Never run real tools merely to generate a fake tool event.
 
 **Pre-start failure fixture (D63/D73/D75).** Follow the [approved M1 follow-through](m1-contracts-models/test-cases.md) described with M1-T16/T17. After a successful coder run, submit a reviewer invocation with a valid tool followed by `raed_file`. Also cover a known tool with an unenforceable denial. Assert one local start and one adapter entry, zero reviewer session starts or model/tool calls, and no finish. The caller receives the original `ToolResolutionError` with the agent, adapter, offending request and reason visible. Keep the earlier coder result intact. The [M2 design PR #74](https://github.com/SharonLanger/agent-playbook/pull/74) owns the detailed tests.
 
@@ -104,13 +104,13 @@ Different folders reduce textual overlap; shared contracts still create dependen
 
 ## Boundary-change protocol — required every iteration
 
-1. Read this plan, the **entire current specification and decision board**, the relevant history, governing documents and any approved affected milestone design. Check current branch/PR status.
+1. Read this plan, the **entire current specification, stage board and applicable milestone board**, the relevant history, governing documents and any approved affected milestone design. Check current branch/PR status.
 2. For a scope, dependency, deliverable or acceptance-boundary change, **first add a proposed delta here**: affected milestone(s), old/new inclusion or exclusion, reason, impacted decision/spec IDs, dependencies and acceptance effects. Mark it **Pending**. Do not rewrite the effective boundary yet.
 3. Cross-check that proposal against all existing decisions/specification and guarded authorities, including other affected milestones. If it contradicts an agreement, explain the conflict and consequences to Sharon **before changing agreed meaning**; preserve the earlier decision. Use existing scoped authorization where it applies. A plan edit itself grants no authorization.
 4. After the change is agreed, update the effective milestone boundary, record a new or superseding decision with rationale/alternatives/evidence, and update the specification plus affected detailed designs/acceptance cases **in the same change/PR**. Mark the delta **Accepted and applied**, linking the approval. If rejected or deferred, retain the proposal and reason without changing the effective scope.
 5. Check cross-document consistency, links and status; rebuild/check Atlas when affected. Implementation follows only the approved/locked milestone design and actual authorization. Never change code first and retrofit the plan to excuse scope drift.
 
-Changes within a boundary still require a decision/spec consistency check and appropriate record updates. Editorial corrections need not manufacture a scope-change decision. New substantive agreements and answered/deferred questions must remain traceable. No scheduled background editing is implied by “every iteration.”
+Within an existing boundary, check consistency with the stage specification and use the owning board. The [M2 board](m2-fake-execution/decisions.md) records choices specific to the harness and fake. Editorial corrections need not manufacture a scope-change decision. New substantive agreements and answered/deferred questions must remain traceable. No scheduled background editing is implied by “every iteration.”
 
 ### Boundary change log
 

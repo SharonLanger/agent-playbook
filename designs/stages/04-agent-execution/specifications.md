@@ -2,12 +2,16 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Revision: 53 · Updated: 2026-12-03 · Owner: Sharon
+Revision: 56 · Updated: 2026-12-04 · Owner: Sharon
 Companion: [Decision board](decisions.md)
 
 The [milestone table](README.md#canonical-milestone-and-readiness-index) tracks implementation and acceptance. The approved M1 declarations, acceptance cases and implementation plan are linked from the [M1 package](m1-contracts-models/README.md). Dated checkpoints describe their own revisions.
 
 **M1 accepted.** Sharon approved the M1 design, tests and plan at [915e5228](https://github.com/SharonLanger/agent-playbook/tree/915e522853f1d61bc15c445398f77f3a06ed4409/designs/stages/04-agent-execution/m1-contracts-models) and accepted [#73](https://github.com/SharonLanger/agent-playbook/pull/73), merged into `main` at [0cb2184e](https://github.com/SharonLanger/agent-playbook/commit/0cb2184ecf5ea2a71158321d48c54214394c1fae). [Architecture](../../architecture.md#system-structure) assigns native-message mapping and role delivery to execution. [Project structure](../../project-structure.md#runtime-components) places `agents/` beside `execution/`. These amendments resolve C01/Q12. D24–D78 and milestone boundaries retain their approved meanings.
+
+## M2 fake execution
+
+The fake exercises the shared mapper, callback and request-policy contracts. The [M2 decision board](m2-fake-execution/decisions.md) owns the configurable simulated call count (D79) and scenario-defined order (D80). Its [design](m2-fake-execution/design.md) describes the agreed behavior and [acceptance cases](m2-fake-execution/test-cases.md) show what the handler observes.
 
 ## M1 invocation contract
 
@@ -311,7 +315,7 @@ The table distinguishes the M1 answers from the questions that remain for integr
 | Q33 | Define the role's task invocation/input/result path; handle_event alone does not define how a workflow or script starts its task. |
 | Q34 | Clarify each role's event_handler.py helper versus its required handle_event method; avoid duplicate responsibilities without silently changing the approved tree. |
 
-Detailed candidate solutions belong under explicitly labelled proposals in the decision board until Sharon accepts them. A requirement that remains open must not silently become a guarantee in diagrams or code.
+Keep candidate solutions labelled as proposals on the board that owns the decision until Sharon accepts them. A requirement that remains open must not silently become a guarantee in diagrams or code.
 
 ## Design sequence and examples
 
@@ -551,9 +555,9 @@ Reference projects to study, not adopted dependencies:
 
 ## Update procedure — every substantive design iteration
 
-Read this specification, the complete decision board, milestone plan and relevant governing sources before progressing. Apply the [boundary-change protocol](milestone-plan.md#boundary-change-protocol--required-every-iteration): a scope change is first recorded as Pending in the plan, cross-checked for contradictions, then reflected in the board, this specification and affected milestone documents once agreed. Tell Sharon before changing any existing agreement; preserve superseded reasoning and approval evidence.
+Read this specification, the stage decision board, the active milestone board, the milestone plan and the relevant governing sources before progressing. Apply the [boundary-change protocol](milestone-plan.md#boundary-change-protocol--required-every-iteration): a scope change is first recorded as Pending in the plan, cross-checked for contradictions, then reflected in the board, this specification and affected milestone documents once agreed. Tell Sharon before changing any existing agreement; preserve superseded reasoning and approval evidence.
 
-Maintain both active records in this repository package with matching revision entries. Mark questions Answered, Deferred or Open explicitly. Do not promote a recommendation merely because it appears here. History snapshots retain their original bytes. Future sessions must load the active files and plan; a remembered folder diagram is insufficient.
+Keep revision entries in this specification and the stage decision board matched for stage-level changes. A milestone-only choice updates the milestone board and its affected design, test cases and implementation plan. Mark questions Answered, Deferred or Open explicitly. Do not promote a recommendation merely because it appears here. History snapshots retain their original bytes. Future sessions must load the active files and plan; a remembered folder diagram is insufficient.
 
 ## Standard validation exceptions — revision 32
 
@@ -626,3 +630,6 @@ D54/D55 validation and construction errors remain unchanged. Preserving accepted
 | 51 | 2026-12-03 | D78 defers portable file deletion to Stage 05 and preserves D51’s coder requirement. |
 | 52 | 2026-12-03 | Recorded M1 acceptance, the #73 merge on main and the guarded ownership and placement amendments from #72. |
 | 53 | 2026-12-03 | Reconciled current guidance with the accepted M1 package and merged #73. Registered the approval, distinguished settled contracts from M2 and Stage 05 evidence, and refreshed the stage index. |
+| 54 | 2026-12-04 | D79 settles the fake’s configurable call count and repeatable mapped pairs. Q36 retains the script-content choices. |
+| 55 | 2026-12-04 | D80 gives the scenario ownership of simulated tool selection and order. D79 supplies the count and M1 supplies the request policy. |
+| 56 | 2026-12-04 | Applied the merged milestone decision workflow to M2. Its board owns D79/D80 and their original approvals. Shared execution contracts and milestone boundaries retain their existing scope. |
