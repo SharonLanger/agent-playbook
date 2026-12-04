@@ -6,17 +6,44 @@
 
 A stage is a coherent product/development goal; a milestone is a bounded outcome within it that can be designed, tested, reviewed and accepted independently. Define milestones by observable outcomes, not by arbitrary file counts or phases of writing code. Each has a stable ID, concise name, starting prerequisites, included/excluded behavior, dependencies and completion evidence. Combine or split only through an explicit recorded decision; preserve old IDs/history and explain their mapping.
 
-Place a new stage under `designs/stages/<two-digit-number>-<slug>/`. Keep requirements, decisions and material shared across milestones at their stage or named working-package root. The stage README links to any nested package and its canonical records.
+Place a new stage under `designs/stages/<two-digit-number>-<slug>/`. Keep shared requirements, decisions and evidence at the stage or named working-package root. Each milestone in detailed design keeps its own decision board. The stage README links to any nested package and its canonical records.
 
 | Stage file or folder | Responsibility |
 |---|---|
 | `README.md` | Stage goal and boundary, reading order, the one canonical stage milestone/status table, links to evidence and the next action |
 | `requirements.md` | Stable requirement IDs, scope, constraints, acceptance intent and deferred requirements |
-| `decisions.md` | Accepted, proposed and superseded decisions, rationale and open questions with owners |
+| `decisions.md` | Decisions and open questions that govern the stage or multiple milestones, with status, rationale and owners |
 | `learning/` | Stage tutorials and exercises when there is material to retain |
 | `research/` | Shared research, dated evidence, sources and limitations when there is material to retain |
 
 Keep stage-level milestone tracking in the README. Link to [repository-wide progress](../progress.md) for the project roll-up. Avoid creating a competing stage `milestones.md` or `progress.md`. Link to the owning requirement, decision or evidence instead of copying it across levels. Additional records, such as discussion history or repository reconciliation, belong with their owner when needed.
+
+### Decision ownership
+
+Use the scope of the rule to choose its owner. A later milestone can use an earlier deliverable without adopting its internal design choices.
+
+| Who must follow the decision? | Where to record it |
+|---|---|
+| One milestone | Record the decision or open question in that milestone’s `decisions.md`. A local choice needs only a local entry. |
+| The stage or more than one milestone | Keep the authoritative rule in the stage’s `decisions.md`. Each affected milestone in detailed design links to the rule from its board and describes its own consequence. Update the shared requirements or specification when the accepted behavior changes. |
+| An independent refactor | Apply the same ownership rule using the refactor root. A refactor with one root work package keeps one root decision board. |
+
+```mermaid
+flowchart TD
+    boundary{"Would the effective milestone boundary change?"}
+    boundary -->|Yes| pending["Record a Pending change in the owning plan"]
+    pending -->|After scope approval| scope{"Who must follow the rule?"}
+    boundary -->|No| scope
+    scope -->|One milestone| local["Record in the milestone board"]
+    scope -->|Shared| shared["Record in the stage or refactor board"]
+    shared --> links["Link from affected milestone boards"]
+```
+
+For each decision, retain its stable ID, status, rationale, alternatives considered and approval reference when accepted. Give open questions an owner and mark the outcome when answered or deferred. Keep proposed changes to an effective milestone boundary Pending in its existing plan until Sharon approves the scope change. An open question or board entry alone leaves the effective scope in place.
+
+When a local decision becomes shared, keep its ID. Record the expanded scope, reason and approval in the shared board, then link to it at the original milestone entry. Preserve the original approval, history and incoming links. Read both boards at alignment and update the affected milestone design, test cases and implementation plan together as choices are resolved.
+
+Existing approved or frozen milestones retain their pinned records. Apply this layout as milestones enter detailed design. For an active draft with an established layout, identify and obtain approval for the specific migration, preserving entry links and approval history.
 
 Existing stages and named working packages may retain their established paths, filenames, IDs and historical records. Link to those records from the stage README. Changing their layout or guards requires the applicable explicit approval.
 
@@ -29,7 +56,7 @@ When Sharon identifies a workstream as a **refactor**, the agent MUST apply this
 1. Create or reuse `designs/refactors/<slug>/`; do not assign a stage number or create a duplicate workspace for the same refactor. Read its existing contracts/history before extending it.
 2. Establish `README.md`, `requirements.md` and `decisions.md` with substantive content. The README owns scope, dependencies, reading order, current status/evidence and next action. Requirements and decisions have the same roles, stable IDs and approval distinctions as for stages.
 3. Add `research/` and `learning/` only when there is material to retain. Keep shared history with this owner. Do not create empty directories or placeholder rounds.
-4. Decide from bounded outcomes whether milestones are useful. For one work package, keep `design.md`, `test-cases.md`, `implementation-plan.md` and its `reviews/` directly at the refactor root; an artificial M1 is not required. For multiple milestones, put these files in `m<number>-<outcome-slug>/` with each milestone's README, and keep the one canonical milestone/status table in the refactor README. Do not introduce a competing progress/milestones file.
+4. Decide from bounded outcomes whether milestones are useful. For one work package, keep `design.md`, `test-cases.md`, `implementation-plan.md` and its `reviews/` directly at the refactor root; an artificial M1 is not required. For multiple milestones, put these files in `m<number>-<outcome-slug>/` with each milestone's README and decision board, and keep the one canonical milestone/status table in the refactor README. Do not introduce a competing progress/milestones file.
 5. Apply the same alignment checkpoint, requirements-to-tests traceability, explicit design/test/plan approval at a pinned revision, frozen handoff, independent reviews, evidence and final acceptance as for stages. In the remaining sections, a refactor root work package follows every milestone-package gate even though it has no milestone number.
 
 The choice of root package or milestones changes placement, not rigor. Size documents to the actual scope. For documentation-only work, test cases describe meaningful document/link/scope checks; this process does not require irrelevant application tests. If an approved root package later needs milestones, agree the split and preserve IDs, approval history, links and guards; do not move an active frozen handoff.
@@ -78,7 +105,8 @@ Under a new stage, place each milestone directly in `m<number>-<outcome-slug>/`.
 
 | Milestone file or folder | Responsibility |
 |---|---|
-| `README.md` | Scope, prerequisites, status, reading order, approval revision and next action |
+| `README.md` | Scope, prerequisites, status, reading order including the applicable decision boards, approval revision and next action |
+| `decisions.md` | Milestone decisions and open questions, plus links to shared rules with their local consequences. Create this board when detailed design starts. |
 | `design.md` | Responsibilities, placement, contracts, failure boundaries, dependencies, exclusions, requirement/decision mapping and any guarded amendments |
 | `test-cases.md` | Stable test IDs, scenarios, observable assertions, test level, environment/manual needs and links to requirements |
 | `implementation-plan.md` | Work order, concrete files and checks, approved baseline, orchestration and handoff |
@@ -89,7 +117,7 @@ Create the review directory and its records when implementation review begins. C
 
 ## 3. Before detailed design: alignment checkpoint
 
-Read the full relevant discussion record and current canonical requirements/decisions, applicable guarded authorities, relevant research and actual implementation/base. Reuse unchanged material already read; do not rely on a handoff's assertion of approval.
+Read the relevant discussion history, requirements, stage or refactor board and the active milestone board when present, alongside the guarded authorities, research and implementation base. Reuse unchanged material already read; do not rely on a handoff's assertion of approval.
 
 Record a short dated alignment checkpoint in decisions/history (no extra mandatory file):
 1. Goal and prerequisite state: what exists versus what is proposed.

@@ -8,6 +8,8 @@ Read [governance/design-contract.md](governance/design-contract.md), [governance
 
 For each stage/refactor design and implementation handoff, including refactors without milestones, read [stage-milestone-workflow.md](governance/stage-milestone-workflow.md) and [codex-handover-rules.md](governance/codex-handover-rules.md). When Sharon calls work a refactor, create or reuse `refactors/<slug>/` under the working method. Keep shared requirements/decisions/history at its root. Put design/test/plan/reviews at that root for one bounded package, or in milestone folders when the scope needs milestones. Create research/learning only when useful material exists; do not invent empty milestones. Verify alignment before drafting and before handoff.
 
+Before proposing or recording a milestone choice, read the stage or refactor decision board and the active milestone’s board. Follow [decision ownership](governance/stage-milestone-workflow.md#decision-ownership) to record local choices, link shared rules and preserve prior approvals. A single-package refactor uses its root board.
+
 ## MUST follow
 
 Identify governing decisions → consult relevant explorations → explain placement → obtain required guarded-change approval → work within scope → update affected design/Atlas/public documentation → verify and record evidence. Follow the contract's required decision record; this is a constraint, not optional advice.

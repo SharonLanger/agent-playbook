@@ -12,13 +12,13 @@ Use **Sol** for the orchestrator, coder, design-drift reviewer and test-gap revi
 
 ## Required package
 
-Before delegation, provide a design, a separate test-cases document with stable IDs, and an implementation plan. Pin the approved document revision and the user's approval reference. Include relevant requirements, decisions, repository instructions, current main/base, implementation target and scope exclusions. If approval is missing, report the gap; never claim draft approval.
+Before delegation, provide a design, a separate test-cases document with stable IDs, and an implementation plan. Pin the approved document revision and the user's approval reference. Include relevant requirements, repository instructions, current main/base, implementation target and scope exclusions. Pin the stage or refactor board and the active milestone’s decision board at the approved revision. A root work package uses its single board. For a previously approved package, link to its established decision records at the handoff revision. If approval is missing, report the gap; never claim draft approval.
 
 The design-session agent must deliver ONE complete copy-and-paste message for Sharon to give the implementing Codex. Resolve all placeholders before presenting a ready-to-run handoff. Use repository-relative paths AND immutable GitHub links at the pinned revision so another session can retrieve the files. Never rely on this session's scratch paths.
 
 ## Freeze while implementation is active
 
-From Sharon saying Codex has started until its returned output is reviewed by the originating design session, do not edit, rename, move or replace the milestone design, test cases, implementation plan or shared requirements/decisions governing that handoff. Pin their exact revision in the outgoing prompt; the implementation team works against that revision, not a moving branch.
+From Sharon saying Codex has started until its returned output is reviewed by the originating design session, do not edit, rename, move or replace the milestone design, test cases, implementation plan, milestone decision board or shared requirements and decisions governing that handoff. Pin their exact revision in the outgoing prompt; the implementation team works against that revision, not a moving branch.
 
 Record new requirements, corrections or discovered design gaps separately in the milestone's follow-ups.md (create only when needed). State the issue, affected contract/test, proposed change, and whether the active coder has received it. These notes are pending follow-up work, not silently added acceptance criteria. The active implementation team may change code/tests and append its review reports/status under the original contract.
 
@@ -65,7 +65,8 @@ Read these files at that revision:
 - Design: <path + immutable link>
 - Test cases: <path + immutable link>
 - Implementation plan: <path + immutable link>
-- Requirements/decisions/relevant research: <paths + immutable links>
+- Decision boards: <stage or refactor path + immutable link, and milestone path + immutable link when applicable>
+- Requirements and relevant research: <paths + immutable links>
 
 Refresh repository instructions and inspect current main. Implementation base/target: <intended base and target>. Assess intervening changes before coding. Work only within <scope>; preserve <exclusions>. Apply only the specifically approved guarded changes listed in the design.
 
