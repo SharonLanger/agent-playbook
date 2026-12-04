@@ -9,8 +9,8 @@ These draft IDs collect behavior already allocated to M2. Select fixtures and ex
 | M2-T03 | Sequencing, cleanup and cancellation | Hold a callback until explicitly released and observe that subsequent delivery waits. Combine a primary failure with a cleanup fault and check the primary traceback and secondary note. Check cancellation propagation. |
 | M2-T04 | Tools, permissions and model preparation | With an unknown tool, unenforceable scope or unsupported explicit model choice, verify failure before fake session startup. Exercise the [M1-T13/T16/T18/T19 follow-through](../m1-contracts-models/test-cases.md), including working-directory fallback, denials, model tier/effort and scoped write binding. Preparation executes zero tools. |
 | M2-T05 | Overlapping invocations | Overlap two runs on the same adapter with different scopes. Inspect the options consumed at each fake session start. Each invocation receives its own scope and each explicit declaration is prepared once. |
-| M2-T06 | Configurable count through the mapper (D30/D79) | Use the same request with the fake configured for two and five calls. Observe the mapped pairs and repeat a configuration to check deterministic delivery. |
-| M2-T07 | Scenario selection and order (D79/D80) | Compare read-only, grouped and alternating scenarios. Assert the ordered tool names and ID-linked results. |
+| M2-T06 | Configurable count through the mapper (D30/[D79](decisions.md#d79--configurable-simulated-tool-call-count)) | Use the same request with the fake configured for two and five calls. Observe the mapped pairs and repeat a configuration to check deterministic delivery. |
+| M2-T07 | Scenario selection and order ([D79](decisions.md#d79--configurable-simulated-tool-call-count)/[D80](decisions.md#d80--scenario-selects-simulated-tools-and-order)) | Compare read-only, grouped and alternating scenarios. Assert the ordered tool names and ID-linked results. |
 
 ### Configurable count acceptance
 

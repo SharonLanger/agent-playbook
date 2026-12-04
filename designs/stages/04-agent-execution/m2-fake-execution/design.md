@@ -12,13 +12,13 @@ The [stage specification](../specifications.md) governs D42鈥揇49, D62 and D75鈥
 
 ## Configurable simulated calls
 
-**Approved 路 [D79](../decisions.md#d79--configurable-simulated-tool-call-count).** The caller sets the number of simulated tool calls when configuring the fake. The same ordinary execution request can therefore demonstrate either two or five calls. On the successful path the fake emits its scripted provider messages, the mapper translates them, and the handler receives exactly one `ToolCallObserved` and one matching `ToolResultObserved` per call. The fake can use a tool repeatedly. Each scripted call supplies a distinct execution-local ID that its result repeats. The script produces repeatable output for the same setup and request.
+**Approved 路 [D79](decisions.md#d79--configurable-simulated-tool-call-count).** The caller sets the number of simulated tool calls when configuring the fake. The same ordinary execution request can therefore demonstrate either two or five calls. On the successful path the fake emits its scripted provider messages, the mapper translates them, and the handler receives exactly one `ToolCallObserved` and one matching `ToolResultObserved` per call. The fake can use a tool repeatedly. Each scripted call supplies a distinct execution-local ID that its result repeats. The script produces repeatable output for the same setup and request.
 
 The count covers simulated actions after session preparation. Startup, text, finish and the number of available tools do not contribute to it. The shared request and harness take the existing M1 inputs. Failure and cancellation still stop delivery as specified above, even if the script has more actions. [M2-T06](test-cases.md#configurable-count-acceptance) checks the mapper path and observed pairs.
 
 ## Scenario-defined actions
 
-**Approved 路 [D80](../decisions.md#d80--scenario-selects-simulated-tools-and-order).** The scenario supplies the ordered actions. A request may permit both `read_file` and `edit_file` while a scenario uses only `read_file`. The examples below describe observable behavior. They leave the Python setup API open.
+**Approved 路 [D80](decisions.md#d80--scenario-selects-simulated-tools-and-order).** The scenario supplies the ordered actions. A request may permit both `read_file` and `edit_file` while a scenario uses only `read_file`. The examples below describe observable behavior. They leave the Python setup API open.
 
 | Fake call count | Configured scenario | Tool names the handler observes on calls |
 |---|---|---|
@@ -30,6 +30,6 @@ Each call produces its matching simulated result through the mapper. A scenario 
 
 ## Choices for detailed design
 
-Q36 still needs a concrete way to describe scenarios, the provider-shaped message and payload fixtures, and the final text/result. The setup spelling, count default and accepted range remain detailed-design work. A seed, a delay and a fixed five-call default have no approval under D79.
+[Q36 on the M2 board](decisions.md#open-questions) still needs a concrete way to describe scenarios, the provider-shaped message and payload fixtures, and the final text/result. The setup spelling, count default and accepted range remain detailed-design work. A seed, a delay and a fixed five-call default have no approval under D79.
 
 Then settle the harness entry point, fake construction and per-run mapper state (Q30), the fake mapper鈥檚 location, and which facts the tests must observe for startup, cleanup and failure (Q17). The approved placement is `execution/harness.py` with the fake under `execution/adapters/`. The public declarations, fixtures and M2 acceptance package still require review.

@@ -2,8 +2,8 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Revision: 55 · Updated: 2026-12-04 · Owner: Sharon
-Companion: [Specifications](specifications.md)
+Revision: 56 · Updated: 2026-12-04 · Owner: Sharon
+Companion: [Specifications](specifications.md) · [M2 decision board](m2-fake-execution/decisions.md)
 
 The [M1 alignment checkpoint](#m1-alignment-checkpoint--2026-11-25) records the resumed detailed design in PR #72. The [November 21 checkpoint](#scope-and-methodology-checkpoint) retains the earlier scope/status record. Dated checkpoints retain the evidence and open questions from their revision.
 
@@ -13,15 +13,11 @@ The [accepted M1 package](m1-contracts-models/README.md#milestone-status) is the
 
 ## D80 — scenario selects simulated tools and order
 
-2026-12-04 · Revision 55 · **Approved by Sharon.** The person configuring the fake chooses which simulated calls the scenario makes and in what order. D79 counts calls across the whole successful scenario. The M1 request supplies available tools and permission rules. Granting an additional tool leaves an already-permitted scenario’s actions intact.
-
-The alternative was to cycle automatically through the available tools. That would make a read-only reviewer start editing merely because the request permitted edits. Sharon chose scenario-defined behavior and confirmed examples of five reads, five reads followed by five edits, and alternating reads and edits. These are examples for verifying the mapper. The scenario syntax, message payloads and result text remain Q36 design work. See the [scenario examples](m2-fake-execution/design.md#scenario-defined-actions) and [acceptance case](m2-fake-execution/test-cases.md#scenario-selection-acceptance).
+[Original decision and approval on the M2 board](m2-fake-execution/decisions.md#d80--scenario-selects-simulated-tools-and-order).
 
 ## D79 — configurable simulated tool-call count
 
-2026-12-04 · Revision 54 · **Approved by Sharon in the M2 design discussion.** The person configuring the fake chooses how many tool calls its successful script simulates. With the same M1 request, a fake set to 2 produces two calls and two matching results; set to 5 it produces five of each. The fake sends provider-shaped messages through its mapper in repeatable order. Different calls may use the same tool name; each scripted call has its own ID and its result carries that ID.
-
-Sharon wanted multiple observable actions to test the mapper. A fixed five-call script was simpler, but changing the number would require editing the fixture. He chose option two, putting the count in fake setup. A tool declaration still describes availability or permission. M1 request fields and the shared harness API carry no count. The earlier random-number example and the suggested watchable demo delay remain historical examples. [M2 design and remaining choices](m2-fake-execution/design.md#configurable-simulated-calls)
+[Original decision and approval on the M2 board](m2-fake-execution/decisions.md#d79--configurable-simulated-tool-call-count).
 
 ## D78 — defer portable file deletion to Stage 05
 
@@ -260,7 +256,7 @@ This board is comprehensive for the recoverable decisions relevant to this desig
 
 | ID | Decision and status | Alternatives and rationale | Evidence / consequences |
 |---|---|---|---|
-| D01 | **Approved** — Maintain these two records on every substantive iteration. | Conversation-only memory was insufficient to prevent drift. Separate current specification from decision history. | Direct, 2026-11-14. Record decisions, questions, answers, reasons and alternatives. |
+| D01 | **Approved** — Maintain these two records on every substantive iteration. | Conversation-only memory was insufficient to prevent drift. Separate current specification from decision history. | Direct, 2026-11-14. Record decisions, questions, answers, reasons and alternatives. [Revision 56](#maintenance-rule) scopes the two-record updates to stage-level changes. |
 | D02 | **Approved** — Small isolated execution integration with an application-owned boundary. | Direct provider coupling and dependence on an entire external framework make replacement harder. Prefer a replaceable provider/library behind our contract. | Direct. Replacement means compatible behavior, not automatic feature parity. |
 | D03 | **Approved, amended by D09** — Separate role packages under `agents/` from adapters under `execution/`; the original single `contracts.py` part is superseded. | Mixing reviewer behavior with SDK mechanics obscures ownership and replacement. Earlier more expansive folder candidates remain exploratory. | Direct: “I like it… Mark that as… desired file structure.” Desired layout, no implementation yet. |
 | D04 | **Approved direction** — Provider adapters translate into our typed events and call a role-supplied handler. | Historical `CoderMessages.handle(ClaudeSDKMessage)` leaked native types. Merely wrapping a native stream did not solve role coupling. | Direct request plus handover correction. Class/method choices are subsequently accepted under D25/D26; event schema and scheduling/failure details remain Q01/Q02/Q10. |
@@ -370,7 +366,7 @@ New questions from the MVP clarification:
 | A03 | Propose minimal typed events, callback and mapper responsibilities. | **Done.** P01–P06 preserve proposals. D24–D26/D34/D36–D38 and the approved M1 package fix the contracts. |
 | A04 | Obtain Sharon’s choice on the initial contract. | **Done.** The [M1 package](m1-contracts-models/README.md#milestone-status) records the approved revision and subsequent acceptance. |
 | A05 | Reconcile the affected canonical architecture. | **Done for M1.** [RU01/RU02](repository-updates.md#proposed-guarded-amendments-for-c01-and-q12) record execution ownership and placement. |
-| A06 | Maintain the two active specification/decision records on each substantive iteration. | **Ongoing; D31 moves their active home to this repository package.** Original revision-12 files remain frozen snapshots. |
+| A06 | Maintain the two active specification/decision records on each substantive iteration. | **Ongoing for stage-level changes.** D31 places the active records in this package. The [maintenance rule](#maintenance-rule) assigns local entries to their milestone board. Original revision-12 files remain frozen snapshots. |
 | A07 | Review the complete working records for discrepancies and design readiness. | **Done for revision 12** — findings F01–F09 below; no runtime tests or implementation. |
 
 ## Reference register
@@ -1051,7 +1047,7 @@ These entries record the subsequent discussion, separately from the detailed rec
 | ID | Question | Status / owner / next step |
 |---|---|---|
 | Q35 | How does independent agent execution connect to the shared context model, especially without a workflow invocation? | **Deferred to context/execution coordination before integration.** Stage 02 owns context data/propagation; this track owns agent runtime lifetime. Do not invent workflow identifiers or a duplicate context model. Reinspect the actual merged contract before S04.M3/M4 needs it. |
-| Q36 | What fake script, input/count, demo delay and optional variation should the first exercise expose? | **Partly answered · D79/D80.** The fake setup sets the call count. The scenario selects tools and order within the request policy. Remaining M2 choices include setup form, representative messages, payloads and final output. The earlier random-number and half-minute examples establish no random mode or demo timing requirement. |
+| Q36 | What fake script, input/count, demo delay and optional variation should the first exercise expose? | **Partly answered · D79/D80.** The [M2 board](m2-fake-execution/decisions.md#open-questions) owns the fake script choices and remaining questions. The [M3 boundary](milestone-plan.md#s04m3--one-deterministic-application-agent) retains the optional demo timing question. |
 | Q37 | When and how should the global Stage 04/05 descriptions be reconciled with this foundation-first direction? | **Deferred — deliberate roadmap review before implementation lock.** Sharon explicitly instructed that the roadmap stay unchanged now. No added stage or sequencing amendment is approved here. |
 | Q38 | Where does actual execution-event logging join this path, and what counts as acceptance? | **Deferred integration requirement; detailed policy open (Q09/Q17).** D12 stays required. A test event recorder establishes local delivery only, not persisted/correlated logs or successful export. Coordinate with the separate logging/context track; no new backend in these checkpoints. |
 
@@ -1349,7 +1345,7 @@ M1 impact is modest boundary/schema design plus contract tests later; optional h
 
 ## Maintenance rule
 
-Read both files before progressing the design. Update this board with evidence and explicit status; update the specification only for accepted decisions. Detect conflicts before edits. Tell Sharon before changing any agreement; retain superseded entries and rationale. Maintain the two active repository records, keeping cross-links and revision numbers consistent; original saved files are history. Boundary changes must first be proposed in [milestone-plan.md](milestone-plan.md), then applied under D32 across all affected records. Do not turn a recommendation into “Approved” because it appears in a file.
+Read the stage specification, this board and the active milestone board before progressing detailed design. Record milestone-only choices on the milestone board. Record shared choices here with their status and evidence, link from affected milestone boards and update the stage specification for accepted changes. Detect conflicts before edits. Tell Sharon before changing any agreement; retain superseded entries and rationale. Keep revision entries in the stage board and specification matched for stage-level changes. A milestone-only entry needs no stage revision. The original saved files retain the historical record. Boundary changes must first be proposed in [milestone-plan.md](milestone-plan.md), then applied under D32 across all affected records. Do not turn a recommendation into “Approved” because it appears in a file.
 
 ## Scope and methodology checkpoint
 
@@ -1474,3 +1470,4 @@ This is within M1's existing event-data boundary. No milestone scope delta, guar
 | 53 | 2026-12-03 | Reconciled current guidance with the accepted M1 package and merged #73. Registered the approval, distinguished settled contracts from M2 and Stage 05 evidence, and refreshed the stage index. |
 | 54 | 2026-12-04 | D79 settles the fake’s configurable call count and repeatable mapped pairs. Q36 retains the script-content choices. |
 | 55 | 2026-12-04 | D80 gives the scenario ownership of simulated tool selection and order. D79 supplies the count and M1 supplies the request policy. |
+| 56 | 2026-12-04 | Applied the merged milestone decision workflow to M2. Its board owns D79/D80 and their original approvals. Shared execution contracts and milestone boundaries retain their existing scope. |

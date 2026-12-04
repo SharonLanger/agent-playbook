@@ -9,9 +9,9 @@ This is the permanent Stage 04 design workspace on `docs/agent-execution-foundat
 
 ## Read in this order
 
-1. Follow [stage working method](../../governance/stage-milestone-workflow.md) and [Codex handover rules](../../governance/codex-handover-rules.md), plus [design instructions](../../AGENTS.md), the [design contract](../../governance/design-contract.md) and [guarded-file register](../../governance/guarded-files.md). Check [progress](../../progress.md), [roadmap](../../roadmap.md), charter, principles, architecture and structure as required there.
+1. Follow [stage working method](https://github.com/SharonLanger/agent-playbook/blob/dec79885519f3e362f309307113fb7b4b91bbc24/designs/governance/stage-milestone-workflow.md) and [Codex handover rules](https://github.com/SharonLanger/agent-playbook/blob/dec79885519f3e362f309307113fb7b4b91bbc24/designs/governance/codex-handover-rules.md), plus [design instructions](../../AGENTS.md), the [design contract](../../governance/design-contract.md) and [guarded-file register](../../governance/guarded-files.md). Check [progress](../../progress.md), [roadmap](../../roadmap.md), charter, principles, architecture and structure as required there.
 2. Read the complete [specification](specifications.md): current accepted requirements, desired layout and explicit open questions.
-3. Read the complete [decision board](decisions.md): approvals, alternatives, objections, corrections, research evidence and unresolved questions. **Approved in discussion** is different from **canonical milestone approved/locked**.
+3. Read the [stage board](decisions.md) and the [active M2 board](m2-fake-execution/decisions.md) for approvals, alternatives, objections, corrections, research evidence and unresolved questions. **Approved in discussion** is different from **canonical milestone approved/locked**.
 4. Read [milestone-plan.md](milestone-plan.md): bounded checkpoints, prerequisites, exclusions, proposed acceptance and the mandatory plan-first change log.
 5. Read [history](history/README.md) for provenance and the subsequent discussion. Original records remain exact snapshots. They do not compete with the active specification/board.
 6. Consult [research references](research/README.md) when designing mappings, settings and capabilities.
@@ -34,18 +34,18 @@ M1 is on main. The next milestone, M2, has an open [M2 design PR #74](https://gi
 
 [Milestone plan](milestone-plan.md#design-progression-and-readiness--d40d41) owns the detailed inclusions/exclusions, gates and question sequence. M1–M3 require no context/tracing/workflow. M4 does not wait for all of Stage 02/03, only actual dependencies. Real SDKs/adapters and coder/reviewer roles stay Stage 05; no tracing/logging subsystem is added.
 
-The [M1 package](m1-contracts-models/README.md) records its approval and implementation evidence. Subsequent milestone packages use `m2-fake-execution/`, `m3-demo-agent/` and `m4-workflow-integration/`. Each opens with its own README, design, test cases and implementation plan. The shared requirements remain in [specifications.md](specifications.md).
+The [M1 package](m1-contracts-models/README.md) records its approval and implementation evidence. Subsequent milestone packages use `m2-fake-execution/`, `m3-demo-agent/` and `m4-workflow-integration/`. When detailed design starts, each milestone has a README, decision board, design, test cases and implementation plan. Its board owns milestone-only choices and links to the shared decisions that govern its work. The shared requirements remain in [specifications.md](specifications.md).
 
 ## Required working rules
 
-- Before every substantive iteration, read the full current specification, decision board and milestone plan. Use stable IDs; do not infer approvals from examples, research or this README.
+- Before every substantive iteration, read the full current specification, stage board, active milestone board and milestone plan. Use stable IDs; do not infer approvals from examples, research or this README.
 - A milestone boundary change starts as a **Pending delta in the milestone plan**. Check every affected decision/specification and prerequisite. Surface contradictions before changing agreed meaning.
 - Once authorized, update the effective boundary, decision history, specification and affected milestone design/acceptance documents together. Preserve the old reason and the new approval. Do not change code first and rewrite the plan afterward.
 - Keep proposed, accepted discussion choice, approved/locked design, implemented, verified, user-accepted and merged distinct. Recording an idea is not approval; opening this PR is not approval to merge or implement it.
 - Detailed milestone designs must identify their exact baseline, in/out scope, contracts/placement, requirement/decision IDs, dependencies, open blockers, acceptance cases and next-agent instructions. Update each draft milestone’s design, tests and implementation plan together as choices are resolved.
 - Obtain scoped approval for further guarded edits. Sharon approved the M1 ownership and placement amendments in [RU01/RU02](repository-updates.md#proposed-guarded-amendments-for-c01-and-q12).
 - Read only maintained source/tests needed for the task. Personal examples remain excluded. Do not create a separate event bus, tracing broker, generic framework, context model or permission engine to fill a deferred dependency.
-- At implementation handoff, pin the approved design, test cases and plan. Freeze that contract. The design-drift and test-gap reviewers review the same candidate SHA in each round. Keep their evidence under the milestone and follow the three-round limit in the [handover rules](../../governance/codex-handover-rules.md). The design session records its final review before user acceptance and merge.
+- At implementation handoff, pin the approved design, test cases, plan and both applicable decision boards. Freeze that contract. The design-drift and test-gap reviewers review the same candidate SHA in each round. Keep their evidence under the milestone and follow the three-round limit in the [handover rules](https://github.com/SharonLanger/agent-playbook/blob/dec79885519f3e362f309307113fb7b4b91bbc24/designs/governance/codex-handover-rules.md). The design session records its final review before user acceptance and merge.
 - After meaningful progress, update these records and actual status/check evidence. This is an iteration rule, not an unattended scheduled task.
 
 <a id="next-step"></a>

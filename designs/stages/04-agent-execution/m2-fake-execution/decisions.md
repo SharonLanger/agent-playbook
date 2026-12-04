@@ -1,0 +1,33 @@
+# S04.M2 decisions and open questions
+
+This board owns choices about the harness and deterministic fake that apply only to M2. Sharon approved D79 and D80 during detailed design. The [M2 design, acceptance cases and implementation plan](README.md#start-here) are still draft.
+
+## D79 — configurable simulated tool-call count
+
+2026-12-04 · Revision 54 · **Approved by Sharon in the M2 design discussion.** The person configuring the fake chooses how many tool calls its successful script simulates. With the same M1 request, a fake set to 2 produces two calls and two matching results; set to 5 it produces five of each. The fake sends provider-shaped messages through its mapper in repeatable order. Different calls may use the same tool name; each scripted call has its own ID and its result carries that ID.
+
+Sharon wanted multiple observable actions to test the mapper. A fixed five-call script was simpler, but changing the number would require editing the fixture. He chose option two, putting the count in fake setup. A tool declaration still describes availability or permission. M1 request fields and the shared harness API carry no count. The earlier random-number example and the suggested watchable demo delay remain historical examples. [M2 design and remaining choices](design.md#configurable-simulated-calls)
+
+## D80 — scenario selects simulated tools and order
+
+2026-12-04 · Revision 55 · **Approved by Sharon.** The person configuring the fake chooses which simulated calls the scenario makes and in what order. D79 counts calls across the whole successful scenario. The M1 request supplies available tools and permission rules. Granting an additional tool leaves an already-permitted scenario’s actions intact.
+
+The alternative was to cycle automatically through the available tools. That would make a read-only reviewer start editing merely because the request permitted edits. Sharon chose scenario-defined behavior and confirmed examples of five reads, five reads followed by five edits, and alternating reads and edits. These are examples for verifying the mapper. The scenario syntax, message payloads and result text remain Q36 design work. See the [scenario examples](design.md#scenario-defined-actions) and [acceptance case](test-cases.md#scenario-selection-acceptance).
+
+Approval history before this move is available at the [D79 approval entry](https://github.com/SharonLanger/agent-playbook/blob/f16d4ebf3a57db46bb547b30529bb489e57a864e/designs/stages/04-agent-execution/decisions.md#d79--configurable-simulated-tool-call-count) and [D80 approval entry](https://github.com/SharonLanger/agent-playbook/blob/c6f4953c0719551d291101f93464cc509ada1b8b/designs/stages/04-agent-execution/decisions.md#d80--scenario-selects-simulated-tools-and-order).
+
+## Shared decisions used by M2
+
+| Stage decision | Consequence for the M2 harness or fake |
+|---|---|
+| [D42, lifecycle ownership](../decisions.md#lifecycle-ownership-and-event-dispatch--revision-20) and [D49, sequential delivery](../decisions.md#sequential-event-delivery--revision-26) | The harness delivers the lifecycle events. The fake feeds its provider-shaped messages through its mapper and awaits each mapped callback in order. |
+| [D48, cleanup failure precedence](../decisions.md#cleanup-failure-precedence--revision-25) | The failure fixtures must show which exception reaches the caller when cleanup also fails. |
+| [D75, adapter invocation](../decisions.md#d75--prepare-tools-inside-the-adapter-invocation) | The harness calls the fake once per invocation. The fake prepares the request before starting its simulated session. |
+
+## Open questions
+
+| ID and owner | Status and remaining M2 work |
+|---|---|
+| Q36 · M2 design | **Partly answered.** D79 and D80 settle the count and tool order. Settle the setup form, count default and range, fake-native messages and payloads, and the final text and result. Random variation is an earlier suggestion. The optional watchable delay belongs to [M3 design](../milestone-plan.md#s04m3--one-deterministic-application-agent). |
+| Q30 · M2 design, within the shared adapter selection decision | **Partly answered.** The stage already chose provider selection and injection. Settle the harness entry point, fake construction, mapper placement and per-run state. |
+| Q17 · M2 design for the test observations | **Open for M2.** Specify what the recording handler and fake state must show for startup, cleanup and failure. The [stage board](../decisions.md) retains the wider execution logging question. |
