@@ -2,7 +2,7 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Revision: 54 · Updated: 2026-12-04 · Owner: Sharon
+Revision: 55 · Updated: 2026-12-04 · Owner: Sharon
 Companion: [Decision board](decisions.md)
 
 The [milestone table](README.md#canonical-milestone-and-readiness-index) tracks implementation and acceptance. The approved M1 declarations, acceptance cases and implementation plan are linked from the [M1 package](m1-contracts-models/README.md). Dated checkpoints describe their own revisions.
@@ -12,6 +12,8 @@ The [milestone table](README.md#canonical-milestone-and-readiness-index) tracks 
 ## M2 fake execution
 
 [D79](decisions.md#d79--configurable-simulated-tool-call-count) places the simulated tool-call count in fake setup. For a successful script configured with N calls, the adapter supplies scripted provider messages to the fake mapper. The handler observes N tool calls and N matching results in repeatable order, alongside the ordinary lifecycle and any scripted text. Call IDs distinguish repeated uses of a tool. Preparing the M1 request executes zero tools; the scripted actions also have no real tool effects. [M2 design](m2-fake-execution/design.md#configurable-simulated-calls)
+
+[D80](decisions.md#d80--scenario-selects-simulated-tools-and-order) assigns tool selection and ordering to the fake scenario. For a request that permits reads and edits, a five-read scenario still emits only five reads. With the same request and a count of ten, a scenario may group five reads before five edits or alternate the tools five times. Request permissions continue to bound the simulated actions.
 
 ## M1 invocation contract
 
@@ -631,3 +633,4 @@ D54/D55 validation and construction errors remain unchanged. Preserving accepted
 | 52 | 2026-12-03 | Recorded M1 acceptance, the #73 merge on main and the guarded ownership and placement amendments from #72. |
 | 53 | 2026-12-03 | Reconciled current guidance with the accepted M1 package and merged #73. Registered the approval, distinguished settled contracts from M2 and Stage 05 evidence, and refreshed the stage index. |
 | 54 | 2026-12-04 | D79 settles the fake’s configurable call count and repeatable mapped pairs. Q36 retains the script-content choices. |
+| 55 | 2026-12-04 | D80 gives the scenario ownership of simulated tool selection and order. D79 supplies the count and M1 supplies the request policy. |

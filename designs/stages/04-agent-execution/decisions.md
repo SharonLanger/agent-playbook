@@ -2,7 +2,7 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Revision: 54 · Updated: 2026-12-04 · Owner: Sharon
+Revision: 55 · Updated: 2026-12-04 · Owner: Sharon
 Companion: [Specifications](specifications.md)
 
 The [M1 alignment checkpoint](#m1-alignment-checkpoint--2026-11-25) records the resumed detailed design in PR #72. The [November 21 checkpoint](#scope-and-methodology-checkpoint) retains the earlier scope/status record. Dated checkpoints retain the evidence and open questions from their revision.
@@ -10,6 +10,12 @@ The [M1 alignment checkpoint](#m1-alignment-checkpoint--2026-11-25) records the 
 **M1 accepted.** Sharon approved the M1 design, tests and plan at [915e5228](https://github.com/SharonLanger/agent-playbook/tree/915e522853f1d61bc15c445398f77f3a06ed4409/designs/stages/04-agent-execution/m1-contracts-models) and accepted [#73](https://github.com/SharonLanger/agent-playbook/pull/73), merged into `main` at [0cb2184e](https://github.com/SharonLanger/agent-playbook/commit/0cb2184ecf5ea2a71158321d48c54214394c1fae). [Architecture](../../architecture.md#system-structure) assigns native-message mapping and role delivery to execution. [Project structure](../../project-structure.md#runtime-components) places `agents/` beside `execution/`. These amendments resolve C01/Q12. D24–D78 and milestone boundaries retain their approved meanings.
 
 The [accepted M1 package](m1-contracts-models/README.md#milestone-status) is the authority for the M1 portion of Q01/Q02/Q04/Q08/Q10/Q18/Q25/Q26. It pins the declarations, validation and export rules, five event types, settings, and tests. D68 supersedes D67’s empty path rule and D75 supersedes D74’s binding handoff. Historical proposals and dated work lists below preserve the alternatives considered. [M2](milestone-plan.md#s04m2--common-wrapper-and-deterministic-execution) owns running these contracts with a fake.
+
+## D80 — scenario selects simulated tools and order
+
+2026-12-04 · Revision 55 · **Approved by Sharon.** The person configuring the fake chooses which simulated calls the scenario makes and in what order. D79 counts calls across the whole successful scenario. The M1 request supplies available tools and permission rules. Granting an additional tool leaves an already-permitted scenario’s actions intact.
+
+The alternative was to cycle automatically through the available tools. That would make a read-only reviewer start editing merely because the request permitted edits. Sharon chose scenario-defined behavior and confirmed examples of five reads, five reads followed by five edits, and alternating reads and edits. These are examples for verifying the mapper. The scenario syntax, message payloads and result text remain Q36 design work. See the [scenario examples](m2-fake-execution/design.md#scenario-defined-actions) and [acceptance case](m2-fake-execution/test-cases.md#scenario-selection-acceptance).
 
 ## D79 — configurable simulated tool-call count
 
@@ -1045,7 +1051,7 @@ These entries record the subsequent discussion, separately from the detailed rec
 | ID | Question | Status / owner / next step |
 |---|---|---|
 | Q35 | How does independent agent execution connect to the shared context model, especially without a workflow invocation? | **Deferred to context/execution coordination before integration.** Stage 02 owns context data/propagation; this track owns agent runtime lifetime. Do not invent workflow identifiers or a duplicate context model. Reinspect the actual merged contract before S04.M3/M4 needs it. |
-| Q36 | What fake script, input/count, demo delay and optional variation should the first exercise expose? | **Partly answered · D79.** Configure the simulated call count on the fake. The baseline script is repeatable. M2 still needs representative messages, tool selection and script output. The earlier random-number and half-minute examples establish no random mode or demo timing requirement. |
+| Q36 | What fake script, input/count, demo delay and optional variation should the first exercise expose? | **Partly answered · D79/D80.** The fake setup sets the call count. The scenario selects tools and order within the request policy. Remaining M2 choices include setup form, representative messages, payloads and final output. The earlier random-number and half-minute examples establish no random mode or demo timing requirement. |
 | Q37 | When and how should the global Stage 04/05 descriptions be reconciled with this foundation-first direction? | **Deferred — deliberate roadmap review before implementation lock.** Sharon explicitly instructed that the roadmap stay unchanged now. No added stage or sequencing amendment is approved here. |
 | Q38 | Where does actual execution-event logging join this path, and what counts as acceptance? | **Deferred integration requirement; detailed policy open (Q09/Q17).** D12 stays required. A test event recorder establishes local delivery only, not persisted/correlated logs or successful export. Coordinate with the separate logging/context track; no new backend in these checkpoints. |
 
@@ -1467,3 +1473,4 @@ This is within M1's existing event-data boundary. No milestone scope delta, guar
 | 52 | 2026-12-03 | Recorded M1 acceptance, the #73 merge on main and the guarded ownership and placement amendments from #72. |
 | 53 | 2026-12-03 | Reconciled current guidance with the accepted M1 package and merged #73. Registered the approval, distinguished settled contracts from M2 and Stage 05 evidence, and refreshed the stage index. |
 | 54 | 2026-12-04 | D79 settles the fake’s configurable call count and repeatable mapped pairs. Q36 retains the script-content choices. |
+| 55 | 2026-12-04 | D80 gives the scenario ownership of simulated tool selection and order. D79 supplies the count and M1 supplies the request policy. |

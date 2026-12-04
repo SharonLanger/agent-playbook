@@ -16,8 +16,20 @@ The [stage specification](../specifications.md) governs D42–D49, D62 and D75�
 
 The count covers simulated actions after session preparation. Startup, text, finish and the number of available tools do not contribute to it. The shared request and harness take the existing M1 inputs. Failure and cancellation still stop delivery as specified above, even if the script has more actions. [M2-T06](test-cases.md#configurable-count-acceptance) checks the mapper path and observed pairs.
 
+## Scenario-defined actions
+
+**Approved · [D80](../decisions.md#d80--scenario-selects-simulated-tools-and-order).** The scenario supplies the ordered actions. A request may permit both `read_file` and `edit_file` while a scenario uses only `read_file`. The examples below describe observable behavior. They leave the Python setup API open.
+
+| Fake call count | Configured scenario | Tool names the handler observes on calls |
+|---|---|---|
+| 5 | Five reads | Five consecutive `read_file` calls |
+| 10 | Five reads, then five edits | Five `read_file` calls followed by five `edit_file` calls |
+| 10 | Alternate read and edit five times | `read_file`, `edit_file` repeated five times in that order |
+
+Each call produces its matching simulated result through the mapper. A scenario grants no tools or paths. The existing M1 preparation and permissions rules apply; these successful examples assume the request permits the scripted actions. [M2-T07](test-cases.md#scenario-selection-acceptance) checks order and the effect of making another tool available.
+
 ## Choices for detailed design
 
-Q36 now turns to what the first script actually does: which simulated tools it uses, the provider-shaped messages and payloads, and the final text/result. The setup spelling, count default and accepted range remain detailed-design work. A seed, a delay and a fixed five-call default have no approval under D79.
+Q36 still needs a concrete way to describe scenarios, the provider-shaped message and payload fixtures, and the final text/result. The setup spelling, count default and accepted range remain detailed-design work. A seed, a delay and a fixed five-call default have no approval under D79.
 
 Then settle the harness entry point, fake construction and per-run mapper state (Q30), the fake mapper’s location, and which facts the tests must observe for startup, cleanup and failure (Q17). The approved placement is `execution/harness.py` with the fake under `execution/adapters/`. The public declarations, fixtures and M2 acceptance package still require review.

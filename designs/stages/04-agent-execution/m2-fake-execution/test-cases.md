@@ -10,9 +10,16 @@ These draft IDs collect behavior already allocated to M2. Select fixtures and ex
 | M2-T04 | Tools, permissions and model preparation | With an unknown tool, unenforceable scope or unsupported explicit model choice, verify failure before fake session startup. Exercise the [M1-T13/T16/T18/T19 follow-through](../m1-contracts-models/test-cases.md), including working-directory fallback, denials, model tier/effort and scoped write binding. Preparation executes zero tools. |
 | M2-T05 | Overlapping invocations | Overlap two runs on the same adapter with different scopes. Inspect the options consumed at each fake session start. Each invocation receives its own scope and each explicit declaration is prepared once. |
 | M2-T06 | Configurable count through the mapper (D30/D79) | Use the same request with the fake configured for two and five calls. Observe the mapped pairs and repeat a configuration to check deterministic delivery. |
+| M2-T07 | Scenario selection and order (D79/D80) | Compare read-only, grouped and alternating scenarios. Assert the ordered tool names and ID-linked results. |
 
 ### Configurable count acceptance
 
 For each count, capture the scripted messages entering the concrete fake mapper and the events delivered to the recording handler. Assert exactly N call events and N result events, N distinct call IDs and exactly one matching result for each ID. Include a repeated tool name so correlation by name alone would fail. Compare the observed order and payloads with the expected fixture, and repeat the same setup and request to verify repeatability. Separately assert the single start, the single finish and the returned result as in M2-T01. No file access or real tool call is needed to produce this evidence.
+
+### Scenario selection acceptance
+
+1. Run a five-read scenario with read access. Repeat after also permitting edits, keeping the scenario, task and read access the same. Both runs deliver five `read_file` calls and five matching results, with zero `edit_file` calls.
+2. Keep one request permitting both tools and use a count of ten for both scenarios. Expect five reads followed by five edits in the first run. Expect alternating read/edit calls in the second. Assert the exact call sequence: totals alone are identical and would miss an ordering defect.
+3. For each run, match all results to the scripted calls by their execution-local IDs and verify the chosen tool sequence passed through the fake mapper. All three scenarios use simulated effects.
 
 The test recorder can show local delivery and fake state. Native permission and filesystem effects require separate Stage 05 evidence.
