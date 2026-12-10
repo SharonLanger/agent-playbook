@@ -4,7 +4,7 @@ These draft IDs collect behavior already allocated to M2. Select fixtures and ex
 
 | ID | Scenario | Observable evidence |
 |---|---|---|
-| M2-T01 | Normal return and mapping | A recording handler sees one start, ordered content/tool events from the fake mapper and one finish. A native message with no mapping adds no event. The caller and finish event receive the same result. Include an unsuccessful result returned normally. |
+| M2-T01 | Normal return and mapping | A recording handler sees one start, ordered content/tool events from the fake mapper and one finish. A native message with no mapping adds no event. The caller and finish event receive the same result. Check [default success, explicit success and a normally returned failure](#final-result-acceptance) under D83. |
 | M2-T02 | Handler or adapter raises | A start-handler failure prevents the adapter call. A midstream handler or adapter failure stops subsequent delivery. Finish is skipped after an exception and a failed finish handler is never retried. The caller observes the primary exception. |
 | M2-T03 | Sequencing, cleanup and cancellation | Hold a callback until explicitly released and observe that subsequent delivery waits. Combine a primary failure with a cleanup fault and check the primary traceback and secondary note. Check cancellation propagation. |
 | M2-T04 | Tools, permissions and model preparation | With an unknown tool, unenforceable scope or unsupported explicit model choice, verify failure before fake session startup. Exercise the [M1-T13/T16/T18/T19 follow-through](../m1-contracts-models/test-cases.md), including working-directory fallback, denials, model tier/effort and scoped write binding. Preparation executes zero tools. |
@@ -13,6 +13,10 @@ These draft IDs collect behavior already allocated to M2. Select fixtures and ex
 | M2-T07 | Scenario selection and order ([D79](decisions.md#d79--configurable-simulated-tool-call-count)/[D80](decisions.md#d80--scenario-selects-simulated-tools-and-order)) | Compare read-only, grouped and alternating scenarios. Assert the ordered tool names and ID-linked results. |
 | M2-T08 | Missing relationship in one explicit mapper input (D38/[D81](decisions.md#d81--scenarios-describe-actions)) | Map a fake result message with no call ID and check the observed result keeps its output, status and absent ID. |
 | M2-T09 | Per-action input and output ([D82](decisions.md#d82--default-payloads-and-per-action-overrides)) | Compare five default reads with a run that customizes the third. Check the generated messages, observed events, ID pairing and the four unaffected reads. |
+
+### Final result acceptance
+
+Use the same request and the same five successful simulated reads for three runs. Omit the final result in the first scenario and assert `completed` with no error. In the second, supply a completed result with distinctive final text and assert the caller receives that text. In the third, supply a failed result with the error `Required section missing from all five documents.` Assert the caller receives the failed result normally and sees that exact error. In every run check all five successful tool results, one finish after the mapped events, and `finish.result is returned_result`. M2-T02 separately exercises an adapter that raises.
 
 ### Configurable count acceptance
 
