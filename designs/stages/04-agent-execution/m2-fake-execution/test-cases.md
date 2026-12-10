@@ -12,6 +12,7 @@ These draft IDs collect behavior already allocated to M2. Select fixtures and ex
 | M2-T06 | Configurable count through the mapper (D30/[D79](decisions.md#d79--configurable-simulated-tool-call-count)) | Use the same request with the fake configured for two and five calls. Observe the mapped pairs and repeat a configuration to check deterministic delivery. |
 | M2-T07 | Scenario selection and order ([D79](decisions.md#d79--configurable-simulated-tool-call-count)/[D80](decisions.md#d80--scenario-selects-simulated-tools-and-order)) | Compare read-only, grouped and alternating scenarios. Assert the ordered tool names and ID-linked results. |
 | M2-T08 | Missing relationship in one explicit mapper input (D38/[D81](decisions.md#d81--scenarios-describe-actions)) | Map a fake result message with no call ID and check the observed result keeps its output, status and absent ID. |
+| M2-T09 | Per-action input and output ([D82](decisions.md#d82--default-payloads-and-per-action-overrides)) | Compare five default reads with a run that customizes the third. Check the generated messages, observed events, ID pairing and the four unaffected reads. |
 
 ### Configurable count acceptance
 
@@ -26,5 +27,9 @@ For each count, capture the scripted messages entering the concrete fake mapper 
 ### Missing call ID acceptance
 
 Give the concrete fake mapper one explicit tool-result message containing a known output and status and omitting the call ID. Assert the mapped list has exactly one `ToolResultObserved`, its output and status match the fixture, and its `tool_call_id` is `None`. This tests the mapper independently of the generator, whose ordinary successful actions supply matched IDs.
+
+### Per-action payload acceptance
+
+Use the same request permitting reads under `docs/` for each run. Record the ordered inputs and outputs of five default reads. Repeat with the third action’s input supplying the path `docs/design.md` and its output supplying distinctive text such as `Third read: design draft`. Choose fixture defaults distinguishable from these overrides. Observe the custom values at the mapper input and in the handler’s third call and matching result. Pair the events by their generated ID within each run. Compare positions one, two, four and five with the baseline. Repeat with only the third input changed and then only the third output changed. The omitted side keeps its baseline value.
 
 The test recorder can show local delivery and fake state. Native permission and filesystem effects require separate Stage 05 evidence.

@@ -1,6 +1,6 @@
 # S04.M2 decisions and open questions
 
-This board owns choices about the harness and deterministic fake that apply only to M2. Sharon approved D79, D80 and D81 during detailed design. The [M2 design, acceptance cases and implementation plan](README.md#start-here) are still draft.
+This board owns choices about the harness and deterministic fake that apply only to M2. Sharon approved D79–D82 during detailed design. The [M2 design, acceptance cases and implementation plan](README.md#start-here) are still draft.
 
 ## D79 — configurable simulated tool-call count
 
@@ -22,6 +22,12 @@ Approval history before this move is available at the [D79 approval entry](https
 
 The alternative was to require the author to script each individual call and result message. That gives direct control over unusual evidence, but makes a ten-call scenario verbose and easy to mispair. Focused mapper tests can supply a single explicit message for such cases. For example, when a simulated tool result omits its call ID, the mapper preserves `tool_call_id=None` under M1’s D38. The [acceptance cases](test-cases.md#scenario-selection-acceptance) exercise both paths.
 
+## D82 — default payloads and per-action overrides
+
+2026-12-10 · **Approved by Sharon** when he accepted option 2, defaults with optional per-action overrides. Each simulated action has repeatable default tool input and result output. The scenario author can supply input, output, or both for an individual action. The fake still generates the matching call ID and sends its messages through the mapper.
+
+With five reads, the author can set just the third read’s path and returned text. The other four reads use the same defaults as a five-read scenario with no overrides. Fixed defaults alone would keep the setup smaller, but exercising a particular value through the whole execution path would depend on the built-in examples. The chosen approach keeps short scenarios and makes that end-to-end check possible. The [acceptance case](test-cases.md#per-action-payload-acceptance) compares both runs. The setup syntax and concrete default values remain open.
+
 ## Shared decisions used by M2
 
 | Stage decision | Consequence for the M2 harness or fake |
@@ -34,6 +40,6 @@ The alternative was to require the author to script each individual call and res
 
 | ID and owner | Status and remaining M2 work |
 |---|---|
-| Q36 · M2 design | **Partly answered.** D79–D81 settle configurable count, tool order and action-based authoring. Exact Python setup, count default and range, fake message shapes and payload contents, and the final text and result remain open. Random variation is an earlier suggestion. The optional watchable delay belongs to [M3 design](../milestone-plan.md#s04m3--one-deterministic-application-agent). |
+| Q36 · M2 design | **Partly answered.** D79–D82 settle configurable count, tool order, action-based authoring and optional per-action payloads. Exact Python setup, count default and range, fake message shapes, concrete default payload values, and the final text and execution result remain open. Random variation is an earlier suggestion. The optional watchable delay belongs to [M3 design](../milestone-plan.md#s04m3--one-deterministic-application-agent). |
 | Q30 · M2 design, within the shared adapter selection decision | **Partly answered.** The stage already chose provider selection and injection. Settle the harness entry point, fake construction, mapper placement and per-run state. |
 | Q17 · M2 design for the test observations | **Open for M2.** Specify what the recording handler and fake state must show for startup, cleanup and failure. The [stage board](../decisions.md) retains the wider execution logging question. |

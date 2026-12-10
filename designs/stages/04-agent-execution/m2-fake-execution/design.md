@@ -30,6 +30,10 @@ Under [D81](decisions.md#d81--scenarios-describe-actions), the scenario author s
 
 Each call in a successful scenario produces its matching simulated result through the mapper. A scenario grants no tools or paths. The existing M1 preparation and permissions rules apply; these successful examples assume the request permits the scripted actions. [M2-T07](test-cases.md#scenario-selection-acceptance) checks order and the effect of making another tool available.
 
+## Per-action payloads
+
+Under [D82](decisions.md#d82--default-payloads-and-per-action-overrides), the fake supplies repeatable input and output by default. A scenario author can customize either side of one simulated action independently. For five reads, the third can report the path `docs/design.md` and return chosen text. The fake includes those values in the third call and result messages. The handler receives them through the concrete mapper, paired by the fake-generated ID. The other reads retain their default payloads. The request’s configured permissions still apply. [M2-T09](test-cases.md#per-action-payload-acceptance) checks this path.
+
 ## Choices for detailed design
 
 [Q36 on the M2 board](decisions.md#open-questions) still needs the exact action setup syntax, the provider-shaped message and payload fixtures, and the final text/result. The setup spelling, count default and accepted range remain detailed-design work. A seed, a delay and a fixed five-call default have no approval under D79.
