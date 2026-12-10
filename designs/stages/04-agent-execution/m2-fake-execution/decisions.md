@@ -1,6 +1,6 @@
 # S04.M2 decisions and open questions
 
-This board owns choices about the harness and deterministic fake that apply only to M2. Sharon approved D79 and D80 during detailed design. The [M2 design, acceptance cases and implementation plan](README.md#start-here) are still draft.
+This board owns choices about the harness and deterministic fake that apply only to M2. Sharon approved D79, D80 and D81 during detailed design. The [M2 design, acceptance cases and implementation plan](README.md#start-here) are still draft.
 
 ## D79 — configurable simulated tool-call count
 
@@ -16,6 +16,12 @@ The alternative was to cycle automatically through the available tools. That wou
 
 Approval history before this move is available at the [D79 approval entry](https://github.com/SharonLanger/agent-playbook/blob/f16d4ebf3a57db46bb547b30529bb489e57a864e/designs/stages/04-agent-execution/decisions.md#d79--configurable-simulated-tool-call-count) and [D80 approval entry](https://github.com/SharonLanger/agent-playbook/blob/c6f4953c0719551d291101f93464cc509ada1b8b/designs/stages/04-agent-execution/decisions.md#d80--scenario-selects-simulated-tools-and-order).
 
+## D81 — scenarios describe actions
+
+2026-12-10 · **Approved by Sharon** in the M2 design discussion when he selected option B. The scenario author supplies ordered actions. The fake generates deterministic provider-shaped messages for those actions and passes them through its concrete mapper. For five simulated reads followed by five edits, the fake supplies the call IDs and their matching results. The handler receives the mapped events in order.
+
+The alternative was to require the author to script each individual call and result message. That gives direct control over unusual evidence, but makes a ten-call scenario verbose and easy to mispair. Focused mapper tests can supply a single explicit message for such cases. For example, when a simulated tool result omits its call ID, the mapper preserves `tool_call_id=None` under M1’s D38. The [acceptance cases](test-cases.md#scenario-selection-acceptance) exercise both paths.
+
 ## Shared decisions used by M2
 
 | Stage decision | Consequence for the M2 harness or fake |
@@ -28,6 +34,6 @@ Approval history before this move is available at the [D79 approval entry](https
 
 | ID and owner | Status and remaining M2 work |
 |---|---|
-| Q36 · M2 design | **Partly answered.** D79 and D80 settle the count and tool order. Settle the setup form, count default and range, fake-native messages and payloads, and the final text and result. Random variation is an earlier suggestion. The optional watchable delay belongs to [M3 design](../milestone-plan.md#s04m3--one-deterministic-application-agent). |
+| Q36 · M2 design | **Partly answered.** D79–D81 settle configurable count, tool order and action-based authoring. Exact Python setup, count default and range, fake message shapes and payload contents, and the final text and result remain open. Random variation is an earlier suggestion. The optional watchable delay belongs to [M3 design](../milestone-plan.md#s04m3--one-deterministic-application-agent). |
 | Q30 · M2 design, within the shared adapter selection decision | **Partly answered.** The stage already chose provider selection and injection. Settle the harness entry point, fake construction, mapper placement and per-run state. |
 | Q17 · M2 design for the test observations | **Open for M2.** Specify what the recording handler and fake state must show for startup, cleanup and failure. The [stage board](../decisions.md) retains the wider execution logging question. |

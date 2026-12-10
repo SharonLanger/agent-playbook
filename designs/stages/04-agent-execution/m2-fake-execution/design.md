@@ -26,10 +26,12 @@ The count covers simulated actions after session preparation. Startup, text, fin
 | 10 | Five reads, then five edits | Five `read_file` calls followed by five `edit_file` calls |
 | 10 | Alternate read and edit five times | `read_file`, `edit_file` repeated five times in that order |
 
-Each call produces its matching simulated result through the mapper. A scenario grants no tools or paths. The existing M1 preparation and permissions rules apply; these successful examples assume the request permits the scripted actions. [M2-T07](test-cases.md#scenario-selection-acceptance) checks order and the effect of making another tool available.
+Under [D81](decisions.md#d81--scenarios-describe-actions), the scenario author specifies actions such as five reads followed by five edits. The fake expands those actions into deterministic provider-shaped messages. The concrete mapper translates them and the adapter delivers the mapped events. A focused mapper test can also supply a single explicit result message with a missing call ID and observe `ToolResultObserved.tool_call_id is None`. See [M2-T08](test-cases.md#missing-call-id-acceptance).
+
+Each call in a successful scenario produces its matching simulated result through the mapper. A scenario grants no tools or paths. The existing M1 preparation and permissions rules apply; these successful examples assume the request permits the scripted actions. [M2-T07](test-cases.md#scenario-selection-acceptance) checks order and the effect of making another tool available.
 
 ## Choices for detailed design
 
-[Q36 on the M2 board](decisions.md#open-questions) still needs a concrete way to describe scenarios, the provider-shaped message and payload fixtures, and the final text/result. The setup spelling, count default and accepted range remain detailed-design work. A seed, a delay and a fixed five-call default have no approval under D79.
+[Q36 on the M2 board](decisions.md#open-questions) still needs the exact action setup syntax, the provider-shaped message and payload fixtures, and the final text/result. The setup spelling, count default and accepted range remain detailed-design work. A seed, a delay and a fixed five-call default have no approval under D79.
 
 Then settle the harness entry point, fake construction and per-run mapper state (Q30), the fake mapper’s location, and which facts the tests must observe for startup, cleanup and failure (Q17). The approved placement is `execution/harness.py` with the fake under `execution/adapters/`. The public declarations, fixtures and M2 acceptance package still require review.

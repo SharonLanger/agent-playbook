@@ -11,6 +11,7 @@ These draft IDs collect behavior already allocated to M2. Select fixtures and ex
 | M2-T05 | Overlapping invocations | Overlap two runs on the same adapter with different scopes. Inspect the options consumed at each fake session start. Each invocation receives its own scope and each explicit declaration is prepared once. |
 | M2-T06 | Configurable count through the mapper (D30/[D79](decisions.md#d79--configurable-simulated-tool-call-count)) | Use the same request with the fake configured for two and five calls. Observe the mapped pairs and repeat a configuration to check deterministic delivery. |
 | M2-T07 | Scenario selection and order ([D79](decisions.md#d79--configurable-simulated-tool-call-count)/[D80](decisions.md#d80--scenario-selects-simulated-tools-and-order)) | Compare read-only, grouped and alternating scenarios. Assert the ordered tool names and ID-linked results. |
+| M2-T08 | Missing relationship in one explicit mapper input (D38/[D81](decisions.md#d81--scenarios-describe-actions)) | Map a fake result message with no call ID and check the observed result keeps its output, status and absent ID. |
 
 ### Configurable count acceptance
 
@@ -20,6 +21,10 @@ For each count, capture the scripted messages entering the concrete fake mapper 
 
 1. Run a five-read scenario with read access. Repeat after also permitting edits, keeping the scenario, task and read access the same. Both runs deliver five `read_file` calls and five matching results, with zero `edit_file` calls.
 2. Keep one request permitting both tools and use a count of ten for both scenarios. Expect five reads followed by five edits in the first run. Expect alternating read/edit calls in the second. Assert the exact call sequence: totals alone are identical and would miss an ordering defect.
-3. For each run, match all results to the scripted calls by their execution-local IDs and verify the chosen tool sequence passed through the fake mapper. All three scenarios use simulated effects.
+3. Configure only the ordered actions. Capture the fake-generated messages at the mapper input and compare them with the delivered events. For each run, match all results to the scripted calls by their execution-local IDs and verify the chosen tool sequence passed through the fake mapper. All three scenarios use simulated effects.
+
+### Missing call ID acceptance
+
+Give the concrete fake mapper one explicit tool-result message containing a known output and status and omitting the call ID. Assert the mapped list has exactly one `ToolResultObserved`, its output and status match the fixture, and its `tool_call_id` is `None`. This tests the mapper independently of the generator, whose ordinary successful actions supply matched IDs.
 
 The test recorder can show local delivery and fake state. Native permission and filesystem effects require separate Stage 05 evidence.
