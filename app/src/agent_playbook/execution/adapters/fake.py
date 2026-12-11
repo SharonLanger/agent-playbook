@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 from enum import Enum, auto
-from os.path import abspath, normpath
+from os.path import abspath, basename, normpath
 from pathlib import Path
 from traceback import format_exception
 from typing import cast
@@ -132,9 +132,11 @@ class _FakeSession:
         if not isinstance(path, str) or not path.strip() or "\0" in path:
             return f"{call.tool_name} needs a usable file path"
 
+        # Normalization removes trailing separators and terminal dot components.
+        directory_spelling = basename(path) in ("", ".", "..")
         options = self.options
         target = Path(normpath(options.working_directory / path))
-        if options.working_directory.is_relative_to(target):
+        if directory_spelling or options.working_directory.is_relative_to(target):
             return f"{call.tool_name} needs a usable file path, got a directory at {path!r}"
         if any(rule.matches(call.tool_name, target) for rule in options.disallowed):
             return f"{call.tool_name} is explicitly denied at {path!r}"

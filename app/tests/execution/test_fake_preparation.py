@@ -281,6 +281,55 @@ def test_t04_known_directories_cannot_be_used_as_file_targets(
     assert observation.output == result.error
 
 
+@pytest.mark.parametrize("tool_id", ["read_file", "edit_file", "write_file"])
+@pytest.mark.parametrize(
+    "target",
+    ["docs/", "docs/.", "docs/sub/.."],
+    ids=["trailing-separator", "terminal-dot", "terminal-parent"],
+)
+def test_t04_directory_spelling_cannot_be_used_as_a_file_target(
+    tool_id: str, target: str
+) -> None:
+    grant = ToolRequest(tool_id, ("docs/",))
+    request = file_request(
+        directory="/repo",
+        available=(grant,),
+        approved=(grant,) if tool_id != "read_file" else (),
+    )
+    recorder, result = run_fake(
+        FakeAdapter(actions=[FakeAction(tool_id, input={"path": target})]), request
+    )
+
+    ((call, observation),) = recorder.pairs()
+    assert call.tool_name == tool_id
+    assert call.input == {"path": target}
+    assert observation.status is ToolStatus.FAILED
+    assert result.status is ExecutionStatus.FAILED
+    assert result.error is not None and "usable file path" in result.error
+    assert observation.output == result.error
+
+
+@pytest.mark.parametrize("tool_id", ["read_file", "edit_file", "write_file"])
+def test_t04_intermediate_parent_component_preserves_file_scope(tool_id: str) -> None:
+    grant = ToolRequest(tool_id, ("docs/",))
+    request = file_request(
+        directory="/repo",
+        available=(grant,),
+        approved=(grant,) if tool_id != "read_file" else (),
+    )
+    paths = ("docs/sub/../guide.md", "docs/../outside.md")
+    actions = [FakeAction(tool_id, input={"path": path}) for path in paths]
+    recorder, _ = run_fake(FakeAdapter(actions=actions), request)
+
+    assert [call.input for call, _ in recorder.pairs()] == [
+        {"path": path} for path in paths
+    ]
+    assert [observation.status for _, observation in recorder.pairs()] == [
+        ToolStatus.SUCCEEDED,
+        ToolStatus.FAILED,
+    ]
+
+
 @pytest.mark.parametrize(
     ("scope", "allowed_path", "blocked_path"),
     [
