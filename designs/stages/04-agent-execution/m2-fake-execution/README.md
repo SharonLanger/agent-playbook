@@ -1,12 +1,12 @@
 # S04.M2 — harness and deterministic fake execution
 
-**Draft design workspace.** M1 is accepted and merged on main. Sharon will review the M2 design, test cases and implementation plan together before a separate implementation handoff.
+**M2 design candidate for Sharon’s final review.** M1 is accepted and merged on main. The delegated fixture, mapper and verification choices are recorded in [D89](decisions.md#d89--fake-message-mapping-and-local-test-fixtures). The [requirements-to-acceptance map](implementation-plan.md#requirements-to-acceptance) covers M2-T01–T09. Package approval and implementation acceptance are separate.
 
 ## Start here
 
 1. Read the [stage index](../README.md#canonical-milestone-and-readiness-index) and its repository reading order, then the [M2 boundary](../milestone-plan.md#s04m2--common-wrapper-and-deterministic-execution), [specification](../specifications.md), [stage decisions](../decisions.md), [M2 decisions and open questions](decisions.md) and [research](../research/README.md).
 2. Use the [frozen M1 design](https://github.com/SharonLanger/agent-playbook/blob/915e522853f1d61bc15c445398f77f3a06ed4409/designs/stages/04-agent-execution/m1-contracts-models/design.md), its [acceptance cases and M2 follow-through](https://github.com/SharonLanger/agent-playbook/blob/915e522853f1d61bc15c445398f77f3a06ed4409/designs/stages/04-agent-execution/m1-contracts-models/test-cases.md), and the [implementation merged in #73](https://github.com/SharonLanger/agent-playbook/tree/0cb2184ecf5ea2a71158321d48c54214394c1fae/app/src/agent_playbook/execution) as the starting contract.
-3. Use [design.md](design.md), [test-cases.md](test-cases.md) and [implementation-plan.md](implementation-plan.md) to settle the remaining M2 choices with Sharon. The [stage PR #45](https://github.com/SharonLanger/agent-playbook/pull/45) holds the high-level design.
+3. Use [design.md](design.md), [test-cases.md](test-cases.md) and [implementation-plan.md](implementation-plan.md) to review the candidate and its acceptance criteria. The [stage PR #45](https://github.com/SharonLanger/agent-playbook/pull/45) holds the high-level design.
 
 ## Outcome
 

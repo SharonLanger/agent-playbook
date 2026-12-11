@@ -1,6 +1,6 @@
 # S04.M2 decisions and open questions
 
-This board owns choices about the harness and deterministic fake that apply only to M2. Sharon approved D79–D88 during detailed design. The [M2 design, acceptance cases and implementation plan](README.md#start-here) are still draft.
+This board owns choices about the harness and deterministic fake that apply only to M2. Sharon approved D79–D88 during detailed design. D89 records delegated design choices. The [M2 design, acceptance cases and implementation plan](README.md#start-here) are submitted together for final review.
 
 ## D79 — configurable simulated tool-call count
 
@@ -12,7 +12,7 @@ Sharon wanted multiple observable actions to test the mapper. A fixed five-call 
 
 2026-12-04 · Revision 55 · **Approved by Sharon.** The person configuring the fake chooses which simulated calls the scenario makes and in what order. D79 counts calls across the whole successful scenario. The M1 request supplies available tools and permission rules. Granting an additional tool leaves an already-permitted scenario’s actions intact.
 
-The alternative was to cycle automatically through the available tools. That would make a read-only reviewer start editing merely because the request permitted edits. Sharon chose scenario-defined behavior and confirmed examples of five reads, five reads followed by five edits, and alternating reads and edits. These are examples for verifying the mapper. The scenario syntax, message payloads and result text remain Q36 design work. See the [scenario examples](design.md#scenario-defined-actions) and [acceptance case](test-cases.md#scenario-selection-acceptance).
+The alternative was to cycle automatically through the available tools. That would make a read-only reviewer start editing merely because the request permitted edits. Sharon chose scenario-defined behavior and confirmed examples of five reads, five reads followed by five edits, and alternating reads and edits. These are examples for verifying the mapper. At D80 these fixture details were open. D89 specifies them for review. See the [scenario examples](design.md#scenario-defined-actions) and [acceptance case](test-cases.md#scenario-selection-acceptance).
 
 Approval history before this move is available at the [D79 approval entry](https://github.com/SharonLanger/agent-playbook/blob/f16d4ebf3a57db46bb547b30529bb489e57a864e/designs/stages/04-agent-execution/decisions.md#d79--configurable-simulated-tool-call-count) and [D80 approval entry](https://github.com/SharonLanger/agent-playbook/blob/c6f4953c0719551d291101f93464cc509ada1b8b/designs/stages/04-agent-execution/decisions.md#d80--scenario-selects-simulated-tools-and-order).
 
@@ -26,7 +26,7 @@ The alternative was to require the author to script each individual call and res
 
 2026-12-10 · **Approved by Sharon** when he accepted option 2, defaults with optional per-action overrides. Each simulated action has repeatable default tool input and result output. The scenario author can supply input, output, or both for an individual action. The fake still generates the matching call ID and sends its messages through the mapper.
 
-With five reads, the author can set just the third read’s path and returned text. The other four reads use the same defaults as a five-read scenario with no overrides. Fixed defaults alone would keep the setup smaller, but exercising a particular value through the whole execution path would depend on the built-in examples. The chosen approach keeps short scenarios and makes that end-to-end check possible. The [acceptance case](test-cases.md#per-action-payload-acceptance) compares both runs. The setup syntax and concrete default values remain open.
+With five reads, the author can set just the third read’s path and returned text. The other four reads use the same defaults as a five-read scenario with no overrides. Fixed defaults alone would keep the setup smaller, but exercising a particular value through the whole execution path would depend on the built-in examples. The chosen approach keeps short scenarios and makes that end-to-end check possible. The [acceptance case](test-cases.md#per-action-payload-acceptance) compares both runs. D89 supplies the setup syntax and fixture defaults left open at D82.
 
 ## D83 — default success and optional final result
 
@@ -56,13 +56,19 @@ Constructing a fresh pair for every call makes it easy to inspect each fixture i
 
 2026-12-11 · **Approved by Sharon** when he chose option A. The scenario author supplies the actions when configuring the fake. Omitting them fails at setup, before any run starts. Supplying an explicitly empty sequence is a valid setup for a zero-tool run under D85. A configured fake can still serve multiple invocations under D86.
 
-Defaulting to an empty sequence would save a few characters in a direct-answer scenario. It would also allow a fixture intended to exercise the mapper to return success after its author forgot the script. Requiring the sequence catches that mistake at setup. The [M2-T06 setup and run cases](test-cases.md#configurable-count-acceptance) verify both behaviors. The exact Python constructor spelling remains open.
+Defaulting to an empty sequence would save a few characters in a direct-answer scenario. It would also allow a fixture intended to exercise the mapper to return success after its author forgot the script. Requiring the sequence catches that mistake at setup. The [M2-T06 setup and run cases](test-cases.md#configurable-count-acceptance) verify both behaviors. D89 supplies the Python setup left open at D87.
 
 ## D88 — scenario-controlled disconnect
 
 2026-12-11 · **Approved by Sharon** when he selected option A. The scenario author may configure the fake to disconnect after a chosen number of completed simulated tool actions. In a five-read scenario configured to disconnect after two, the fake awaits delivery of the second matching result, raises before the third call, and cleans up. The caller receives the original exception. The handler receives no finish event. Omitting the setting leaves the usual normal-return path available under D83.
 
 Injecting the disconnect only from a test would keep fake setup smaller, but a standalone caller would need special test code to reproduce the same failure. The optional scenario setting makes this case repeatable with the ordinary fake and its mapper. D84 still counts five planned calls. D86 keeps the completed-action count local to each invocation. The stage’s exception and cleanup rules govern the outcome. See [M2-T02](test-cases.md#simulated-disconnect-acceptance) and the [design](design.md#simulated-disconnect).
+
+## D89 — fake message mapping and local test fixtures
+
+**Selected by the design agent under Sharon’s delegation on 2026-12-11. The complete M2 package awaits his review.** In an ordinary nonempty script the first assistant message carries a completed text block and a call block. The fake mapper returns the two events in order and the adapter awaits each callback. This exercises D26 and D49 even if a future adapter uses a different native message layout. Using a combined message only in a mapper unit test would miss an adapter that discarded the second event. Claude’s block-based messages and AgentDock’s mapping boundary informed this choice. The fake uses its own private types. [Stage research](../research/README.md) · [Worked example](design.md#one-read-through-the-mapper)
+
+The other delegated choices concern local construction, repeatable defaults and test observation. The harness takes the M1 adapter and each call supplies its handler. Fake-only options belong to fake setup. Tests record handler deliveries and instrument the fake session at preparation, startup and cleanup. A shared provider-message format, persistent inspection API or general fault-injection framework would create dependencies for future providers without improving these M2 checks. [Setup](design.md#construction-and-defaults) · [Acceptance and implementation map](implementation-plan.md#requirements-to-acceptance)
 
 ## Shared decisions used by M2
 
@@ -76,6 +82,6 @@ Injecting the disconnect only from a test would keep fake setup smaller, but a s
 
 | ID and owner | Status and remaining M2 work |
 |---|---|
-| Q36 · M2 design | **Partly answered.** D79–D85 settle the planned count and order from the action sequence (including zero calls for an explicitly empty sequence), action-based authoring, optional per-action payloads, and default success with an optional explicit final result. D87 requires the action sequence at setup. D88 lets an author select a disconnect after a completed action. Remaining details cover any length limit, Python setup syntax, fake message shapes and fixture values including default final text. Random variation is an earlier suggestion. The optional watchable delay belongs to [M3 design](../milestone-plan.md#s04m3--one-deterministic-application-agent). |
-| Q30 · M2 design, within the shared adapter selection decision | **Partly answered.** D22 settles provider selection and injection. D86 settles optional harness/fake reuse and isolation of mutable execution state per run. Exact constructor and entry-point declarations and concrete mapper placement are still in draft. |
-| Q17 · M2 design for the test observations | **Partly answered.** D88 and M2-T02 specify the event boundary, caller exception and cleanup evidence for a simulated disconnect. The remaining draft must specify the local observations for startup and the other failure and cleanup paths. The [stage board](../decisions.md) retains the wider execution logging question. |
+| Q36 · M2 design | **Specified for package approval.** D79–D85 and D87–D88 settle action selection, counts, payloads, normal results and disconnects. [D89](#d89--fake-message-mapping-and-local-test-fixtures) supplies exact setup, private fixture shapes, deterministic defaults and the worked end-to-end mapper case. The original random-number idea remains historical. Optional watchable delay belongs to [M3](../milestone-plan.md#s04m3--one-deterministic-application-agent). |
+| Q30 · M2 portion | **Specified for package approval.** D22 owns provider selection and injection, D86 covers optional reuse, and the candidate specifies constructor, per-run state, callback and fake mapper placement. Native sessions and application configuration retain their own integration decisions. |
+| Q17 · M2 portion | **Specified for package approval.** M2-T01–T05 prescribe distinct handler and fake-session observations for startup, failure, cleanup, cancellation and overlap. Production logging is still owned by the [stage board](../decisions.md). |

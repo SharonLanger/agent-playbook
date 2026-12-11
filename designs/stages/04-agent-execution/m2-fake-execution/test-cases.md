@@ -1,6 +1,6 @@
-# S04.M2 test cases — discussion draft
+# S04.M2 test cases — candidate for approval
 
-These draft IDs collect behavior already allocated to M2. Select fixtures and exact assertions during detailed design. The [M1 acceptance document](../m1-contracts-models/test-cases.md) retains the original scenarios.
+These cases specify implementation acceptance. Runtime evidence will come from the implementation PR. The [M1 acceptance document](../m1-contracts-models/test-cases.md) retains the original scenarios.
 
 | ID | Scenario | Observable evidence |
 |---|---|---|
@@ -40,8 +40,8 @@ For the two multiple-call cases, give the fake two ordered actions in one run an
 
 ### Scenario selection acceptance
 
-1. Run a five-read scenario with read access. Repeat after also permitting edits, keeping the scenario, task and read access the same. Both runs deliver five `read_file` calls and five matching results, with zero `edit_file` calls.
-2. Keep one request permitting both tools and configure two different ten-action sequences. Expect five reads followed by five edits in the first run. Expect alternating read/edit calls in the second. Assert the exact call sequence: totals alone are identical and would miss an ordering defect.
+1. Run a five-read scenario with read access. Repeat after also exposing and preapproving edits, keeping the scenario, task and read access the same. Both runs deliver five `read_file` calls and five matching results, with zero `edit_file` calls.
+2. Keep one request exposing both tools and preapproving edits to the simulated target. Configure two different ten-action sequences. Expect five reads followed by five edits in the first run. Expect alternating read/edit calls in the second. Assert the exact call sequence: totals alone are identical and would miss an ordering defect.
 3. Configure only the ordered actions. Capture the fake-generated messages at the mapper input and compare them with the delivered events. For each run, match all results to the scripted calls by their execution-local IDs and verify the chosen tool sequence passed through the fake mapper. All three scenarios use simulated effects.
 
 ### Missing call ID acceptance
@@ -51,5 +51,23 @@ Give the concrete fake mapper one explicit tool-result message containing a know
 ### Per-action payload acceptance
 
 Use the same request permitting reads under `docs/` for each run. Record the ordered inputs and outputs of five default reads. Repeat with the third action’s input supplying the path `docs/design.md` and its output supplying distinctive text such as `Third read: design draft`. Choose fixture defaults distinguishable from these overrides. Observe the custom values at the mapper input and in the handler’s third call and matching result. Pair the events by their generated ID within each run. Compare positions one, two, four and five with the baseline. Repeat with only the third input changed and then only the third output changed. The omitted side keeps its baseline value.
+
+### Combined-message acceptance
+
+M2-T01 uses the [one-read transcript](design.md#one-read-through-the-mapper) through the ordinary fake. Record the messages consumed at the concrete mapper and the deliveries received by the handler. On the same invocation assert that the metadata message yields zero deliveries, one assistant message yields text then a call, and its result message yields exactly one matching result. Compare exact text, IDs, input, status and output. Assert one start and one finish, with no duplicate text, and identity between the returned result and the finish payload. Feed the mapper a known block with an invalid required ID and assert the M1 validation error propagates. Verify two subsequent completed text blocks retain distinct text IDs and their supplied order when explicitly mapped. A second run with five reads produces five pairs and only one introductory text. Under M2-T03, hold the text callback from that first message: the call in the *same* message must wait until release.
+
+### Preparation and lifecycle evidence
+
+Keep the recorder and fault injection in maintained tests. A call to `run` is observable separately from construction of native options, creation of a fake session, consumption of a native message, callback completion and cleanup. Instrument the fake session locally so a test can hold either boundary without adding an inspection API to the harness.
+
+| ID | Fixture and observable assertions |
+|---|---|
+| M2-T02 | Raise a known exception in the start handler: zero adapter entries and zero session starts. Raise during text delivery from the combined message: no following call delivery, original error at the caller, acquired session cleaned up once, zero finish. Raise in finish on a separate normal run: one adapter return, one cleanup, one finish attempt and original finish error. |
+| M2-T03 | Cancel an active run while its callback is held using an explicit synchronization primitive. Observe cancellation, one release of the acquired session, and zero further events or finish. Inject an independent cleanup-only failure following a normal stream: propagate it and skip finish. For a primary handler/adapter failure plus cleanup failure, inspect the original exception object and origin frame and an exception note containing the secondary failure’s diagnostic. Include cancellation plus cleanup failure. Do not infer cleanup solely from absence of finish. |
+| M2-T04 | Compare `available=None`, `()` and one explicit read. Inspect actual session options for the default tool set, zero tools and only the read. For scoped read/write/edit grants, preapprovals and denials, verify explicit working directory versus invocation-start process directory and relative scopes. A declaration with omitted values, `None` or `()` uses the recursive root. An empty outer denial group produces zero denials. A permitted virtual path under `docs/` and a sibling `docs-old/` must differ. An in-scope, preapproved action matching an explicit denial yields a failed result in the fake. With no explicit final result, required blocked work returns a failed result normally. Also script a denied attempt followed by a permitted alternative and an explicit completed result: verify the failed tool observation, successful alternative and intact final outcome. A scoped whole-file write binding reaches startup without a file operation. Preserve all original settings. |
+| M2-T04 | Complete a coder run, then submit a reviewer request with a valid declaration followed by `raed_file`. Repeat using a test profile unable to represent a required denial. Each reviewer sees one start, one adapter entry, zero session starts, zero simulated activity and zero finish. Verify the original `ToolResolutionError` with adapter, role, offending declaration and reason, both following the coder and standalone. The coder’s completed result remains available. |
+| M2-T04 | Compare medium tier/medium effort with medium tier/high effort. Inspect the same selected model and the corresponding efforts at startup. Remove high-effort support in an isolated test profile and verify failure before startup even for an empty action sequence. Check system instructions are preserved in the prepared options. |
+| M2-T05 | Also exercise the earlier overlap point required by M1-T16/T17. Give A one read declaration scoped to `("docs", "shared")` and B one scoped to `("src", "shared")` under the same working directory. On the same adapter pause A *after* preparation and *before* startup, run B, then release A. Record the distinct scope tuples actually consumed at each session start, one resolution per explicit declaration and zero executions in preparation. Assert both runs then deliver a permitted read of `shared/entry.md` and its matching result. The separate mid-delivery test above proves event and cursor isolation. |
+| M2-T06/T09 | Reject a missing sequence, a wrong action type and out-of-range or boolean disconnect positions at setup. Permit an explicit empty sequence and a position equal to the sequence length for a nonempty script. After setup mutate the author’s action list and nested input/output. The next run still maps the original ordered values. Compare omitted output (deterministic default) with explicit null output, and verify a cyclic override fails at setup. |
 
 The test recorder can show local delivery and fake state. Native permission and filesystem effects require separate Stage 05 evidence.
