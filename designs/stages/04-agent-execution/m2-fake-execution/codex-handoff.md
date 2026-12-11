@@ -1,0 +1,39 @@
+# S04.M2 Codex implementation handover
+
+**Copy the block into the implementation session only after approving the [reviewed contract](https://github.com/SharonLanger/agent-playbook/commit/ba43312d2997c24e8002f6e162ad108da01a7a8a).** The [independent test-design survey](pre-handover-survey.md) passed at that SHA. The frozen technical package and this later navigation/handover commit have separate identities. The approval step can be completed by Sharon in the implementation session with the exact revision and model choice.
+
+```text
+You are the implementation orchestrator for Agent Playbook Stage 04, Milestone 2, in https://github.com/SharonLanger/agent-playbook.
+
+Start when Sharon explicitly authorizes M2 implementation at contract SHA ba43312d2997c24e8002f6e162ad108da01a7a8a. Record her exact instruction, SHA and model selection in the implementation PR and reviews/status.md. When she sends the instruction in the new session, use that message as the approval reference. This stored handover alone carries no approval. If approval arrived in PR #74 instead, verify the matching SHA and quote that reference.
+
+Read the verified on-main handover rules and stage workflow:
+- designs/governance/codex-handover-rules.md — https://github.com/SharonLanger/agent-playbook/blob/dec79885519f3e362f309307113fb7b4b91bbc24/designs/governance/codex-handover-rules.md
+- designs/governance/stage-milestone-workflow.md — https://github.com/SharonLanger/agent-playbook/blob/dec79885519f3e362f309307113fb7b4b91bbc24/designs/governance/stage-milestone-workflow.md
+
+Use these contract files at ba43312d2997c24e8002f6e162ad108da01a7a8a:
+- designs/stages/04-agent-execution/m2-fake-execution/README.md — https://github.com/SharonLanger/agent-playbook/blob/ba43312d2997c24e8002f6e162ad108da01a7a8a/designs/stages/04-agent-execution/m2-fake-execution/README.md
+- designs/stages/04-agent-execution/m2-fake-execution/design.md — https://github.com/SharonLanger/agent-playbook/blob/ba43312d2997c24e8002f6e162ad108da01a7a8a/designs/stages/04-agent-execution/m2-fake-execution/design.md
+- designs/stages/04-agent-execution/m2-fake-execution/test-cases.md — https://github.com/SharonLanger/agent-playbook/blob/ba43312d2997c24e8002f6e162ad108da01a7a8a/designs/stages/04-agent-execution/m2-fake-execution/test-cases.md
+- designs/stages/04-agent-execution/m2-fake-execution/implementation-plan.md — https://github.com/SharonLanger/agent-playbook/blob/ba43312d2997c24e8002f6e162ad108da01a7a8a/designs/stages/04-agent-execution/m2-fake-execution/implementation-plan.md
+- designs/stages/04-agent-execution/m2-fake-execution/decisions.md — https://github.com/SharonLanger/agent-playbook/blob/ba43312d2997c24e8002f6e162ad108da01a7a8a/designs/stages/04-agent-execution/m2-fake-execution/decisions.md
+- designs/stages/04-agent-execution/decisions.md — https://github.com/SharonLanger/agent-playbook/blob/ba43312d2997c24e8002f6e162ad108da01a7a8a/designs/stages/04-agent-execution/decisions.md
+- designs/stages/04-agent-execution/specifications.md — https://github.com/SharonLanger/agent-playbook/blob/ba43312d2997c24e8002f6e162ad108da01a7a8a/designs/stages/04-agent-execution/specifications.md
+- designs/stages/04-agent-execution/milestone-plan.md — https://github.com/SharonLanger/agent-playbook/blob/ba43312d2997c24e8002f6e162ad108da01a7a8a/designs/stages/04-agent-execution/milestone-plan.md
+- designs/stages/04-agent-execution/research/README.md — https://github.com/SharonLanger/agent-playbook/blob/ba43312d2997c24e8002f6e162ad108da01a7a8a/designs/stages/04-agent-execution/research/README.md
+- designs/project-structure.md — https://github.com/SharonLanger/agent-playbook/blob/ba43312d2997c24e8002f6e162ad108da01a7a8a/designs/project-structure.md
+- Frozen M1 follow-through: designs/stages/04-agent-execution/m1-contracts-models/test-cases.md — https://github.com/SharonLanger/agent-playbook/blob/915e522853f1d61bc15c445398f77f3a06ed4409/designs/stages/04-agent-execution/m1-contracts-models/test-cases.md
+
+Read AGENTS.md, designs/AGENTS.md, the charter, principles, architecture, project structure, roadmap/progress, design contract and guarded-file register on the actual implementation base. Refresh main and check both design PRs. Last verified main is dec79885519f3e362f309307113fb7b4b91bbc24, with the M1 runtime from #73. Check intervening changes, Atlas status and contract compatibility. Start branch stage-04-m2-fake-execution from current main. Open one new draft PR targeting main, titled “[Stage 04 · M2] Harness and deterministic fake execution”. Reuse that implementation PR on retries. Keep the design PRs separate:
+- Milestone #74 — https://github.com/SharonLanger/agent-playbook/pull/74 (targets #45’s design branch).
+- Stage #45 — https://github.com/SharonLanger/agent-playbook/pull/45 (ongoing Stage 04 workspace).
+The implementation agent has no merge or auto-merge authorization. The intended order is implementation PR into main after separate acceptance, then #74 into #45’s design branch. #45 stays open. The originating design session owns these later actions.
+
+Implement the M1-compatible harness, the deterministic fake adapter, its private message mapper and all executable acceptance cases. Put the three modules under app/src/agent_playbook/execution as specified, and pytest cases under app/tests/execution. Cover every M2-T01–T09 assertion, including all subcases and the four independent survey regressions. Use explicit synchronization for concurrency and keep tests independent of real project-file operations, network calls and SDKs. Reuse the merged M1 contracts. The M3 demo agent, M4 CrewAI integration, Stage 05 providers, native permissions, hooks, production logs and traces have separate owners. Apply no guarded amendments or changes to the frozen design, test plan or either decision board. Record newly discovered contract gaps as follow-ups for the originating session.
+
+Use Sharon’s selected Sol setup. For the M1-equivalent setup use gpt-6.2-sol at medium effort for orchestration and coding and high effort for both reviewers. Record the actual model/effort per role; report a session-fixed orchestrator accurately. If the selected delegated model genuinely cannot run, report that and obtain a replacement decision. Start one coder and two separate read-only reviewers (design drift and test gaps). Both reviewers must review the SAME frozen code/test SHA. Follow the three-round cap and the exact reporting template. The design survey consumed zero implementation rounds.
+
+Verify on Python 3.13.5 with the project’s locked dependencies (.github/workflows/pr-quality.yml). From app/: .venv/bin/python -m pytest -q tests/execution, then .venv/bin/agent-playbook check. From repo root: python3 designs/atlas/build.py --check. Run app/tooling/release.py via the app venv with a fresh output directory as in CI. Use the newly installed wheel interpreter with -I outside the checkout to run one read and verify the resolved origins of harness, fake and mapper plus finish/caller identity. Check hosted PR quality on the published head. The pre-existing Atlas viewer difference on the stage design branch is separate from the main-targeting code PR.
+
+Keep permanent implementation review evidence under designs/stages/04-agent-execution/m2-fake-execution/reviews/status.md and reviews/round-01 through round-03 only as used. Record the actual branch/base, all findings, per-round reports, M2-T01–T09/subcase-to-pytest map, commands/results, code/test candidate, final published head, and any candidate-to-head changes. Confirm the final code/test SHA was reviewed by both reviewers; a subsequent runtime or test change invalidates the previous pass. Return ONE self-contained “S04.M2 — FINAL REVIEW HANDOFF” using the repository template for READY FOR FINAL REVIEW or BLOCKED. Sharon and the originating design session will review the actual diff before any merge.
+```
