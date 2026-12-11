@@ -30,7 +30,14 @@ The milestone uses the merged M1 request, result, adapter, callback and mapper c
 |---|---|---|---|---|---|
 | 01 | `dd7f54466545f36fc8ae5bba328ad05200131ccd` | [Implementation](round-01/implementation.md) | [CHANGES REQUIRED](round-01/design-drift.md) | [CHANGES REQUIRED](round-01/test-gap.md) | [Findings and evidence](round-01/orchestrator.md) |
 | 02 | `99b380d1c857a415d3e9312f498d81847c4bfc6d` | [Implementation](round-02/implementation.md) | [CHANGES REQUIRED](round-02/design-drift.md) | [PASS](round-02/test-gap.md) | [Findings and evidence](round-02/orchestrator.md) |
+| 03 | `4dd723159ad5ad84b3a2b7eb89b2b383ba2d3231` | [Implementation](round-03/implementation.md) | [PASS](round-03/design-drift.md) | [PASS](round-03/test-gap.md) | [Findings and verification](round-03/orchestrator.md) |
 
 Round 01 findings DD01, DD02, TG01 and TG02 were routed to the coder for round 02. DD03 is an advisory covered by [F01](../follow-ups.md). The test maps in the coder and test-gap reports name executable pytest assertions and record which round-01 checks needed stronger discrimination.
 
 Round 02 closed DD01, DD02, TG01 and TG02. The design reviewer routed DD04 for round 03.
+
+Round 03 closed DD04. Both reviewers passed the same frozen code/test candidate `4dd723159ad5ad84b3a2b7eb89b2b383ba2d3231`. Three of three rounds were used. There are no open required review findings. DD03 remains an advisory for the design owner.
+
+- [Final acceptance map and independent test evidence](round-03/test-gap.md) traces all M2-T01–T09 assertions and the survey regressions. The execution suite passed 201 cases, including 105 M2 cases. The application gate passed 781 tests.
+- [Final release, wheel, Atlas and environment evidence](round-03/orchestrator.md) includes the exact commands, tested revision, wheel digest, isolated smoke source and resolved module origins.
+- The post-candidate commit adds this status and the round 03 reports. See [draft PR #76](https://github.com/SharonLanger/agent-playbook/pull/76) for the exact published head, candidate-to-head comparison and hosted PR quality. Sharon and the originating design session review the diff before accepting or authorizing merge.
