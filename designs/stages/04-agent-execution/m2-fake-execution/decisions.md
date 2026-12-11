@@ -1,6 +1,6 @@
 # S04.M2 decisions and open questions
 
-This board owns choices about the harness and deterministic fake that apply only to M2. Sharon approved D79–D83 during detailed design. The [M2 design, acceptance cases and implementation plan](README.md#start-here) are still draft.
+This board owns choices about the harness and deterministic fake that apply only to M2. Sharon approved D79–D84 during detailed design. The [M2 design, acceptance cases and implementation plan](README.md#start-here) are still draft.
 
 ## D79 — configurable simulated tool-call count
 
@@ -34,6 +34,12 @@ With five reads, the author can set just the third read’s path and returned te
 
 Requiring every scenario to specify a final result would make the outcome explicit in each fixture, but a scenario that only checks call count or order would also have to specify it. Default success keeps those cases short. An explicit outcome lets a test exercise the caller’s response to failure while holding the tool actions constant. See [M2-T01](test-cases.md#final-result-acceptance).
 
+## D84 — one simulated call per ordered action
+
+2026-12-11 · **Approved by Sharon** when he selected option A. The author supplies a finite sequence of actions in execution order. Each occurrence schedules one simulated tool call, so the sequence length gives the planned count under D79. Five reads followed by five edits schedule ten calls. Alternating a read and an edit five times also schedules ten, in a different order. If delivery stops early, the handler can observe fewer calls than planned.
+
+A separate total and a repeating pattern would make long, repetitive scenarios short to write, but would require a rule for a pattern that ends partway through a repetition. With one sequence the author controls the exact ending, including repeated occurrences of the same action. Each occurrence gets its own call ID under D79. [M2-T06](test-cases.md#configurable-count-acceptance) checks the count and [M2-T07](test-cases.md#scenario-selection-acceptance) checks the order. The Python setup syntax and whether an empty sequence is valid remain open.
+
 ## Shared decisions used by M2
 
 | Stage decision | Consequence for the M2 harness or fake |
@@ -46,6 +52,6 @@ Requiring every scenario to specify a final result would make the outcome explic
 
 | ID and owner | Status and remaining M2 work |
 |---|---|
-| Q36 · M2 design | **Partly answered.** D79–D83 settle configurable count, tool order, action-based authoring, optional per-action payloads, and default success with an optional explicit final result. Exact Python setup, count default and range, fake message shapes and concrete fixture values (including any default final text) remain open. Random variation is an earlier suggestion. The optional watchable delay belongs to [M3 design](../milestone-plan.md#s04m3--one-deterministic-application-agent). |
+| Q36 · M2 design | **Partly answered.** D79–D84 settle the planned count and order from the action sequence, action-based authoring, optional per-action payloads, and default success with an optional explicit final result. Whether an empty sequence is valid, what happens when the author omits the sequence, any length limit, exact Python setup, fake message shapes and concrete fixture values (including any default final text) remain open. Random variation is an earlier suggestion. The optional watchable delay belongs to [M3 design](../milestone-plan.md#s04m3--one-deterministic-application-agent). |
 | Q30 · M2 design, within the shared adapter selection decision | **Partly answered.** The stage already chose provider selection and injection. Settle the harness entry point, fake construction, mapper placement and per-run state. |
 | Q17 · M2 design for the test observations | **Open for M2.** Specify what the recording handler and fake state must show for startup, cleanup and failure. The [stage board](../decisions.md) retains the wider execution logging question. |
