@@ -29,5 +29,8 @@ The milestone uses the merged M1 request, result, adapter, callback and mapper c
 | Round | Frozen code/test candidate | Implementation | Design drift | Test gaps | Disposition |
 |---|---|---|---|---|---|
 | 01 | `dd7f54466545f36fc8ae5bba328ad05200131ccd` | [Implementation](round-01/implementation.md) | [CHANGES REQUIRED](round-01/design-drift.md) | [CHANGES REQUIRED](round-01/test-gap.md) | [Findings and evidence](round-01/orchestrator.md) |
+| 02 | `99b380d1c857a415d3e9312f498d81847c4bfc6d` | [Implementation](round-02/implementation.md) | [CHANGES REQUIRED](round-02/design-drift.md) | [PASS](round-02/test-gap.md) | [Findings and evidence](round-02/orchestrator.md) |
 
 Round 01 findings DD01, DD02, TG01 and TG02 were routed to the coder for round 02. DD03 is an advisory covered by [F01](../follow-ups.md). The test maps in the coder and test-gap reports name executable pytest assertions and record which round-01 checks needed stronger discrimination.
+
+Round 02 closed DD01, DD02, TG01 and TG02. The design reviewer routed DD04 for round 03.
