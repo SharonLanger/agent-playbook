@@ -1,6 +1,6 @@
 # S04.M2 decisions and open questions
 
-This board owns choices about the harness and deterministic fake that apply only to M2. Sharon approved D79–D85 during detailed design. The [M2 design, acceptance cases and implementation plan](README.md#start-here) are still draft.
+This board owns choices about the harness and deterministic fake that apply only to M2. Sharon approved D79–D86 during detailed design. The [M2 design, acceptance cases and implementation plan](README.md#start-here) are still draft.
 
 ## D79 — configurable simulated tool-call count
 
@@ -46,6 +46,12 @@ A separate total and a repeating pattern would make long, repetitive scenarios s
 
 Requiring at least one action could catch an accidentally empty tool fixture, but a reviewer answering directly would then need a different fixture. A test that expects five reads already checks its own required count. [M2-T06](test-cases.md#configurable-count-acceptance) covers both the zero-call and multiple-call paths. The behavior when an author omits the sequence remains open.
 
+## D86 — reuse a configured fake across independent runs
+
+2026-12-11 · **Approved by Sharon** after clarifying option A using parallel reviewers with different prompts and permissions. Assembly can build a harness with a configured fake once per scenario and reuse the pair for sequential or overlapping calls. It can build another pair when a caller needs a different script. Each call starts at the first action and uses its own request, prepared permissions, callback and execution state. Each caller receives its own run’s outcome. A caller collecting events for separate reviews supplies a separate recording destination for each invocation.
+
+Constructing a fresh pair for every call makes it easy to inspect each fixture in isolation but repeats setup. Reuse exercises D75’s same-adapter isolation with the same or different roles. This choice concerns the M2 fake. Stage 05 owns the lifetime of real provider sessions. See the [run behavior](design.md#independent-runs-on-a-shared-fake) and [M2-T05](test-cases.md#overlapping-runs-acceptance).
+
 ## Shared decisions used by M2
 
 | Stage decision | Consequence for the M2 harness or fake |
@@ -59,5 +65,5 @@ Requiring at least one action could catch an accidentally empty tool fixture, bu
 | ID and owner | Status and remaining M2 work |
 |---|---|
 | Q36 · M2 design | **Partly answered.** D79–D85 settle the planned count and order from the action sequence (including zero calls for an explicitly empty sequence), action-based authoring, optional per-action payloads, and default success with an optional explicit final result. Remaining details cover omitted sequences, any length limit, Python setup, fake message shapes and fixture values including default final text. Random variation is an earlier suggestion. The optional watchable delay belongs to [M3 design](../milestone-plan.md#s04m3--one-deterministic-application-agent). |
-| Q30 · M2 design, within the shared adapter selection decision | **Partly answered.** The stage already chose provider selection and injection. Settle the harness entry point, fake construction, mapper placement and per-run state. |
+| Q30 · M2 design, within the shared adapter selection decision | **Partly answered.** D22 settles provider selection and injection. D86 settles optional harness/fake reuse and isolation of mutable execution state per run. Exact constructor and entry-point declarations and concrete mapper placement are still in draft. |
 | Q17 · M2 design for the test observations | **Open for M2.** Specify what the recording handler and fake state must show for startup, cleanup and failure. The [stage board](../decisions.md) retains the wider execution logging question. |

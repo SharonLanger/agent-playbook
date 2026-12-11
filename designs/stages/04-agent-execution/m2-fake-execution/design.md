@@ -10,6 +10,10 @@
 
 The [stage specification](../specifications.md) governs D42–D49, D62 and D75–D77. [M1 file-scope cases](../m1-contracts-models/test-cases.md) supply the fake preparation expectations, including omitted and empty settings. File operations, production telemetry, runtime-control hooks and native enforcement stay with their recorded owners. BC04 is pending in the [milestone plan](../milestone-plan.md).
 
+## Independent runs on a shared fake
+
+Under [D86](decisions.md#d86--reuse-a-configured-fake-across-independent-runs), the caller may reuse one harness and its injected fake whenever the same scenario fits. Each call passes its own request and handler. The fake prepares that request’s permissions, starts the script from its first action and keeps its position and any mutable mapping state local to that invocation. The harness routes events and the returned result to the corresponding run. A caller running the same role twice can supply two recording handlers to keep separate transcripts. A different script can use a separately configured fake. [M2-T05](test-cases.md#overlapping-runs-acceptance) exercises simultaneous calls on the same pair.
+
 ## Configurable simulated calls
 
 **Approved · [D79](decisions.md#d79--configurable-simulated-tool-call-count).** Under [D84](decisions.md#d84--one-simulated-call-per-ordered-action), the author sets the planned call count by supplying one ordered action for each simulated tool call. The length of that sequence is the total. The same ordinary execution request can therefore demonstrate either two or five calls. On the successful path the fake emits its scripted provider messages, the mapper translates them, and the handler receives exactly one `ToolCallObserved` and one matching `ToolResultObserved` per call. The fake can use a tool repeatedly. Each scripted call supplies a distinct execution-local ID that its result repeats. The script produces repeatable output for the same setup and request.
@@ -44,4 +48,4 @@ Under [D83](decisions.md#d83--default-success-and-optional-final-result), a scen
 
 [Q36 on the M2 board](decisions.md#open-questions) still needs the exact action setup syntax, the provider-shaped message and payload fixtures, and any default final text. Behavior when the author omits the sequence and any sequence length limit remain open. A seed, a delay and a fixed five-call default have no approval under D79.
 
-Then settle the harness entry point, fake construction and per-run mapper state (Q30), the fake mapper’s location, and which facts the tests must observe for startup, cleanup and failure (Q17). The approved placement is `execution/harness.py` with the fake under `execution/adapters/`. The public declarations, fixtures and M2 acceptance package still require review.
+Q30 still needs the exact constructor and harness entry-point declarations and the location of the concrete fake mapper. Q17 still needs the observations for startup, cleanup and failure. The approved placement is `execution/harness.py` with the fake under `execution/adapters/`. The public declarations, fixtures and M2 acceptance package still require review.
