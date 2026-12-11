@@ -120,6 +120,7 @@ def test_t04_root_defaults_for_each_file_tool_and_permission_group(
     declarations: tuple[ToolRequest, ...],
     use_process_directory: bool,
 ) -> None:
+    tmp_path = tmp_path.resolve()
     origin = tmp_path / "process"
     origin.mkdir()
     monkeypatch.chdir(origin)
@@ -132,17 +133,19 @@ def test_t04_root_defaults_for_each_file_tool_and_permission_group(
         directory=None if use_process_directory else str(configured),
     )
 
-    async def move_process_after_preparation(_options: object) -> None:
-        assert fake_probe.attempts == fake_probe.sessions == []
-        monkeypatch.chdir(tmp_path)
+    def move_process_during_first_resolution(_declaration: ToolRequest) -> None:
+        if len(fake_probe.declarations) == 1:
+            assert fake_probe.attempts == fake_probe.sessions == []
+            monkeypatch.chdir(tmp_path)
 
-    fake_probe.before_start = move_process_after_preparation
+    fake_probe.before_resolve = move_process_during_first_resolution
     recorder, result = run_fake(
         FakeAdapter(actions=[FakeAction(tool.tool_id) for tool in declarations]),
         request,
     )
 
     options = fake_probe.sessions[0].options
+    assert Path.cwd() == tmp_path
     assert options.working_directory == expected
     for group in (options.available, options.auto_approved, options.disallowed):
         assert [(rule.tool_id, rule.paths) for rule in group] == [
@@ -256,6 +259,29 @@ def test_t04_null_input_is_observed_but_cannot_authorize_a_read() -> None:
 
 
 @pytest.mark.parametrize(
+    ("directory", "target"),
+    [("/repo", "docs/.."), ("/repo", "/repo"), ("/repo/docs", "..")],
+    ids=["lexical-root", "absolute-root", "known-ancestor"],
+)
+def test_t04_known_directories_cannot_be_used_as_file_targets(
+    directory: str, target: str
+) -> None:
+    request = file_request(
+        directory=directory, available=(ToolRequest("read_file", ("/repo",)),)
+    )
+    recorder, result = run_fake(
+        FakeAdapter(actions=[FakeAction("read_file", input={"path": target})]), request
+    )
+
+    ((call, observation),) = recorder.pairs()
+    assert call.input == {"path": target}
+    assert observation.status is ToolStatus.FAILED
+    assert result.status is ExecutionStatus.FAILED
+    assert result.error is not None and "usable file path" in result.error
+    assert observation.output == result.error
+
+
+@pytest.mark.parametrize(
     ("scope", "allowed_path", "blocked_path"),
     [
         ("docs/guide.md", "docs/guide.md", "docs/guide.md.bak"),
@@ -287,7 +313,10 @@ def test_t04_scope_matches_only_whole_path_components(
 def test_t04_public_resolver_and_relative_working_directory_preserve_group_meaning(
     fake_probe: FakeProbe, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    monkeypatch.chdir(tmp_path)
+    tmp_path = tmp_path.resolve()
+    origin = tmp_path / "process"
+    origin.mkdir()
+    monkeypatch.chdir(origin)
     declared = ToolRequest("read_file", ("docs/./sub/..", "shared"))
     approval = ToolRequest("edit_file", ("docs",))
     request = file_request(
@@ -308,10 +337,17 @@ def test_t04_public_resolver_and_relative_working_directory_preserve_group_meani
     assert fake_probe.sessions == fake_probe.attempts == []
     fake_probe.declarations.clear()
 
+    def move_process_during_first_resolution(_declaration: ToolRequest) -> None:
+        if len(fake_probe.declarations) == 1:
+            assert fake_probe.attempts == fake_probe.sessions == []
+            monkeypatch.chdir(tmp_path)
+
+    fake_probe.before_resolve = move_process_during_first_resolution
     recorder, _ = run_fake(adapter, request)
 
     prepared = fake_probe.sessions[0].options
-    base = tmp_path / "checkout"
+    base = origin / "checkout"
+    assert Path.cwd() == tmp_path
     assert prepared.working_directory == base
     read_paths = (base / "docs", base / "shared")
     edit_paths = (base / "docs",)
@@ -448,6 +484,38 @@ def test_t04_reviewer_receives_original_resolution_error_before_startup(
         coder_recorder, coder_result, coder_events = coder_state
         assert coder_recorder.events == coder_events
         coder_recorder.assert_finished(coder_result)
+
+
+@pytest.mark.parametrize("group", ["approval", "denial"])
+def test_t04_nul_scope_is_rejected_before_normalization_or_startup(
+    fake_probe: FakeProbe, group: str
+) -> None:
+    grant = ToolRequest("edit_file", ("docs",))
+    if group == "approval":
+        offending = ToolRequest("edit_file", ("docs/not\0a-file/..",))
+        request = file_request(available=(grant,), approved=(offending,))
+    else:
+        offending = ToolRequest("edit_file", ("docs/private\0",))
+        request = file_request(
+            available=(grant,), approved=(grant,), denied=(offending,)
+        )
+    adapter = FakeAdapter(
+        actions=[FakeAction("edit_file", input={"path": "docs/private"})]
+    )
+    recorder = Recorder()
+
+    with pytest.raises(ToolResolutionError, match="NUL") as direct:
+        adapter.resolve_tool(offending)
+    with pytest.raises(ToolResolutionError, match="NUL") as caught:
+        asyncio.run(Harness(adapter).run(request, on_event=recorder.handle))
+
+    assert "FakeAdapter" in str(direct.value) and repr(offending) in str(direct.value)
+    assert "FakeAdapter" in str(caught.value) and repr(offending) in str(caught.value)
+    assert caught.value is fake_probe.resolution_errors[-1] is fake_probe.failures[0]
+    assert fake_probe.declarations[-1] is offending
+    assert fake_probe.entries == [request]
+    assert recorder.events == [ExecutionStarted()]
+    assert fake_probe.sessions == fake_probe.messages == fake_probe.attempts == []
 
 
 @pytest.mark.parametrize(("tier", "effort"), list(product(ModelTier, ModelEffort)))

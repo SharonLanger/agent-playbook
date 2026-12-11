@@ -55,6 +55,7 @@ class FakeProbe:
         default_factory=list[tuple[_FakeSession, FakeToolUseBlock]]
     )
     timeline: list[str] = field(default_factory=list[str])
+    before_resolve: Callable[[ToolRequest], None] | None = None
     before_start: Callable[[_FakeOptions], Awaitable[None]] | None = None
     cleanup_error: BaseException | None = None
     unsupported_scope: ToolRequest | None = None
@@ -86,6 +87,8 @@ class FakeProbe:
             adapter: FakeAdapter, declaration: ToolRequest
         ) -> _FakeToolBinding:
             self.declarations.append(declaration)
+            if self.before_resolve is not None:
+                self.before_resolve(declaration)
             try:
                 if declaration is self.unsupported_scope:
                     raise ToolResolutionError(

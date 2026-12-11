@@ -196,13 +196,16 @@ def test_t05_overlap_during_delivery_then_reuse(fake_probe: FakeProbe) -> None:
             fake_probe.declarations[0] is scope_a
             and fake_probe.declarations[1] is scope_b
         )
-        assert [
-            (session.options.task, session.options.available[0].paths)
-            for session in fake_probe.sessions
-        ] == [
+        expected = [
             (request_a.task, (Path("/repo/docs"),)),
             (request_b.task, (Path("/repo/docs/public"),)),
         ]
+        for session, (task, paths) in zip(fake_probe.sessions, expected, strict=True):
+            assert session.options.task == task
+            assert [
+                (rule.tool_id, rule.paths) for rule in session.options.available
+            ] == [("read_file", paths)]
+            assert session.options.auto_approved == session.options.disallowed == ()
         assert fake_probe.releases == list(reversed(fake_probe.sessions))
 
         transcripts = (list(first.events), list(second.events))
@@ -273,13 +276,16 @@ def test_t05_overlap_after_preparation_and_before_startup(
             fake_probe.declarations[0] is scope_a
             and fake_probe.declarations[1] is scope_b
         )
-        assert [
-            (session.options.task, session.options.available[0].paths)
-            for session in fake_probe.sessions
-        ] == [
+        expected = [
             (request_b.task, (Path("/repo/src"), Path("/repo/shared"))),
             (request_a.task, (Path("/repo/docs"), Path("/repo/shared"))),
         ]
+        for session, (task, paths) in zip(fake_probe.sessions, expected, strict=True):
+            assert session.options.task == task
+            assert [
+                (rule.tool_id, rule.paths) for rule in session.options.available
+            ] == [("read_file", paths)]
+            assert session.options.auto_approved == session.options.disallowed == ()
         assert [session for session, _ in fake_probe.attempts] == fake_probe.sessions
         assert fake_probe.releases == fake_probe.sessions
         for recorder, result in ((first, task_a.result()), (second, result_b)):

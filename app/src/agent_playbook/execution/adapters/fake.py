@@ -134,6 +134,8 @@ class _FakeSession:
 
         options = self.options
         target = Path(normpath(options.working_directory / path))
+        if options.working_directory.is_relative_to(target):
+            return f"{call.tool_name} needs a usable file path, got a directory at {path!r}"
         if any(rule.matches(call.tool_name, target) for rule in options.disallowed):
             return f"{call.tool_name} is explicitly denied at {path!r}"
         if not any(rule.matches(call.tool_name, target) for rule in options.available):
@@ -183,6 +185,10 @@ class FakeAdapter(ExecutionAdapter[_FakeToolBinding]):
         if request.tool_id not in _FILE_TOOLS:
             raise ToolResolutionError(
                 f"FakeAdapter cannot resolve {request!r}: unknown tool"
+            )
+        if any("\0" in scope for scope in request.values or ()):
+            raise ToolResolutionError(
+                f"FakeAdapter cannot resolve {request!r}: file scope contains a NUL character"
             )
         return _FakeToolBinding(request.tool_id, request.values)
 
