@@ -279,7 +279,12 @@ class FakeAdapter(ExecutionAdapter[_FakeToolBinding]):
     async def run(
         self, request: ExecutionRequest, *, on_event: EventHandler
     ) -> ExecutionResult:
-        directory = Path(abspath(request.settings.system.working_directory or "."))
+        working_directory = request.settings.system.working_directory
+        if working_directory is not None and "\0" in working_directory:
+            raise ValueError(
+                f"FakeAdapter working directory {working_directory!r} contains a NUL character"
+            )
+        directory = Path(abspath(working_directory or "."))
         session = await self._start_session(self._prepare(request, directory))
         try:
             result = await self._run_actions(session, on_event)

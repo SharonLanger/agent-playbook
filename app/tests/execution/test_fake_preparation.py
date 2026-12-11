@@ -518,6 +518,34 @@ def test_t04_nul_scope_is_rejected_before_normalization_or_startup(
     assert fake_probe.sessions == fake_probe.messages == fake_probe.attempts == []
 
 
+@pytest.mark.parametrize(
+    "directory",
+    ["/repo/unusable\0directory/..", "unusable\0directory/.."],
+    ids=["absolute", "relative"],
+)
+def test_t04_nul_working_directory_is_rejected_before_preparation(
+    fake_probe: FakeProbe, directory: str
+) -> None:
+    denial = ToolRequest("read_file", ("private",))
+    request = file_request(directory=directory, denied=(denial,))
+    assert request.settings.system.working_directory == directory
+    assert request.settings.tools.available is None
+    adapter = FakeAdapter(actions=[FakeAction("read_file")])
+    recorder = Recorder()
+
+    with pytest.raises(
+        ValueError, match="FakeAdapter working directory.*NUL"
+    ) as caught:
+        asyncio.run(Harness(adapter).run(request, on_event=recorder.handle))
+
+    assert repr(directory) in str(caught.value)
+    assert fake_probe.failures[0] is caught.value
+    assert fake_probe.entries == [request]
+    assert recorder.events == [ExecutionStarted()]
+    assert fake_probe.declarations == fake_probe.sessions == fake_probe.releases == []
+    assert fake_probe.messages == fake_probe.attempts == fake_probe.returns == []
+
+
 @pytest.mark.parametrize(("tier", "effort"), list(product(ModelTier, ModelEffort)))
 def test_t04_requested_model_tier_and_effort_are_independent(
     fake_probe: FakeProbe, tier: ModelTier, effort: ModelEffort
