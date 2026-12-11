@@ -18,7 +18,7 @@ Under [D86](decisions.md#d86--reuse-a-configured-fake-across-independent-runs), 
 
 **Approved · [D79](decisions.md#d79--configurable-simulated-tool-call-count).** Under [D84](decisions.md#d84--one-simulated-call-per-ordered-action), the author sets the planned call count by supplying one ordered action for each simulated tool call. The length of that sequence is the total. The same ordinary execution request can therefore demonstrate either two or five calls. On the successful path the fake emits its scripted provider messages, the mapper translates them, and the handler receives exactly one `ToolCallObserved` and one matching `ToolResultObserved` per call. The fake can use a tool repeatedly. Each scripted call supplies a distinct execution-local ID that its result repeats. The script produces repeatable output for the same setup and request.
 
-Under [D85](decisions.md#d85--an-explicitly-empty-action-sequence-is-valid), an explicitly empty sequence schedules zero tool calls. A reviewer can return a direct answer from the prompt even when the request permits reads. The fake still prepares the invocation and the harness delivers start and finish on normal return.
+Under [D87](decisions.md#d87--fake-setup-requires-an-action-sequence), the author must supply the action sequence when configuring the fake. Omitting it raises a setup error before any request or handler is involved. Under [D85](decisions.md#d85--an-explicitly-empty-action-sequence-is-valid), an explicitly empty sequence schedules zero tool calls. A reviewer can return a direct answer from the prompt even when the request permits reads. The fake still prepares the invocation and the harness delivers start and finish on normal return.
 
 The count covers simulated actions after session preparation. Startup, text, finish and the number of available tools do not contribute to it. The shared request and harness take the existing M1 inputs. Failure and cancellation still stop delivery as specified above, even if the script has more actions. [M2-T06](test-cases.md#configurable-count-acceptance) checks the mapper path and observed pairs.
 
@@ -46,6 +46,6 @@ Under [D83](decisions.md#d83--default-success-and-optional-final-result), a scen
 
 ## Choices for detailed design
 
-[Q36 on the M2 board](decisions.md#open-questions) still needs the exact action setup syntax, the provider-shaped message and payload fixtures, and any default final text. Behavior when the author omits the sequence and any sequence length limit remain open. A seed, a delay and a fixed five-call default have no approval under D79.
+[Q36 on the M2 board](decisions.md#open-questions) still needs the exact action setup syntax, the provider-shaped message and payload fixtures, and any default final text. Any upper limit on sequence length remains open. A seed, a delay and a fixed five-call default have no approval under D79.
 
 Q30 still needs the exact constructor and harness entry-point declarations and the location of the concrete fake mapper. Q17 still needs the observations for startup, cleanup and failure. The approved placement is `execution/harness.py` with the fake under `execution/adapters/`. The public declarations, fixtures and M2 acceptance package still require review.
