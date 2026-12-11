@@ -51,3 +51,16 @@ Sharon's continuation message in the implementation session on 2026-12-11 author
 The authorized correction is the fake-only M2-T04 directory action target finding. Its three literal targets are `docs/`, `docs/.` and `docs/sub/..`, for each of read, edit and write. The case uses one action, a recursive `docs/` scope, and preapproval for edits and writes. Delivery must include the original call, the matching failed tool result and normal finish with the same failed result returned to the caller. Within that same scope, `docs/sub/../guide.md` must still succeed and `docs/../outside.md` must still fail. The pinned approval, initial three rounds and [F01](../follow-ups.md) remain the historical record. Guarded registration belongs to the originating design session on #74.
 
 GitHub and the clean local checkout verified the continuation starts at the previously published head `2e1113b41b9637b3e8fd4b8de05030ca669bfbd2` of draft [#76](https://github.com/SharonLanger/agent-playbook/pull/76), with main still at `dec79885519f3e362f309307113fb7b4b91bbc24`. The application tree matches the previously reviewed candidate `4dd723159ad5ad84b3a2b7eb89b2b383ba2d3231`. The original approval at `ba43312d2997c24e8002f6e162ad108da01a7a8a` governs the design. Round 05 is conditional on either independent reviewer requiring further work on this same correction.
+
+## Round 04 final review disposition
+
+The design-drift and test-gap reviewers independently returned **PASS** on the same frozen candidate `27b578cea66e4426882ec400b31891550e821e37`. DD05, the final design-review directory-target finding, is closed. Four total rounds were used. Conditional round 05 was unused.
+
+- [Implementation and prior-runtime red evidence](round-04/implementation.md)
+- [Independent design drift — PASS](round-04/design-drift.md)
+- [Independent test gaps — PASS, updated M2-T04 map](round-04/test-gap.md)
+- [Orchestrator disposition and local verification](round-04/orchestrator.md)
+
+Nine scoped directory cases failed for the intended reason against the previous runtime and passed against the correction. Three lexical scope controls also passed. The full execution suite passed 213 tests, including 117 M2 cases. The full gate passed 793 tests. The clean installed-wheel check verified both directory failures and a valid read, with finish/caller identity. Prior required findings remain closed. DD03/[F01](../follow-ups.md) remains advisory.
+
+The post-candidate diff adds the four round 04 reports and updates this status. [Draft PR #76](https://github.com/SharonLanger/agent-playbook/pull/76) records the exact published head and hosted quality result. The originating design session owns guarded registration on #74. Sharon's separate acceptance and merge decision remain pending.
