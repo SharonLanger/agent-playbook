@@ -1,0 +1,25 @@
+# S04.M2 implementation review status
+
+## Approval
+
+Sharon's message in the implementation session is the approval reference. The approved contract is [ba43312d2997c24e8002f6e162ad108da01a7a8a](https://github.com/SharonLanger/agent-playbook/commit/ba43312d2997c24e8002f6e162ad108da01a7a8a).
+
+> I approve the S04.M2 design, test cases, implementation plan and paths at commit ba43312d2997c24e8002f6e162ad108da01a7a8a. Start implementation. Record this message and SHA as my approval reference.
+>
+> Follow the updated handover:
+> https://github.com/SharonLanger/agent-playbook/blob/546ffa5c56b684d14022ecf20bc317892e102f43/designs/stages/04-agent-execution/m2-fake-execution/codex-handoff.md
+>
+> Use GPT-6.2 Sol High for orchestration, coding and both independent reviews. Use GPT-6.2 Astra High for unusual technical issues as described in the handover. If blocked, return the evidence and options to me.
+>
+> Open a separate draft implementation PR targeting main. Keep #74 and #45 open. Return the reviewed commit, both verdicts and test evidence for my review before any merge.
+
+## Implementation base
+
+- Branch `stage-04-m2-fake-execution` targets `main` from `dec79885519f3e362f309307113fb7b4b91bbc24`. GitHub compare verified no intervening changes since the handover's checked base. That base includes S04.M1 from #73.
+- Design PRs [#74](https://github.com/SharonLanger/agent-playbook/pull/74) and [#45](https://github.com/SharonLanger/agent-playbook/pull/45) were open drafts at preflight. #74 is on handover revision `546ffa5c56b684d14022ecf20bc317892e102f43`. The two commits differ only by the handover and survey documents.
+- `python3 designs/atlas/build.py --check` passed on the implementation base. The viewer difference documented for the Stage 04 design branch belongs to that branch.
+- The interpreter and environment use CPython 3.13.5 and uv 0.13.6. `uv sync --locked --python 3.13.5` succeeded after replacing the initially selected uv 0.13.9 with the required version.
+
+## Scope and placement
+
+The milestone uses the merged M1 request, result, adapter, callback and mapper contracts. The harness owns the shared start, invoke and finish sequence. The fake and mapper belong under execution adapters and use virtual actions, path scopes and deterministic fixtures. Tests remain under `app/tests/execution/`. This follows D22, D42–D49, D58–D64, D75–D77 and D79–D89 in the pinned package. The agent execution and harness explorations were consulted for boundaries and their deferred hooks, native SDKs and advanced lifecycle proposals. The approved package authorizes no guarded amendments.
