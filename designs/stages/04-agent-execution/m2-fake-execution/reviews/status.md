@@ -23,3 +23,11 @@ Sharon's message in the implementation session is the approval reference. The ap
 ## Scope and placement
 
 The milestone uses the merged M1 request, result, adapter, callback and mapper contracts. The harness owns the shared start, invoke and finish sequence. The fake and mapper belong under execution adapters and use virtual actions, path scopes and deterministic fixtures. Tests remain under `app/tests/execution/`. This follows D22, D42–D49, D58–D64, D75–D77 and D79–D89 in the pinned package. The agent execution and harness explorations were consulted for boundaries and their deferred hooks, native SDKs and advanced lifecycle proposals. The approved package authorizes no guarded amendments.
+
+## Review history
+
+| Round | Frozen code/test candidate | Implementation | Design drift | Test gaps | Disposition |
+|---|---|---|---|---|---|
+| 01 | `dd7f54466545f36fc8ae5bba328ad05200131ccd` | [Implementation](round-01/implementation.md) | [CHANGES REQUIRED](round-01/design-drift.md) | [CHANGES REQUIRED](round-01/test-gap.md) | [Findings and evidence](round-01/orchestrator.md) |
+
+Round 01 findings DD01, DD02, TG01 and TG02 were routed to the coder for round 02. DD03 is an advisory covered by [F01](../follow-ups.md). The test maps in the coder and test-gap reports name executable pytest assertions and record which round-01 checks needed stronger discrimination.
