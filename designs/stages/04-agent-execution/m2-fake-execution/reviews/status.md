@@ -64,3 +64,13 @@ The design-drift and test-gap reviewers independently returned **PASS** on the s
 Nine scoped directory cases failed for the intended reason against the previous runtime and passed against the correction. Three lexical scope controls also passed. The full execution suite passed 213 tests, including 117 M2 cases. The full gate passed 793 tests. The clean installed-wheel check verified both directory failures and a valid read, with finish/caller identity. Prior required findings remain closed. DD03/[F01](../follow-ups.md) remains advisory.
 
 The post-candidate diff adds the four round 04 reports and updates this status. [Draft PR #76](https://github.com/SharonLanger/agent-playbook/pull/76) records the exact published head and hosted quality result. The originating design session owns guarded registration on #74. Sharon's separate acceptance and merge decision remain pending.
+
+## Folder-permission correction authorization
+
+Sharon directed continuation on the existing draft implementation PR #76 and supplied this authorization in the implementation session on 2026-12-11:
+
+> I authorize round 5 for the folder-permission finding below. I also authorize round 6, without asking me again, if either independent reviewer or the originating design reviewer identifies a remaining correctness or test gap in this same area. Stop early when the finding is closed, both independent reviewers pass the same candidate, and verification passes. If a fix requires a new design decision, or required findings remain after round 6, return the evidence and options to me. Record this message as my authorization.
+
+The request concerns directory evidence carried by a permission declaration. Under `/repo`, the explicit recursive scope `docs/` must allow its permitted file descendants and disallow a file operation targeting that directory as `docs`, `./docs` or `/repo/docs`. Sharon required red evidence on the round 04 runtime for read, edit and write, continued support for extensionless files and lexical path normalization, and adversarial checks for denial precedence, overlapping scopes and additional grants. The correction stays in the fake. F01, M1 and the guarded design remain separate.
+
+GitHub and the clean checkout verified the starting published head `d34db6e5992dfa3ad32c4250fd96851f5c1e2856` with main at `dec79885519f3e362f309307113fb7b4b91bbc24`. Its application tree matches the round 04 candidate `27b578cea66e4426882ec400b31891550e821e37`. The approved design is `ba43312d2997c24e8002f6e162ad108da01a7a8a`. All four earlier rounds are retained.
