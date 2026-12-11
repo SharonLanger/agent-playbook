@@ -41,3 +41,13 @@ Round 03 closed DD04. Both reviewers passed the same frozen code/test candidate 
 - [Final acceptance map and independent test evidence](round-03/test-gap.md) traces all M2-T01–T09 assertions and the survey regressions. The execution suite passed 201 cases, including 105 M2 cases. The application gate passed 781 tests.
 - [Final release, wheel, Atlas and environment evidence](round-03/orchestrator.md) includes the exact commands, tested revision, wheel digest, isolated smoke source and resolved module origins.
 - The post-candidate commit adds this status and the round 03 reports. See [draft PR #76](https://github.com/SharonLanger/agent-playbook/pull/76) for the exact published head, candidate-to-head comparison and hosted PR quality. Sharon and the originating design session review the diff before accepting or authorizing merge.
+
+## Final design review correction authorization
+
+Sharon's continuation message in the implementation session on 2026-12-11 authorizes this scoped reopening:
+
+> Continue S04.M2 on the existing draft PR #76. I authorize round 4 to fix the directory-target issue found in final design review. If either independent reviewer finds that the same correction still needs work, I also authorize round 5. Stop as soon as both reviewers pass the same candidate. Record this message as my authorization for the additional rounds.
+
+The authorized correction is the fake-only M2-T04 directory action target finding. Its three literal targets are `docs/`, `docs/.` and `docs/sub/..`, for each of read, edit and write. The case uses one action, a recursive `docs/` scope, and preapproval for edits and writes. Delivery must include the original call, the matching failed tool result and normal finish with the same failed result returned to the caller. Within that same scope, `docs/sub/../guide.md` must still succeed and `docs/../outside.md` must still fail. The pinned approval, initial three rounds and [F01](../follow-ups.md) remain the historical record. Guarded registration belongs to the originating design session on #74.
+
+GitHub and the clean local checkout verified the continuation starts at the previously published head `2e1113b41b9637b3e8fd4b8de05030ca669bfbd2` of draft [#76](https://github.com/SharonLanger/agent-playbook/pull/76), with main still at `dec79885519f3e362f309307113fb7b4b91bbc24`. The application tree matches the previously reviewed candidate `4dd723159ad5ad84b3a2b7eb89b2b383ba2d3231`. The original approval at `ba43312d2997c24e8002f6e162ad108da01a7a8a` governs the design. Round 05 is conditional on either independent reviewer requiring further work on this same correction.
