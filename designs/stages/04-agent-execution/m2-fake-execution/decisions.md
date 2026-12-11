@@ -1,6 +1,6 @@
 # S04.M2 decisions and open questions
 
-This board owns choices about the harness and deterministic fake that apply only to M2. Sharon approved D79–D87 during detailed design. The [M2 design, acceptance cases and implementation plan](README.md#start-here) are still draft.
+This board owns choices about the harness and deterministic fake that apply only to M2. Sharon approved D79–D88 during detailed design. The [M2 design, acceptance cases and implementation plan](README.md#start-here) are still draft.
 
 ## D79 — configurable simulated tool-call count
 
@@ -58,6 +58,12 @@ Constructing a fresh pair for every call makes it easy to inspect each fixture i
 
 Defaulting to an empty sequence would save a few characters in a direct-answer scenario. It would also allow a fixture intended to exercise the mapper to return success after its author forgot the script. Requiring the sequence catches that mistake at setup. The [M2-T06 setup and run cases](test-cases.md#configurable-count-acceptance) verify both behaviors. The exact Python constructor spelling remains open.
 
+## D88 — scenario-controlled disconnect
+
+2026-12-11 · **Approved by Sharon** when he selected option A. The scenario author may configure the fake to disconnect after a chosen number of completed simulated tool actions. In a five-read scenario configured to disconnect after two, the fake awaits delivery of the second matching result, raises before the third call, and cleans up. The caller receives the original exception. The handler receives no finish event. Omitting the setting leaves the usual normal-return path available under D83.
+
+Injecting the disconnect only from a test would keep fake setup smaller, but a standalone caller would need special test code to reproduce the same failure. The optional scenario setting makes this case repeatable with the ordinary fake and its mapper. D84 still counts five planned calls. D86 keeps the completed-action count local to each invocation. The stage’s exception and cleanup rules govern the outcome. See [M2-T02](test-cases.md#simulated-disconnect-acceptance) and the [design](design.md#simulated-disconnect).
+
 ## Shared decisions used by M2
 
 | Stage decision | Consequence for the M2 harness or fake |
@@ -70,6 +76,6 @@ Defaulting to an empty sequence would save a few characters in a direct-answer s
 
 | ID and owner | Status and remaining M2 work |
 |---|---|
-| Q36 · M2 design | **Partly answered.** D79–D85 settle the planned count and order from the action sequence (including zero calls for an explicitly empty sequence), action-based authoring, optional per-action payloads, and default success with an optional explicit final result. D87 requires the action sequence at setup. Remaining details cover any length limit, Python setup syntax, fake message shapes and fixture values including default final text. Random variation is an earlier suggestion. The optional watchable delay belongs to [M3 design](../milestone-plan.md#s04m3--one-deterministic-application-agent). |
+| Q36 · M2 design | **Partly answered.** D79–D85 settle the planned count and order from the action sequence (including zero calls for an explicitly empty sequence), action-based authoring, optional per-action payloads, and default success with an optional explicit final result. D87 requires the action sequence at setup. D88 lets an author select a disconnect after a completed action. Remaining details cover any length limit, Python setup syntax, fake message shapes and fixture values including default final text. Random variation is an earlier suggestion. The optional watchable delay belongs to [M3 design](../milestone-plan.md#s04m3--one-deterministic-application-agent). |
 | Q30 · M2 design, within the shared adapter selection decision | **Partly answered.** D22 settles provider selection and injection. D86 settles optional harness/fake reuse and isolation of mutable execution state per run. Exact constructor and entry-point declarations and concrete mapper placement are still in draft. |
-| Q17 · M2 design for the test observations | **Open for M2.** Specify what the recording handler and fake state must show for startup, cleanup and failure. The [stage board](../decisions.md) retains the wider execution logging question. |
+| Q17 · M2 design for the test observations | **Partly answered.** D88 and M2-T02 specify the event boundary, caller exception and cleanup evidence for a simulated disconnect. The remaining draft must specify the local observations for startup and the other failure and cleanup paths. The [stage board](../decisions.md) retains the wider execution logging question. |

@@ -44,8 +44,12 @@ Under [D82](decisions.md#d82--default-payloads-and-per-action-overrides), the fa
 
 Under [D83](decisions.md#d83--default-success-and-optional-final-result), a scenario that runs to normal completion returns an M1 `ExecutionResult` with status `completed` by default. The scenario can supply an explicit result for that run. For example, after five successful reads the fake can return `failed` with an error explaining that the requested section was missing. The five tool results still report successful reads. On either normal return, the harness awaits `ExecutionFinished` and returns its result by identity. An earlier adapter or handler exception still propagates and skips finish. [M2-T01](test-cases.md#final-result-acceptance) covers the normal-return variants and M2-T02 covers exceptions.
 
+## Simulated disconnect
+
+Under [D88](decisions.md#d88--scenario-controlled-disconnect), a scenario may ask the fake to disconnect after a selected number of completed tool actions. Count a call/result pair when its matching result callback has returned. The fake then raises before delivering any further messages. For five reads with a disconnect after two, the handler observes two paired reads, the fake cleans up, and the caller catches the disconnect exception. The remaining three reads never start. There is no finish event or returned result on this path. Without a disconnect, the same five reads can complete normally with the D83 result. [M2-T02](test-cases.md#simulated-disconnect-acceptance) checks both runs.
+
 ## Choices for detailed design
 
 [Q36 on the M2 board](decisions.md#open-questions) still needs the exact action setup syntax, the provider-shaped message and payload fixtures, and any default final text. Any upper limit on sequence length remains open. A seed, a delay and a fixed five-call default have no approval under D79.
 
-Q30 still needs the exact constructor and harness entry-point declarations and the location of the concrete fake mapper. Q17 still needs the observations for startup, cleanup and failure. The approved placement is `execution/harness.py` with the fake under `execution/adapters/`. The public declarations, fixtures and M2 acceptance package still require review.
+Q30 still needs the exact constructor and harness entry-point declarations and the location of the concrete fake mapper. Q17 still needs the observations for startup and failure paths beyond the simulated disconnect. The approved placement is `execution/harness.py` with the fake under `execution/adapters/`. The public declarations, fixtures and M2 acceptance package still require review.
