@@ -1,3 +1,5 @@
 # Execution tests
 
-Place deterministic tests for `execution/` here as behavior is introduced. This folder reserves the agreed test boundary; it contains no new feature implementation.
+This folder covers the shared execution contracts and the deterministic
+harness, fake adapter and mapper. The fake's tests observe callback delivery,
+session preparation and cleanup using local test fixtures and virtual paths.
