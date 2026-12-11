@@ -39,6 +39,11 @@ _MODEL_EFFORTS = {model: frozenset(ModelEffort) for model in _MODEL_NAMES.values
 _SYSTEM_INSTRUCTIONS = ("Simulate the configured actions.",)
 
 
+def _is_directory_spelling(path: str) -> bool:
+    # Normalization removes trailing separators and terminal dot components.
+    return basename(path) in ("", ".", "..")
+
+
 class _Omitted(Enum):
     VALUE = auto()
 
@@ -96,9 +101,9 @@ class _FakeToolBinding:
 class _FileRule:
     tool_id: str
     paths: tuple[Path, ...]
+    directory_paths: tuple[Path, ...] = ()
 
     def matches(self, tool_id: str, target: Path) -> bool:
-        # In the virtual fixture the target is the file and its parents are directories.
         return self.tool_id == tool_id and any(
             target.is_relative_to(path) for path in self.paths
         )
@@ -119,6 +124,12 @@ class _FakeOptions:
 class _FakeSession:
     def __init__(self, options: _FakeOptions) -> None:
         self.options = options
+        self._known_directories = frozenset(
+            path
+            for group in (options.available, options.auto_approved, options.disallowed)
+            for rule in group
+            for path in rule.directory_paths
+        )
         self._closed = False
 
     def close(self) -> None:
@@ -132,11 +143,17 @@ class _FakeSession:
         if not isinstance(path, str) or not path.strip() or "\0" in path:
             return f"{call.tool_name} needs a usable file path"
 
-        # Normalization removes trailing separators and terminal dot components.
-        directory_spelling = basename(path) in ("", ".", "..")
+        directory_spelling = _is_directory_spelling(path)
         options = self.options
         target = Path(normpath(options.working_directory / path))
-        if directory_spelling or options.working_directory.is_relative_to(target):
+        if (
+            directory_spelling
+            or options.working_directory.is_relative_to(target)
+            or any(
+                directory.is_relative_to(target)
+                for directory in self._known_directories
+            )
+        ):
             return f"{call.tool_name} needs a usable file path, got a directory at {path!r}"
         if any(rule.matches(call.tool_name, target) for rule in options.disallowed):
             return f"{call.tool_name} is explicitly denied at {path!r}"
@@ -201,10 +218,21 @@ class FakeAdapter(ExecutionAdapter[_FakeToolBinding]):
             rules: list[_FileRule] = []
             for declaration in declarations:
                 binding = self.resolve_tool(declaration)
-                paths = tuple(
-                    Path(normpath(directory / scope)) for scope in binding.scopes or ()
+                paths: list[Path] = []
+                directory_paths: list[Path] = []
+                for scope in binding.scopes or ():
+                    directory_spelling = _is_directory_spelling(scope)
+                    path = Path(normpath(directory / scope))
+                    paths.append(path)
+                    if directory_spelling:
+                        directory_paths.append(path)
+                rules.append(
+                    _FileRule(
+                        binding.tool_id,
+                        tuple(paths) or (directory,),
+                        tuple(directory_paths),
+                    )
                 )
-                rules.append(_FileRule(binding.tool_id, paths or (directory,)))
             return tuple(rules)
 
         settings = request.settings

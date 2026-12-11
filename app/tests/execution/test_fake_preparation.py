@@ -15,7 +15,12 @@ from agent_playbook.agents.agent import Agent
 from agent_playbook.execution.adapters import fake
 from agent_playbook.execution.adapters.fake import FakeAction, FakeAdapter
 from agent_playbook.execution.contracts.execution_adapter import ToolResolutionError
-from agent_playbook.execution.events import AgentEvent, ExecutionStarted, ToolStatus
+from agent_playbook.execution.events import (
+    AgentEvent,
+    ExecutionStarted,
+    JsonValue,
+    ToolStatus,
+)
 from agent_playbook.execution.harness import Harness
 from agent_playbook.execution.model_settings import (
     ModelEffort,
@@ -247,6 +252,44 @@ def test_t04_denied_attempt_does_not_stop_a_permitted_alternative(
     assert result is final
 
 
+@pytest.mark.parametrize(
+    "extra_grant", [False, True], ids=["ordinary-grant", "additional-exact-grant"]
+)
+def test_t04_denial_wins_over_matching_narrow_approval_and_additional_grants(
+    extra_grant: bool,
+) -> None:
+    denied_path = "docs/team/draft.md"
+    allowed_path = "docs/team/review.md"
+    outside_approval = "docs/other.md"
+    denial = ToolRequest("edit_file", (denied_path,))
+    added = (denial,) if extra_grant else ()
+    request = file_request(
+        available=(ToolRequest("edit_file", ("docs/",)), *added),
+        approved=(ToolRequest("edit_file", ("docs/team/",)), *added),
+        denied=(denial,),
+    )
+    paths = (denied_path, allowed_path, outside_approval)
+    actions = [
+        FakeAction("edit_file", input={"path": path, "old": "before", "new": "after"})
+        for path in paths
+    ]
+    recorder, result = run_fake(FakeAdapter(actions=actions), request)
+
+    pairs = recorder.pairs()
+    assert [call.input for call, _ in pairs] == [
+        {"path": path, "old": "before", "new": "after"} for path in paths
+    ]
+    denied, allowed, unapproved = [observation for _, observation in pairs]
+    assert denied.status is ToolStatus.FAILED
+    assert isinstance(denied.output, str) and "explicitly denied" in denied.output
+    assert allowed.status is ToolStatus.SUCCEEDED
+    assert unapproved.status is ToolStatus.FAILED
+    assert (
+        isinstance(unapproved.output, str) and "requires approval" in unapproved.output
+    )
+    assert result.status is ExecutionStatus.FAILED and result.error == denied.output
+
+
 def test_t04_null_input_is_observed_but_cannot_authorize_a_read() -> None:
     recorder, result = run_fake(
         FakeAdapter(actions=[FakeAction("read_file", input=None)]), file_request()
@@ -307,6 +350,109 @@ def test_t04_directory_spelling_cannot_be_used_as_a_file_target(
     assert result.status is ExecutionStatus.FAILED
     assert result.error is not None and "usable file path" in result.error
     assert observation.output == result.error
+
+
+@pytest.mark.parametrize("tool_id", ["read_file", "edit_file", "write_file"])
+@pytest.mark.parametrize(
+    "target", ["docs", "./docs", "/repo/docs"], ids=["bare", "relative-dot", "absolute"]
+)
+def test_t04_explicit_directory_scope_blocks_equivalent_file_targets(
+    tool_id: str, target: str
+) -> None:
+    grant = ToolRequest(tool_id, ("docs/",))
+    request = file_request(
+        directory="/repo",
+        available=(grant,),
+        approved=(grant,) if tool_id != "read_file" else (),
+    )
+    payload: dict[str, JsonValue] = {"path": target}
+    if tool_id == "edit_file":
+        payload.update({"old": "before", "new": "after"})
+    elif tool_id == "write_file":
+        payload["content"] = "replacement text"
+    recorder, result = run_fake(
+        FakeAdapter(actions=[FakeAction(tool_id, input=payload)]), request
+    )
+
+    ((call, observation),) = recorder.pairs()
+    assert call.tool_name == tool_id and call.input == payload
+    assert call.tool_call_id == observation.tool_call_id == "call-1"
+    assert observation.status is ToolStatus.FAILED
+    assert result.status is ExecutionStatus.FAILED
+    assert result.error is not None and "usable file path" in result.error
+    assert observation.output == result.error
+
+
+@pytest.mark.parametrize(
+    ("group", "declaration", "directory_path"),
+    [
+        ("available", ToolRequest("read_file", ("docs/.",)), "/repo/docs"),
+        ("auto_approved", ToolRequest("edit_file", ("./docs/",)), "/repo/docs"),
+        ("disallowed", ToolRequest("write_file", ("/repo/docs/sub/..",)), "/repo/docs"),
+        (
+            "disallowed",
+            ToolRequest("write_file", ("docs/private/",)),
+            "/repo/docs/private",
+        ),
+    ],
+    ids=[
+        "available",
+        "approval-other-tool",
+        "denial-other-tool",
+        "nested-scope-ancestor",
+    ],
+)
+def test_t04_matching_grant_cannot_convert_a_known_directory_to_a_file(
+    fake_probe: FakeProbe, group: str, declaration: ToolRequest, directory_path: str
+) -> None:
+    exact_grant = ToolRequest("read_file", ("docs",))
+    request = file_request(
+        available=(exact_grant, declaration)
+        if group == "available"
+        else (exact_grant,),
+        approved=(declaration,) if group == "auto_approved" else (),
+        denied=(declaration,) if group == "disallowed" else (),
+    )
+    recorder, result = run_fake(
+        FakeAdapter(actions=[FakeAction("read_file", input={"path": "docs"})]), request
+    )
+
+    ((call, observation),) = recorder.pairs()
+    assert call.input == {"path": "docs"}
+    assert observation.status is ToolStatus.FAILED
+    assert result.status is ExecutionStatus.FAILED
+    assert result.error is not None and "got a directory" in result.error
+    options = fake_probe.sessions[0].options
+    directory = Path(directory_path)
+    groups = {
+        "available": options.available,
+        "auto_approved": options.auto_approved,
+        "disallowed": options.disallowed,
+    }
+    actual_paths = {
+        name: [path for rule in rules for path in rule.directory_paths]
+        for name, rules in groups.items()
+    }
+    assert actual_paths == {
+        name: [directory] if name == group else [] for name in groups
+    }
+
+
+@pytest.mark.parametrize(
+    ("scope", "target"),
+    [("docs/", "docs/LICENSE"), ("README", "README")],
+    ids=["extensionless-descendant", "exact-extensionless-file"],
+)
+def test_t04_extensionless_files_remain_usable(scope: str, target: str) -> None:
+    request = file_request(available=(ToolRequest("read_file", (scope,)),))
+    recorder, result = run_fake(
+        FakeAdapter(actions=[FakeAction("read_file", input={"path": target})]), request
+    )
+
+    ((call, observation),) = recorder.pairs()
+    assert call.input == {"path": target}
+    assert observation.status is ToolStatus.SUCCEEDED
+    assert result.status is ExecutionStatus.COMPLETED
 
 
 @pytest.mark.parametrize("tool_id", ["read_file", "edit_file", "write_file"])

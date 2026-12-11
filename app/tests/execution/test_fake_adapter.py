@@ -299,6 +299,78 @@ def test_t05_overlap_after_preparation_and_before_startup(
     asyncio.run(exercise())
 
 
+def test_t05_overlap_keeps_explicit_directory_evidence_local(
+    fake_probe: FakeProbe,
+) -> None:
+    async def exercise() -> None:
+        request_a = ExecutionRequest(
+            "Directory scope",
+            ExecutionSettings(
+                tools=ToolSettings((ToolRequest("read_file", ("docs/",)),)),
+                system=SystemSettings("/repo"),
+            ),
+        )
+        request_b = ExecutionRequest(
+            "Extensionless file scope",
+            ExecutionSettings(
+                tools=ToolSettings((ToolRequest("read_file", ("docs",)),)),
+                system=SystemSettings("/repo"),
+            ),
+        )
+        harness = Harness(
+            FakeAdapter(actions=[FakeAction("read_file", input={"path": "docs"})])
+        )
+        first, second = Recorder(), Recorder()
+        held, release = asyncio.Event(), asyncio.Event()
+
+        async def hold_first_call(event: AgentEvent) -> None:
+            await first.handle(event)
+            if isinstance(event, ToolCallObserved):
+                held.set()
+                await release.wait()
+
+        async with asyncio.timeout(5), asyncio.TaskGroup() as group:
+            task_a = group.create_task(harness.run(request_a, on_event=hold_first_call))
+            await held.wait()
+            a_prefix = list(first.events)
+            assert [type(event) for event in a_prefix] == [
+                ExecutionStarted,
+                TextProduced,
+                ToolCallObserved,
+            ]
+            result_b = await harness.run(request_b, on_event=second.handle)
+            second.assert_finished(result_b)
+            assert result_b.status is ExecutionStatus.COMPLETED
+            assert first.events == a_prefix and not task_a.done()
+            release.set()
+
+        result_a = task_a.result()
+        first.assert_finished(result_a)
+        assert result_a.status is ExecutionStatus.FAILED
+        assert result_a.error is not None and "got a directory" in result_a.error
+        for recorder, status in (
+            (first, ToolStatus.FAILED),
+            (second, ToolStatus.SUCCEEDED),
+        ):
+            ((call, observation),) = recorder.pairs()
+            assert call.input == {"path": "docs"}
+            assert observation.status is status
+        assert [session.options.task for session in fake_probe.sessions] == [
+            request_a.task,
+            request_b.task,
+        ]
+        assert [
+            [(rule.paths, rule.directory_paths) for rule in session.options.available]
+            for session in fake_probe.sessions
+        ] == [
+            [((Path("/repo/docs"),), (Path("/repo/docs"),))],
+            [((Path("/repo/docs"),), ())],
+        ]
+        assert fake_probe.releases == list(reversed(fake_probe.sessions))
+
+    asyncio.run(exercise())
+
+
 def test_t05_overlapping_disconnects_count_pairs_independently(
     fake_probe: FakeProbe,
 ) -> None:
