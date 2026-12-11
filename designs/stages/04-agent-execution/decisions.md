@@ -2,7 +2,7 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Revision: 56 · Updated: 2026-12-04 · Owner: Sharon
+Revision: 57 · Updated: 2026-12-11 · Owner: Sharon
 Companion: [Specifications](specifications.md) · [M2 decision board](m2-fake-execution/decisions.md)
 
 The [M1 alignment checkpoint](#m1-alignment-checkpoint--2026-11-25) records the resumed detailed design in PR #72. The [November 21 checkpoint](#scope-and-methodology-checkpoint) retains the earlier scope/status record. Dated checkpoints retain the evidence and open questions from their revision.
@@ -10,6 +10,8 @@ The [M1 alignment checkpoint](#m1-alignment-checkpoint--2026-11-25) records the 
 **M1 accepted.** Sharon approved the M1 design, tests and plan at [915e5228](https://github.com/SharonLanger/agent-playbook/tree/915e522853f1d61bc15c445398f77f3a06ed4409/designs/stages/04-agent-execution/m1-contracts-models) and accepted [#73](https://github.com/SharonLanger/agent-playbook/pull/73), merged into `main` at [0cb2184e](https://github.com/SharonLanger/agent-playbook/commit/0cb2184ecf5ea2a71158321d48c54214394c1fae). [Architecture](../../architecture.md#system-structure) assigns native-message mapping and role delivery to execution. [Project structure](../../project-structure.md#runtime-components) places `agents/` beside `execution/`. These amendments resolve C01/Q12. D24–D78 and milestone boundaries retain their approved meanings.
 
 The [accepted M1 package](m1-contracts-models/README.md#milestone-status) is the authority for the M1 portion of Q01/Q02/Q04/Q08/Q10/Q18/Q25/Q26. It pins the declarations, validation and export rules, five event types, settings, and tests. D68 supersedes D67’s empty path rule and D75 supersedes D74’s binding handoff. Historical proposals and dated work lists below preserve the alternatives considered. [M2](milestone-plan.md#s04m2--common-wrapper-and-deterministic-execution) owns running these contracts with a fake.
+
+**M2 accepted.** Sharon approved the [M2 design, test cases and implementation plan](https://github.com/SharonLanger/agent-playbook/tree/ba43312d2997c24e8002f6e162ad108da01a7a8a/designs/stages/04-agent-execution/m2-fake-execution) and accepted [#76](https://github.com/SharonLanger/agent-playbook/pull/76), merged into `main` at [4a199732](https://github.com/SharonLanger/agent-playbook/commit/4a199732bca8760d04185aa80866bccf620c8f69). The [M2 board](m2-fake-execution/decisions.md#open-questions) closes its portions of Q17, Q30 and Q36. M3 owns the role’s task entry and result (Q33), handler organization (Q34) and optional demo timing (Q36).
 
 ## D80 — scenario selects simulated tools and order
 
@@ -1047,7 +1049,7 @@ These entries record the subsequent discussion, separately from the detailed rec
 | ID | Question | Status / owner / next step |
 |---|---|---|
 | Q35 | How does independent agent execution connect to the shared context model, especially without a workflow invocation? | **Deferred to context/execution coordination before integration.** Stage 02 owns context data/propagation; this track owns agent runtime lifetime. Do not invent workflow identifiers or a duplicate context model. Reinspect the actual merged contract before S04.M3/M4 needs it. |
-| Q36 | What fake script, input/count, demo delay and optional variation should the first exercise expose? | **Partly answered · D79/D80.** The [M2 board](m2-fake-execution/decisions.md#open-questions) owns the fake script choices and remaining questions. The [M3 boundary](milestone-plan.md#s04m3--one-deterministic-application-agent) retains the optional demo timing question. |
+| Q36 | What fake script, input/count, demo delay and optional variation should the first exercise expose? | **M2 portion closed.** The [M2 board](m2-fake-execution/decisions.md#open-questions) records the agreed deterministic script and fixtures. The [M3 boundary](milestone-plan.md#s04m3--one-deterministic-application-agent) retains the optional demo timing question. |
 | Q37 | When and how should the global Stage 04/05 descriptions be reconciled with this foundation-first direction? | **Deferred — deliberate roadmap review before implementation lock.** Sharon explicitly instructed that the roadmap stay unchanged now. No added stage or sequencing amendment is approved here. |
 | Q38 | Where does actual execution-event logging join this path, and what counts as acceptance? | **Deferred integration requirement; detailed policy open (Q09/Q17).** D12 stays required. A test event recorder establishes local delivery only, not persisted/correlated logs or successful export. Coordinate with the separate logging/context track; no new backend in these checkpoints. |
 
@@ -1471,3 +1473,4 @@ This is within M1's existing event-data boundary. No milestone scope delta, guar
 | 54 | 2026-12-04 | D79 settles the fake’s configurable call count and repeatable mapped pairs. Q36 retains the script-content choices. |
 | 55 | 2026-12-04 | D80 gives the scenario ownership of simulated tool selection and order. D79 supplies the count and M1 supplies the request policy. |
 | 56 | 2026-12-04 | Applied the merged milestone decision workflow to M2. Its board owns D79/D80 and their original approvals. Shared execution contracts and milestone boundaries retain their existing scope. |
+| 57 | 2026-12-11 | Recorded M2 package approval, implementation acceptance in #76 and readiness for the standalone M3 design. The M2 board owns its decisions and the milestone index links the evidence. |

@@ -2598,7 +2598,7 @@
             {
               "name": "M2 decision board",
               "path": "designs/stages/04-agent-execution/m2-fake-execution/decisions.md",
-              "text": "Fake execution choices, original approvals and open M2 questions.",
+              "text": "Fake execution decisions, approvals and the questions handed to later milestones.",
               "to": "stage04_planning_m2_decisions"
             },
             {
@@ -2614,7 +2614,7 @@
               "to": "stage04_planning_milestones"
             }
           ],
-          "note": "M1 contracts and typed models are merged on main. M2 harness and fake execution design is in progress in PR #74.",
+          "note": "M1 contracts and M2 harness and fake execution are accepted and merged into main. M3 standalone DemoAgent is ready for detailed design.",
           "diagram": null,
           "status": "exploration",
           "source": "designs/stages/04-agent-execution/README.md"
@@ -2658,9 +2658,9 @@
         "stage04_planning_m2_decisions": {
           "name": "M2 decision board",
           "parent": "stage04_planning",
-          "label": "Stage 04 / M2 design in progress",
+          "label": "Stage 04 / M2 accepted",
           "title": "M2 decision board",
-          "text": "Fake execution choices, original approvals and open M2 questions.",
+          "text": "Fake execution decisions, approvals and the questions handed to later milestones.",
           "blocks": [],
           "note": null,
           "diagram": null,

@@ -1,6 +1,6 @@
 # S04.M2 decisions and open questions
 
-This board owns choices about the harness and deterministic fake that apply only to M2. Sharon approved D79–D88 during detailed design. D89 records delegated design choices. The [M2 design, acceptance cases and implementation plan](README.md#start-here) are submitted together for final review.
+This board owns the harness and deterministic fake decisions D79–D89. Sharon approved the complete package at [ba43312d](https://github.com/SharonLanger/agent-playbook/commit/ba43312d2997c24e8002f6e162ad108da01a7a8a). The [milestone status](README.md#milestone-status) records implementation, acceptance and the advisory follow-up.
 
 ## D79 — configurable simulated tool-call count
 
@@ -66,7 +66,7 @@ Injecting the disconnect only from a test would keep fake setup smaller, but a s
 
 ## D89 — fake message mapping and local test fixtures
 
-**Selected by the design agent under Sharon’s delegation on 2026-12-11. The complete M2 package awaits his review.** In an ordinary nonempty script the first assistant message carries a completed text block and a call block. The fake mapper returns the two events in order and the adapter awaits each callback. This exercises D26 and D49 even if a future adapter uses a different native message layout. Using a combined message only in a mapper unit test would miss an adapter that discarded the second event. Claude’s block-based messages and AgentDock’s mapping boundary informed this choice. The fake uses its own private types. [Stage research](../research/README.md) · [Worked example](design.md#one-read-through-the-mapper)
+**Selected by the design agent under Sharon’s delegation on 2026-12-11. The package was pending review at this checkpoint.** Sharon subsequently approved it at [ba43312d](https://github.com/SharonLanger/agent-playbook/commit/ba43312d2997c24e8002f6e162ad108da01a7a8a). In an ordinary nonempty script the first assistant message carries a completed text block and a call block. The fake mapper returns the two events in order and the adapter awaits each callback. This exercises D26 and D49 even if a future adapter uses a different native message layout. Using a combined message only in a mapper unit test would miss an adapter that discarded the second event. Claude’s block-based messages and AgentDock’s mapping boundary informed this choice. The fake uses its own private types. [Stage research](../research/README.md) · [Worked example](design.md#one-read-through-the-mapper)
 
 The other delegated choices concern local construction, repeatable defaults and test observation. The harness takes the M1 adapter and each call supplies its handler. Fake-only options belong to fake setup. Tests record handler deliveries and instrument the fake session at preparation, startup and cleanup. A shared provider-message format, persistent inspection API or general fault-injection framework would create dependencies for future providers without improving these M2 checks. [Setup](design.md#construction-and-defaults) · [Acceptance and implementation map](implementation-plan.md#requirements-to-acceptance)
 
@@ -80,8 +80,8 @@ The other delegated choices concern local construction, repeatable defaults and 
 
 ## Open questions
 
-| ID and owner | Status and remaining M2 work |
+| ID and owner | M2 disposition and later owner |
 |---|---|
-| Q36 · M2 design | **Specified for package approval.** D79–D85 and D87–D88 settle action selection, counts, payloads, normal results and disconnects. [D89](#d89--fake-message-mapping-and-local-test-fixtures) supplies exact setup, private fixture shapes, deterministic defaults and the worked end-to-end mapper case. The original random-number idea remains historical. Optional watchable delay belongs to [M3](../milestone-plan.md#s04m3--one-deterministic-application-agent). |
-| Q30 · M2 portion | **Specified for package approval.** D22 owns provider selection and injection, D86 covers optional reuse, and the candidate specifies constructor, per-run state, callback and fake mapper placement. Native sessions and application configuration retain their own integration decisions. |
-| Q17 · M2 portion | **Specified for package approval.** M2-T01–T05 prescribe distinct handler and fake-session observations for startup, failure, cleanup, cancellation and overlap. Production logging is still owned by the [stage board](../decisions.md). |
+| Q36 · M2 design | **Accepted and verified for M2.** D79–D85 and D87–D88 settle action selection, counts, payloads, normal results and disconnects. [D89](#d89--fake-message-mapping-and-local-test-fixtures) supplies exact setup, private fixture shapes, deterministic defaults and the worked end-to-end mapper case. The original random-number idea remains historical. Optional watchable delay belongs to [M3](../milestone-plan.md#s04m3--one-deterministic-application-agent). |
+| Q30 · M2 portion | **Accepted and verified for M2.** D22 owns provider selection and injection, D86 covers optional reuse, and the approved design specifies constructor, per-run state, callback and fake mapper placement. Native sessions and application configuration retain their own integration decisions. |
+| Q17 · M2 portion | **Accepted and verified for M2.** M2-T01–T05 prescribe distinct handler and fake-session observations for startup, failure, cleanup, cancellation and overlap. Production logging is still owned by the [stage board](../decisions.md). |
