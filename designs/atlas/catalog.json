@@ -70,6 +70,7 @@
     "designs/refactors/logging/m3-service-composition/README.md",
     "designs/stages/04-agent-execution/README.md",
     "designs/stages/04-agent-execution/decisions.md",
+    "designs/stages/04-agent-execution/m2-fake-execution/decisions.md",
     "designs/stages/04-agent-execution/specifications.md",
     "designs/stages/04-agent-execution/milestone-plan.md"
   ],
@@ -2595,6 +2596,12 @@
               "to": "stage04_planning_decisions"
             },
             {
+              "name": "M2 decision board",
+              "path": "designs/stages/04-agent-execution/m2-fake-execution/decisions.md",
+              "text": "Fake execution decisions, approvals and the questions handed to later milestones.",
+              "to": "stage04_planning_m2_decisions"
+            },
+            {
               "name": "Specification",
               "path": "designs/stages/04-agent-execution/specifications.md",
               "text": "Agreed requirements for agent execution and the remaining design choices.",
@@ -2607,7 +2614,7 @@
               "to": "stage04_planning_milestones"
             }
           ],
-          "note": "M1 contracts and typed models are merged on main. M2 harness and fake execution design is in progress in PR #74.",
+          "note": "M1 contracts and M2 harness and fake execution are accepted and merged into main. M3 standalone DemoAgent is ready for detailed design.",
           "diagram": null,
           "status": "exploration",
           "source": "designs/stages/04-agent-execution/README.md"
@@ -2647,6 +2654,18 @@
           "diagram": null,
           "status": "exploration",
           "source": "designs/stages/04-agent-execution/milestone-plan.md"
+        },
+        "stage04_planning_m2_decisions": {
+          "name": "M2 decision board",
+          "parent": "stage04_planning",
+          "label": "Stage 04 / M2 accepted",
+          "title": "M2 decision board",
+          "text": "Fake execution decisions, approvals and the questions handed to later milestones.",
+          "blocks": [],
+          "note": null,
+          "diagram": null,
+          "status": "exploration",
+          "source": "designs/stages/04-agent-execution/m2-fake-execution/decisions.md"
         }
       },
       "files": [

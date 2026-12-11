@@ -107,3 +107,13 @@ Sharon approved the M1 design, test cases, implementation plan, ownership and pa
 - `designs/stages/04-agent-execution/m1-contracts-models/implementation-plan.md`
 
 [Design PR #72](https://github.com/SharonLanger/agent-playbook/pull/72) merged into the Stage 04 design branch. Sharon separately accepted [implementation PR #73](https://github.com/SharonLanger/agent-playbook/pull/73), merged into main at [`0cb2184e`](https://github.com/SharonLanger/agent-playbook/commit/0cb2184ecf5ea2a71158321d48c54214394c1fae). The [review index](https://github.com/SharonLanger/agent-playbook/blob/9787e1f860ea8837a746e97804e59d8eb6121d97/designs/stages/04-agent-execution/m1-contracts-models/reviews/status.md) identifies the tested candidate. Later Stage 04 milestones have their own approval gates.
+
+## S04.M2 approved baseline — 2026-12-11
+
+Sharon approved the M2 design, test cases, implementation plan and paths at [`ba43312d2997c24e8002f6e162ad108da01a7a8a`](https://github.com/SharonLanger/agent-playbook/tree/ba43312d2997c24e8002f6e162ad108da01a7a8a/designs/stages/04-agent-execution/m2-fake-execution). He authorized recording the following three guarded documents on [#74](https://github.com/SharonLanger/agent-playbook/pull/74). The [review index](https://github.com/SharonLanger/agent-playbook/blob/bb3e12ef5b6fa6f75bf0101955a2979bd5353d02/designs/stages/04-agent-execution/m2-fake-execution/reviews/status.md) contains the original approval.
+
+- `designs/stages/04-agent-execution/m2-fake-execution/design.md`
+- `designs/stages/04-agent-execution/m2-fake-execution/test-cases.md`
+- `designs/stages/04-agent-execution/m2-fake-execution/implementation-plan.md`
+
+Sharon separately accepted implementation [#76](https://github.com/SharonLanger/agent-playbook/pull/76), merged into `main` at [4a199732](https://github.com/SharonLanger/agent-playbook/commit/4a199732bca8760d04185aa80866bccf620c8f69). The [milestone status](../stages/04-agent-execution/m2-fake-execution/README.md#milestone-status) links the reviewed code, tests and remaining advisory.
