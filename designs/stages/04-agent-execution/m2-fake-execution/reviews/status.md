@@ -74,3 +74,17 @@ Sharon directed continuation on the existing draft implementation PR #76 and sup
 The request concerns directory evidence carried by a permission declaration. Under `/repo`, the explicit recursive scope `docs/` must allow its permitted file descendants and disallow a file operation targeting that directory as `docs`, `./docs` or `/repo/docs`. Sharon required red evidence on the round 04 runtime for read, edit and write, continued support for extensionless files and lexical path normalization, and adversarial checks for denial precedence, overlapping scopes and additional grants. The correction stays in the fake. F01, M1 and the guarded design remain separate.
 
 GitHub and the clean checkout verified the starting published head `d34db6e5992dfa3ad32c4250fd96851f5c1e2856` with main at `dec79885519f3e362f309307113fb7b4b91bbc24`. Its application tree matches the round 04 candidate `27b578cea66e4426882ec400b31891550e821e37`. The approved design is `ba43312d2997c24e8002f6e162ad108da01a7a8a`. All four earlier rounds are retained.
+
+## Round 05 final review disposition
+
+The design-drift and test-gap reviewers independently returned **PASS** on frozen candidate `d4347d072229be22445ea3ae3bb152fbae491478`. DD06, the folder-permission finding, is closed. Five total review rounds were used. Conditional round 06 was unused.
+
+- [Implementation and prior-runtime regression evidence](round-05/implementation.md)
+- [Contract-derived expectations recorded before candidate inspection](round-05/design-expectations.md)
+- [Independent design drift — PASS](round-05/design-drift.md)
+- [Independent test gaps — PASS, updated acceptance map and adversarial controls](round-05/test-gap.md)
+- [Orchestrator disposition, exact gate commands and installed-wheel evidence](round-05/orchestrator.md)
+
+All nine public directory-alias regressions failed at the intended tool status assertion against the prior runtime and passed against the candidate. Extra grants preserved denied edits and known directories. Isolated faults confirmed the tests detect skipped denial, overbroad approval and directory evidence leaking across overlapping runs. The execution suite passed 231 tests, including 135 M2 cases. The full gate passed 811 tests. Clean wheel and isolated verification passed for directory failures, valid reads and the retained prior cases. DD03/[F01](../follow-ups.md) remains advisory.
+
+The post-candidate diff adds round 05 review evidence and this status update. [Draft PR #76](https://github.com/SharonLanger/agent-playbook/pull/76) records the exact published head and hosted quality for that head. The original approval and the four earlier round reports are retained. Guarded registration remains with the originating design session on #74. Sharon's separate acceptance and merge decision remain pending.
