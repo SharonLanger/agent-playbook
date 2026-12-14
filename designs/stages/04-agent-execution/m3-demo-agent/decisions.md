@@ -9,7 +9,7 @@ The [stage board](../decisions.md) owns D24–D26 (role and callback), D37–D38
 | Question | Status | Proposed choice and tradeoff |
 |---|---|---|
 | Q33 · call and result | Answered for M3 | `await agent.run(request)` returns the harness result. See the [decision below](#q33--one-call-for-fake-and-native-execution). |
-| Q34 · event handling | Open | The role implements the existing async handler. The proposal renders the start, mapped text, calls, results and normal finish for the terminal. Proposed placement is directly on `DemoAgent`. Decide whether standalone Python calls display progress automatically or the terminal entry point opts in. |
+| Q34 · event handling | Answered for M3 | The ordinary `Agent` subclass handles shared events in its own method. The local command supplies stdout. See [Q34](#q34--provider-independent-event-handling). |
 | Q36 · pacing | Open | The worked command requests a one-second pause per tool call. Keep automated runs at zero. A default for the manual run is still open. |
 
 Anthropic's [Python SRE example](https://platform.claude.com/cookbook/claude-agent-sdk-03-the-site-reliability-agent) displays tool observations as they arrive and handles the terminal result independently. The [open-source OpenAI Agents SDK](https://openai.github.io/openai-agents-python/streaming/) likewise distinguishes visible progress from final output. These examples inform presentation.
@@ -21,3 +21,11 @@ Anthropic's [Python SRE example](https://platform.claude.com/cookbook/claude-age
 The local command owns the example request and fake scenario. The selected adapter owns its loop, native settings and event mapping. Using a different adapter in assembly preserves the caller and role code. D22 (injection), D42 (normal return) and D75 (adapter invocation) already establish the shared rules. Q33 specifies the concrete demo method. The M1 `Agent` ABC continues to require `handle_event`.
 
 The [opening proposal](https://github.com/SharonLanger/agent-playbook/blob/99ced320862377c4c974f65da7fffe076daf6c91/designs/stages/04-agent-execution/m3-demo-agent/design.md) used `read_demo_notes()` and a `ReadReport`; the discussion also considered a parameterless `run()`. Both shortcuts give the role ownership of a hard-coded task. The report additionally needs per-run accounting for a count the caller has no requirement to consume. The existing request and result cover this demo.
+
+## Q34 — Provider-independent event handling
+
+**Agreed in design discussion, 2026-12-14.** Sharon accepted the simple handler with the condition that DemoAgent works like other application agents and the simulation lives in the injected adapter. D22 and D24–D26 on the [stage board](../decisions.md) already govern adapter injection and role-owned handling. This entry records how M3 applies those rules.
+
+`DemoAgent` inherits `Agent`. Its required `async handle_event(event)` consumes the five shared event variants directly. The constructor accepts an optional keyword-only text stream, `output`. The default is quiet. The standalone command supplies `sys.stdout` for live output. Providing a stream changes presentation only. The role has no dependency on fake types, scripted actions, provider SDKs or the adapter's identity. The command owns adapter selection, the fixture and the simulated disconnect.
+
+Always printing would make ordinary callers inherit terminal output. A separate handler class or module would only forward this small method. The original read counter was already retired under Q33. The concrete role needs none of those additions.
