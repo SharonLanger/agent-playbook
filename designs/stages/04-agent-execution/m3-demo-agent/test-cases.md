@@ -1,13 +1,11 @@
 # M3 proposed acceptance cases
 
-These draft observations apply to the [worked design](design.md). Use the production harness, fake and mapper for the end-to-end cases.
+Use the [Q33 invocation](design.md) and the production harness, adapter and mapper for the scripted cases. Q34 and Q36 still govern the precise terminal presentation.
 
 | ID | Exercise | Observable assertion |
 |---|---|---|
-| M3-T01 · Q33/Q34 | Run the two-read demo | The handler observes start, the fake's text, two matching call/result pairs in order and normal finish. Under the proposed report option the caller gets completed status and two successful reads. |
-| M3-T02 · Q33/Q34 | Select the disconnect after the first action | The first successful read is visible before the Python call raises `ConnectionError`. The second call and finish are absent. The shell command reports failure, exits 1 and prints no successful summary. |
-| M3-T03 · Q33 | Deny the second virtual read through the request policy in a focused test, or use equivalent existing harness evidence plus a role-level fixture | For the report option, the caller sees failed status, the adapter's error and one successful read. The failure returned by the adapter and the exception in M3-T02 remain distinguishable. Settle the test seam with Q33. |
-| M3-T04 · Q34 | Run the task twice | Each run reports its own two successful reads and has its own progress. No count carries over. Settle per-invocation ownership in the design. |
+| M3-T01 · Q33/Q34 | Call `agent.run(request)` with the two-read example | The handler observes start, text, two ordered call/result pairs and finish. The await returns the same completed `ExecutionResult` carried by finish. |
+| M3-T02 · Q33/Q34 | Inject a fake configured with `disconnect_after=1`, then make the same call | The first result is visible and the await raises `ConnectionError`. The second call and finish are absent. The shell command reports the failure and exits 1. |
+| M3-T03 · Q33 | Reuse the same role and two-read fake with the ordinary request and then a request that denies `read_file` on `docs/setup.md`. Use the fake's default outcome. | The first invocation completes. The second displays a failed tool result followed by normal finish and returns `FAILED` with the denial error. The changed settings reach the adapter through the public role method. |
+| M3-T04 · Q33/Q34 | Make the same `agent.run(request)` call with a harness using a minimal test adapter that records its input and returns a known result with final text | The adapter receives the supplied request object, its shared events reach the role handler and the caller receives the adapter's result object and text. Use a test-local fixture or an existing suitable test double. |
 | M3-T05 · Q36 | Watch the documented command once locally, then run the same scenario with zero delay | Progress reaches the terminal during the manual run and both runs produce the same outcome. Automated assertions use ordered observations and no wall-clock threshold. |
-
-Once Q33 is decided, retain the assertions appropriate to the selected result in this file, the design and the plan.

@@ -8,8 +8,16 @@ The [stage board](../decisions.md) owns D24–D26 (role and callback), D37–D38
 
 | Question | Status | Proposed choice and tradeoff |
 |---|---|---|
-| Q33 · call and result | Open for Sharon | Give the demo a fixed task, `await agent.read_demo_notes()`. Return either a typed `ReadReport` containing execution status, the number of successful reads and any returned error, or the existing `ExecutionResult`. The report gives a caller a fact derived from the actual tool results. The existing result saves one type and carries overall status, optional text and error. |
-| Q34 · event handling | Open | The role implements the existing async handler. The proposal renders the start, mapped text, calls, results and normal finish for the terminal. If Q33 selects a read count, collect it for one invocation. Decide whether a helper has a concrete responsibility after choosing the result. |
+| Q33 · call and result | Answered for M3 | `await agent.run(request)` returns the harness result. See the [decision below](#q33--one-call-for-fake-and-native-execution). |
+| Q34 · event handling | Open | The role implements the existing async handler. The proposal renders the start, mapped text, calls, results and normal finish for the terminal. Proposed placement is directly on `DemoAgent`. Decide whether standalone Python calls display progress automatically or the terminal entry point opts in. |
 | Q36 · pacing | Open | The worked command requests a one-second pause per tool call. Keep automated runs at zero. A default for the manual run is still open. |
 
-Anthropic's [Python SRE example](https://platform.claude.com/cookbook/claude-agent-sdk-03-the-site-reliability-agent) displays tool observations as they arrive and handles the terminal result independently. The [open-source OpenAI Agents SDK](https://openai.github.io/openai-agents-python/streaming/) likewise distinguishes visible progress from final output. These examples inform presentation. The choice of return type belongs to M3.
+Anthropic's [Python SRE example](https://platform.claude.com/cookbook/claude-agent-sdk-03-the-site-reliability-agent) displays tool observations as they arrive and handles the terminal result independently. The [open-source OpenAI Agents SDK](https://openai.github.io/openai-agents-python/streaming/) likewise distinguishes visible progress from final output. These examples inform presentation.
+
+## Q33 — One call for fake and native execution
+
+**Agreed direction in design discussion, 2026-12-14.** Sharon asked for the same `run` method and clarified, “I want it to work the same way. Only the real agent loop call in the adapter will change”. For M3, the caller supplies the existing `ExecutionRequest` to `DemoAgent.run(request)` and receives the same `ExecutionResult` the harness returned. The role passes that request and its bound `handle_event` method to the harness. Exceptions propagate through the await. A returned unsuccessful result keeps its status and error.
+
+The local command owns the example request and fake scenario. The selected adapter owns its loop, native settings and event mapping. Using a different adapter in assembly preserves the caller and role code. D22 (injection), D42 (normal return) and D75 (adapter invocation) already establish the shared rules. Q33 specifies the concrete demo method. The M1 `Agent` ABC continues to require `handle_event`.
+
+The [opening proposal](https://github.com/SharonLanger/agent-playbook/blob/99ced320862377c4c974f65da7fffe076daf6c91/designs/stages/04-agent-execution/m3-demo-agent/design.md) used `read_demo_notes()` and a `ReadReport`; the discussion also considered a parameterless `run()`. Both shortcuts give the role ownership of a hard-coded task. The report additionally needs per-run accounting for a count the caller has no requirement to consume. The existing request and result cover this demo.
