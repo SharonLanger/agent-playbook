@@ -7,6 +7,7 @@ from typing import cast
 
 import pytest
 
+from agent_playbook.execution.adapters import fake
 from agent_playbook.execution.adapters.fake import FakeAction, FakeAdapter
 from agent_playbook.execution.adapters.fake_mapper import (
     FakeAssistantMessage,
@@ -37,6 +38,134 @@ from tests.execution.fake_support import (
     assert_mapped_actions,
     run_fake,
 )
+
+
+@pytest.mark.parametrize("delay", [None, 0.0], ids=["default", "zero"])
+def test_m3_t05_fake_skips_sleep_with_zero_delay(
+    monkeypatch: pytest.MonkeyPatch, delay: float | None
+) -> None:
+    async def unexpected_sleep(seconds: float) -> None:
+        pytest.fail(f"Zero delay unexpectedly requested sleep({seconds})")
+
+    monkeypatch.setattr(fake, "sleep", unexpected_sleep)
+    actions = (FakeAction("read_file"),)
+    adapter = (
+        FakeAdapter(actions=actions)
+        if delay is None
+        else FakeAdapter(actions=actions, delay_seconds=delay)
+    )
+
+    recorder, result = run_fake(adapter, ExecutionRequest("Read"))
+
+    assert result.status is ExecutionStatus.COMPLETED
+    ((_, observed),) = recorder.pairs()
+    assert observed.status is ToolStatus.SUCCEEDED
+
+
+@pytest.mark.parametrize("denied", [False, True], ids=["allowed", "blocked"])
+def test_m3_t06_fractional_delay_is_awaited_before_the_action_result(
+    monkeypatch: pytest.MonkeyPatch, denied: bool
+) -> None:
+    timeline: list[AgentEvent | float] = []
+
+    async def record_sleep(seconds: float) -> None:
+        timeline.append(seconds)
+
+    async def observe(event: AgentEvent) -> None:
+        timeline.append(event)
+
+    monkeypatch.setattr(fake, "sleep", record_sleep)
+    adapter = FakeAdapter(actions=(FakeAction("read_file"),), delay_seconds=0.25)
+    reason = "read_file is explicitly denied at 'docs/example.md'"
+    permissions = PermissionSettings(
+        disallowed=(ToolRequest("read_file", ("docs/example.md",)),) if denied else ()
+    )
+    request = ExecutionRequest("Read", ExecutionSettings(permissions=permissions))
+
+    result = asyncio.run(Harness(adapter).run(request, on_event=observe))
+
+    expected_status = ExecutionStatus.FAILED if denied else ExecutionStatus.COMPLETED
+    assert result == ExecutionResult(expected_status, error=reason if denied else None)
+    assert timeline == [
+        ExecutionStarted(),
+        TextProduced("text-1", "Starting the scripted actions."),
+        ToolCallObserved("call-1", "read_file", {"path": "docs/example.md"}),
+        0.25,
+        ToolResultObserved(
+            "call-1",
+            reason if denied else "read_file completed",
+            ToolStatus.FAILED if denied else ToolStatus.SUCCEEDED,
+        ),
+        ExecutionFinished(result),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("delay", "error"),
+    [
+        pytest.param(-0.5, ValueError, id="negative"),
+        pytest.param(float("nan"), ValueError, id="nan"),
+        pytest.param(float("inf"), ValueError, id="positive-infinity"),
+        pytest.param(float("-inf"), ValueError, id="negative-infinity"),
+        pytest.param(10**400, ValueError, id="out-of-float-range"),
+        pytest.param(True, TypeError, id="boolean"),
+        pytest.param("0.25", TypeError, id="nonnumeric"),
+    ],
+)
+def test_m3_t06_invalid_delay_is_rejected_during_construction(
+    delay: object, error: type[Exception]
+) -> None:
+    with pytest.raises(error, match="delay_seconds"):
+        FakeAdapter(
+            actions=(FakeAction("read_file"),), delay_seconds=cast(float, delay)
+        )
+
+
+def test_m3_t06_cancel_during_sleep_propagates_and_closes_session(
+    monkeypatch: pytest.MonkeyPatch, fake_probe: FakeProbe
+) -> None:
+    async def exercise() -> None:
+        waiting, release = asyncio.Event(), asyncio.Event()
+        recorder = Recorder()
+
+        async def hold_sleep(seconds: float) -> None:
+            assert seconds == 0.25
+            waiting.set()
+            await release.wait()
+
+        monkeypatch.setattr(fake, "sleep", hold_sleep)
+        adapter = FakeAdapter(actions=(FakeAction("read_file"),), delay_seconds=0.25)
+        harness = Harness(adapter)
+
+        async with asyncio.TaskGroup() as group:
+            run = group.create_task(
+                harness.run(ExecutionRequest("Read"), on_event=recorder.handle)
+            )
+            at_sleep = group.create_task(waiting.wait())
+            await asyncio.wait((run, at_sleep), return_when=asyncio.FIRST_COMPLETED)
+
+            assert waiting.is_set() and not run.done()
+            prefix = [
+                ExecutionStarted(),
+                TextProduced("text-1", "Starting the scripted actions."),
+                ToolCallObserved("call-1", "read_file", {"path": "docs/example.md"}),
+            ]
+            assert recorder.events == prefix
+            assert len(fake_probe.sessions) == 1 and fake_probe.releases == []
+
+            run.cancel("cancelled during fake delay")
+            with pytest.raises(
+                asyncio.CancelledError, match="cancelled during fake delay"
+            ) as caught:
+                await run
+
+        assert run.cancelled()
+        assert fake_probe.failures == [caught.value]
+        assert fake_probe.returns == []
+        assert fake_probe.releases == fake_probe.sessions
+        assert recorder.events == prefix
+
+    asyncio.run(exercise())
 
 
 def test_t02_disconnect_waits_for_second_result_then_releases(

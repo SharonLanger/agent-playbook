@@ -39,6 +39,28 @@ PASS means only that selection passed. Release always runs the complete gate.
 `format` changes formatting only; it does not automatically fix lint errors.
 Review its edits and rerun `check`.
 
+## Standalone DemoAgent
+
+From the repository root, run the standalone agent with two scripted virtual
+reads. It needs no project documents, model access, services, or credentials.
+
+```sh
+uv run --project app python -m agent_playbook.agents.demo
+uv run --project app python -m agent_playbook.agents.demo --delay 15
+uv run --project app python -m agent_playbook.agents.demo --disconnect
+```
+
+The first command shows both calls and results immediately, prints
+`Finished  completed`, and exits 0. `--delay SECONDS` pauses after each call
+before displaying its result. The default is zero, and `--delay 15` adds about
+30 seconds across the two reads. The delay accepts finite nonnegative values,
+including fractions. Invalid input produces a usage error and exits 2 before
+execution.
+
+`--disconnect` shows the first successful read, reports the disconnect on
+stderr, and exits 1 before the second call. Combine it with `--delay` to pause
+once for that first read.
+
 ## Local services
 
 In a bootstrapped source checkout, use exactly one action with `services` or `logs`.

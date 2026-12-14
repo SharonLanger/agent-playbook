@@ -1,9 +1,11 @@
 """Scripted execution with invocation-local options and virtual file tools."""
 
+from asyncio import sleep
 from dataclasses import dataclass
 from enum import Enum, auto
 from os.path import abspath, basename, normpath
 from pathlib import Path
+from sys import float_info
 from traceback import format_exception
 from typing import cast
 
@@ -175,6 +177,7 @@ class FakeAdapter(ExecutionAdapter[_FakeToolBinding]):
         actions: list[FakeAction] | tuple[FakeAction, ...],
         result: ExecutionResult | None = None,
         disconnect_after: int | None = None,
+        delay_seconds: float = 0.0,
     ) -> None:
         if not isinstance(cast(object, actions), (list, tuple)):
             raise TypeError("FakeAdapter.actions must be a list or tuple of FakeAction")
@@ -196,8 +199,16 @@ class FakeAdapter(ExecutionAdapter[_FakeToolBinding]):
                 raise ValueError(
                     "FakeAdapter.disconnect_after must index a planned action"
                 )
+        if isinstance(delay_seconds, bool) or not isinstance(
+            cast(object, delay_seconds), (int, float)
+        ):
+            raise TypeError("FakeAdapter.delay_seconds must be a number")
+        # Validate the timer's float range without converting unbounded integers.
+        if not 0 <= delay_seconds <= float_info.max:
+            raise ValueError("FakeAdapter.delay_seconds must be finite and nonnegative")
         self._result = result
         self._disconnect_after = disconnect_after
+        self._delay_seconds = delay_seconds
         self._mapper = FakeEventMapper()
 
     def resolve_tool(self, request: ToolRequest) -> _FakeToolBinding:
@@ -285,6 +296,8 @@ class FakeAdapter(ExecutionAdapter[_FakeToolBinding]):
             use = action._tool_use(call_id)  # pyright: ignore[reportPrivateUsage]
             blocks = (*first_block, use) if position == 1 else (use,)
             await self._deliver(FakeAssistantMessage(blocks), on_event)
+            if self._delay_seconds > 0:
+                await sleep(self._delay_seconds)
 
             reason = session.blocking_reason(use)
             if reason is None:
