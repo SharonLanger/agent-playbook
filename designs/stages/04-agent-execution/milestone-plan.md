@@ -2,8 +2,8 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Revision: 24 · 2026-12-11 · Owner: Sharon
-Status: **D40/BC03 boundaries approved. M1 and M2 accepted and merged on `main`. M3 is ready for detailed design.** See the [milestone index](README.md#canonical-milestone-and-readiness-index).
+Revision: 25 · 2026-12-14 · Owner: Sharon
+Status: **D40/BC03 boundaries approved. M1, M2 and M3 accepted and merged on `main`. M4 is ready for its workflow and context compatibility review.** See the [milestone index](README.md#canonical-milestone-and-readiness-index).
 
 [Start here](README.md) · [Specification](specifications.md) · [Decision board](decisions.md) · [Repository reconciliation](repository-updates.md)
 
@@ -78,11 +78,11 @@ Different folders reduce textual overlap; shared contracts still create dependen
 
 **Out of scope:** real reviewer/coder prompts and verdicts; workflow routing; additional Agent ABC methods merely for symmetry; helper files without an actual responsibility; real SDK integrations.
 
-**Placement:** candidate `agents/demo/` with `agent.py` and only justified role data/helper modules, plus maintained tests. This adds a demo for the first exercise; it does not silently delete the accepted longer-term coder/reviewer tree. Q34 still governs role helper organization.
+**Delivered placement.** The role and module command are in [`agents/demo/`](https://github.com/SharonLanger/agent-playbook/tree/9f95ad5b7bf4bba84a4fc5ed968f8cc7f8c63fb5/app/src/agent_playbook/agents/demo). The handler lives on the role.
 
-**Entry / decisions to close:** Q33 exact task entry and result ownership; Q34 handler/helper responsibilities; Q35 standalone context integration remains deferred; M3 must work without constructing context or invented workflow IDs. The task method need not become a new mandatory Agent ABC method without approval.
+**Resolved for M3.** The [M3 board](m3-demo-agent/decisions.md) records Q33 (request and result), Q34 (event handler) and Q36 (optional delay). Standalone execution requires no workflow context. Q35 remains with the integration boundary.
 
-**Proposed acceptance:** a caller receives predictable typed output through DemoAgent → harness → fake adapter → fake mapper → shared callback; the role handler observes agreed events; a controlled failure propagates honestly. If Sharon's suggested visible delay is retained, it is configurable, with short/zero duration in automated checks. Exact delay/default/input is still Q36.
+**Acceptance met.** The role forwards the request and its bound callback to the injected harness and returns that same result. The full-speed, paced and controlled-disconnect runs passed. Only the fake adapter waits. The [M3 acceptance record](m3-demo-agent/README.md#milestone-status) links M3-T01–T06 and the release evidence.
 
 **Exit:** a simple reproducible standalone demonstration with documented expected outcomes, no live provider required, and no claim that a real reviewer/coder exists.
 
@@ -122,7 +122,7 @@ For later deltas use stable BC02, BC03… entries with the fields in the protoco
 
 ## Next design step
 
-Sharon approved the M1 design, tests and plan at [915e5228](https://github.com/SharonLanger/agent-playbook/tree/915e522853f1d61bc15c445398f77f3a06ed4409/designs/stages/04-agent-execution/m1-contracts-models) and accepted [#73](https://github.com/SharonLanger/agent-playbook/pull/73), merged into `main` at [0cb2184e](https://github.com/SharonLanger/agent-playbook/commit/0cb2184ecf5ea2a71158321d48c54214394c1fae). The [M2 acceptance record](m2-fake-execution/README.md#milestone-status) identifies the merged harness and fake. Start the [M3 design](#s04m3--one-deterministic-application-agent) from the stage branch. The approved milestone scope and Pending BC04 remain as recorded.
+Sharon approved the M1 design, tests and plan at [915e5228](https://github.com/SharonLanger/agent-playbook/tree/915e522853f1d61bc15c445398f77f3a06ed4409/designs/stages/04-agent-execution/m1-contracts-models) and accepted [#73](https://github.com/SharonLanger/agent-playbook/pull/73), merged into `main` at [0cb2184e](https://github.com/SharonLanger/agent-playbook/commit/0cb2184ecf5ea2a71158321d48c54214394c1fae). The [M2 acceptance record](m2-fake-execution/README.md#milestone-status) identifies the merged harness and fake. The [M3 acceptance record](m3-demo-agent/README.md#milestone-status) identifies the agent and invocation to use for [M4](#s04m4--maintained-crewai-demonstration). The approved milestone scope and Pending BC04 remain as recorded.
 
 ## Revision 2 checkpoint — 2026-11-14
 
@@ -161,20 +161,20 @@ BC03 impacts D27/Q35/Q09 and M3/M4 entry wording, not accepted event fields, nat
 
 ## Design progression and readiness — D40/D41
 
-The stage README owns the canonical milestone index and links the approved M1 and M2 contracts. D40 records their dependency gates. Each milestone entering detailed design has its own README.md, decisions.md, design.md, test-cases.md and implementation-plan.md. Do not publish speculative later designs as approved or create empty review PASS reports. Existing specifications.md remains the shared requirement owner rather than introducing a competing requirements.md.
+The stage README owns the canonical milestone index and links the approved M1, M2 and M3 contracts. D40 records their dependency gates. Each milestone entering detailed design has its own README.md, decisions.md, design.md, test-cases.md and implementation-plan.md. Do not publish speculative later designs as approved or create empty review PASS reports. Existing specifications.md remains the shared requirement owner rather than introducing a competing requirements.md.
 
 | Milestone / future folder | Design readiness | Resolve in that design | Wait for predecessor / avoid now |
 |---|---|---|---|
 | M1 / m1-contracts-models | Accepted and merged | [915e5228](https://github.com/SharonLanger/agent-playbook/tree/915e522853f1d61bc15c445398f77f3a06ed4409/designs/stages/04-agent-execution/m1-contracts-models) and [#73](https://github.com/SharonLanger/agent-playbook/pull/73) | Standalone M1 contracts available on main |
 | M2 / m2-fake-execution | Accepted and merged | [M2 acceptance record](m2-fake-execution/README.md#milestone-status) and [#76](https://github.com/SharonLanger/agent-playbook/pull/76) | Shared harness, fake adapter and mapper available on `main` |
-| M3 / m3-demo-agent | Ready for detailed design. Accepted M2 is on `main` | One simple task, input and result, handler behavior, optional visible delay and repeated invocation evidence | Use the M1 contracts and M2 fake. M3 implementation requires its own approved package |
-| M4 / m4-workflow-integration | Boundary/dependencies ready to assess; concrete design waits for M3's invocation contract and current main compatibility review | Workflow input/output and sync/async entry, construction/config selection, context at the integration boundary only where necessary, success/failure CLI evidence | Reuse actual merged context. No Stage 03 parallel/join requirement unless explicitly added; no tracing/logging redesign |
+| M3 / m3-demo-agent | Accepted and merged | [M3 acceptance record](m3-demo-agent/README.md#milestone-status) and [#78](https://github.com/SharonLanger/agent-playbook/pull/78) | Standalone agent and CLI available on `main` |
+| M4 / m4-workflow-integration | M3 invocation available. Check current workflow/context compatibility in detailed design | Workflow input/output and sync/async entry, construction/config selection, context at the integration boundary only where necessary, success/failure CLI evidence | Reuse actual merged context. No Stage 03 parallel/join requirement unless explicitly added; no tracing/logging redesign |
 
 Detailed design may begin after the prior design is approved without waiting for all implementation to finish if the boundary is stable; record any assumptions and recheck actual predecessor acceptance/merge before implementation handoff. Default focus is one milestone at a time. In parallel, collect bounded source evidence or prerequisite status that will still be useful; do not freeze dependent signatures early.
 
-Every milestone entry requires: approved design/test/plan at a pinned SHA; its listed prerequisite capabilities accepted/merged and checked; scoped implementation authorization. Every exit requires meaningful tests, reviewed evidence, explicit acceptance and separate implementation merge. Stage Design PR stays open. M1 and M2 have met these gates. The stage index records the remaining milestone gates.
+Every milestone entry requires: approved design/test/plan at a pinned SHA; its listed prerequisite capabilities accepted/merged and checked; scoped implementation authorization. Every exit requires meaningful tests, reviewed evidence, explicit acceptance and separate implementation merge. Stage Design PR stays open. M1, M2 and M3 have met these gates. The stage index records the remaining milestone gates.
 
-Start the [standalone DemoAgent design](#s04m3--one-deterministic-application-agent) in a separate draft PR from the Stage 04 design branch. The [M2 acceptance record](m2-fake-execution/README.md#milestone-status) gives the execution path to reuse.
+Start the [M4 design](#s04m4--maintained-crewai-demonstration) from the Stage 04 branch. Compare the accepted M3 entry point with the maintained workflow and context contracts on current `main`.
 
 ## Lifecycle checkpoint — revision 20
 
