@@ -10,7 +10,7 @@ The [stage board](../decisions.md) owns D24–D26 (role and callback), D37–D38
 |---|---|---|
 | Q33 · call and result | Answered for M3 | `await agent.run(request)` returns the harness result. See the [decision below](#q33--one-call-for-fake-and-native-execution). |
 | Q34 · event handling | Answered for M3 | The ordinary `Agent` subclass handles shared events in its own method. The local command supplies stdout. See [Q34](#q34--provider-independent-event-handling). |
-| Q36 · pacing | Open | The worked command requests a one-second pause per tool call. Keep automated runs at zero. A default for the manual run is still open. |
+| Q36 · pacing | Answered for M3 | The full-speed default skips the wait. The optional CLI flag supplies seconds per scripted action to the fake. See [Q36](#q36--optional-delay-in-the-fake-adapter). |
 
 Anthropic's [Python SRE example](https://platform.claude.com/cookbook/claude-agent-sdk-03-the-site-reliability-agent) displays tool observations as they arrive and handles the terminal result independently. The [open-source OpenAI Agents SDK](https://openai.github.io/openai-agents-python/streaming/) likewise distinguishes visible progress from final output. These examples inform presentation.
 
@@ -29,3 +29,11 @@ The [opening proposal](https://github.com/SharonLanger/agent-playbook/blob/99ced
 `DemoAgent` inherits `Agent`. Its required `async handle_event(event)` consumes the five shared event variants directly. The constructor accepts an optional keyword-only text stream, `output`. The default is quiet. The standalone command supplies `sys.stdout` for live output. Providing a stream changes presentation only. The role has no dependency on fake types, scripted actions, provider SDKs or the adapter's identity. The command owns adapter selection, the fixture and the simulated disconnect.
 
 Always printing would make ordinary callers inherit terminal output. A separate handler class or module would only forward this small method. The original read counter was already retired under Q33. The concrete role needs none of those additions.
+
+## Q36 — Optional delay in the fake adapter
+
+**Agreed in design discussion, 2026-12-14.** Sharon accepted full speed by default and asked for an approximately 30-second watchable run, with timing confined to the fake adapter so DemoAgent and the harness work identically.
+
+Use the existing proposed `--delay SECONDS` spelling and give it one meaning: seconds per scripted tool action. The local command passes that value to the concrete `FakeAdapter` at construction. After delivering a tool call, the fake waits before delivering its result. With two reads, `--delay 15` adds two 15-second pauses. Startup, output and scheduling add some overhead. Omitting the flag or using zero adds no wait. A disconnect after the first result incurs one pause.
+
+A total-duration option would need to distribute time across actions. Sleeping in the role would slow its handler with any adapter. One optional setting on the existing fake preserves the M2 default and isolates simulated latency. The M3 portion of Q36 already includes configurable demo timing. The M2 constructor on the verified implementation baseline has no delay option. M3 will add it. The shared execution interfaces and frozen M2 records do not need an amendment.
