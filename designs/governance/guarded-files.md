@@ -117,3 +117,11 @@ Sharon approved the M2 design, test cases, implementation plan and paths at [`ba
 - `designs/stages/04-agent-execution/m2-fake-execution/implementation-plan.md`
 
 Sharon separately accepted implementation [#76](https://github.com/SharonLanger/agent-playbook/pull/76), merged into `main` at [4a199732](https://github.com/SharonLanger/agent-playbook/commit/4a199732bca8760d04185aa80866bccf620c8f69). The [milestone status](../stages/04-agent-execution/m2-fake-execution/README.md#milestone-status) links the reviewed code, tests and remaining advisory.
+
+## S04.M3 approved baseline — 2026-12-14
+
+Sharon approved the M3 design, test cases and implementation plan on 2026-12-14 at [`d6c37c94a9e73ba08e0e269e9a54cfb2e0ac6698`](https://github.com/SharonLanger/agent-playbook/tree/d6c37c94a9e73ba08e0e269e9a54cfb2e0ac6698/designs/stages/04-agent-execution/m3-demo-agent) and authorized recording those three paths in the guarded-file register. The [milestone approval record](../stages/04-agent-execution/m3-demo-agent/README.md#approval-record) identifies the instruction and scope on [design PR #77](https://github.com/SharonLanger/agent-playbook/pull/77).
+
+- `designs/stages/04-agent-execution/m3-demo-agent/design.md`
+- `designs/stages/04-agent-execution/m3-demo-agent/test-cases.md`
+- `designs/stages/04-agent-execution/m3-demo-agent/implementation-plan.md`
