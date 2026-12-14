@@ -29,7 +29,7 @@ The M1 and M2 implementations are on `main`. Their approved designs are tracked 
 |---|---|---|---|---|
 | S04.M1 — three ABCs, callback, event/request/result/settings/permission data | Approved at [915e5228](https://github.com/SharonLanger/agent-playbook/tree/915e522853f1d61bc15c445398f77f3a06ed4409/designs/stages/04-agent-execution/m1-contracts-models) in [#72](https://github.com/SharonLanger/agent-playbook/pull/72) | [#73](https://github.com/SharonLanger/agent-playbook/pull/73) | [Review reports](https://github.com/SharonLanger/agent-playbook/blob/9787e1f860ea8837a746e97804e59d8eb6121d97/designs/stages/04-agent-execution/m1-contracts-models/reviews/status.md). Final review passed in round 3 | Sharon accepted. Merged at [0cb2184e](https://github.com/SharonLanger/agent-playbook/commit/0cb2184ecf5ea2a71158321d48c54214394c1fae) |
 | S04.M2 — harness and deterministic fake adapter/mapper | [Approved at ba43312d](https://github.com/SharonLanger/agent-playbook/commit/ba43312d2997c24e8002f6e162ad108da01a7a8a) in [#74](https://github.com/SharonLanger/agent-playbook/pull/74) | [#76](https://github.com/SharonLanger/agent-playbook/pull/76) | Both reviewers passed round five. [Final evidence](https://github.com/SharonLanger/agent-playbook/blob/bb3e12ef5b6fa6f75bf0101955a2979bd5353d02/designs/stages/04-agent-execution/m2-fake-execution/reviews/status.md) | Sharon accepted. Merged at [4a199732](https://github.com/SharonLanger/agent-playbook/commit/4a199732bca8760d04185aa80866bccf620c8f69) |
-| S04.M3 — standalone DemoAgent with task/result and handler | [Approved at d6c37c94](https://github.com/SharonLanger/agent-playbook/tree/d6c37c94a9e73ba08e0e269e9a54cfb2e0ac6698/designs/stages/04-agent-execution/m3-demo-agent) in [#77](https://github.com/SharonLanger/agent-playbook/pull/77) | Not opened | None | Pending |
+| S04.M3 — standalone DemoAgent with task/result and handler | [Approved at d6c37c94](https://github.com/SharonLanger/agent-playbook/tree/d6c37c94a9e73ba08e0e269e9a54cfb2e0ac6698/designs/stages/04-agent-execution/m3-demo-agent) in [#77](https://github.com/SharonLanger/agent-playbook/pull/77) | [#78](https://github.com/SharonLanger/agent-playbook/pull/78), open draft to main | [Final design review passed](m3-demo-agent/reviews/final-design-review.md). Published-head macOS release passed. | Awaiting Sharon’s acceptance and merge authorization |
 | S04.M4 — one maintained CrewAI integration | Boundary approved; detailed design waits for M3 invocation plus current workflow/context compatibility; implementation requires accepted/merged M3 and concrete external prerequisites | Not opened | None | Pending / unmerged |
 
 [Milestone plan](milestone-plan.md#design-progression-and-readiness--d40d41) owns the detailed inclusions/exclusions, gates and question sequence. M1–M3 require no context/tracing/workflow. M4 does not wait for all of Stage 02/03, only actual dependencies. Real SDKs/adapters and coder/reviewer roles stay Stage 05; no tracing/logging subsystem is added.
@@ -52,7 +52,7 @@ The [M1 package](m1-contracts-models/README.md) and [M2 package](m2-fake-executi
 
 ## Next step in M3
 
-Use the [M3 approval record](m3-demo-agent/README.md#approval-record) to hand off the pinned design, test cases, plan and both decision boards. The implementation receives its own draft PR to `main` and independent reviews.
+Review the [M3 final verdict](m3-demo-agent/reviews/final-design-review.md) and [implementation PR #78](https://github.com/SharonLanger/agent-playbook/pull/78) for acceptance. Any merge requires Sharon’s explicit instruction.
 
 Stage 02 context and tracing, Stage 03 orchestration and the logging refactor have merged. For M4, check the [actual workflow integration](../02-langfuse/m4-workflow-integration/README.md) against M3’s invocation contract. The [progress record](../../progress.md) links the merged evidence.
 
@@ -60,7 +60,7 @@ Stage 02 context and tracing, Stage 03 orchestration and the logging refactor ha
 
 D39 requires independent progress without placeholder context. D40 accepts BC03 in the milestone plan: M1–M3 standalone and M4 gated on concrete merged/compatible workflow/context contracts. Whole Stage 02/03 completion is not a blanket prerequisite. Existing context has for_agent; a separate AgentContext remains exploratory. Boundaries are approved; no runtime implementation starts before its milestone design/test/plan is approved and pinned.
 
-While an implementation handoff is active, freeze its governing milestone and shared contract files; capture new issues separately as follow-ups under the merged Codex rules. The M3 design is approved and ready for the implementation handoff.
+While an implementation handoff is active, freeze its governing milestone and shared contract files; capture new issues separately as follow-ups under the merged Codex rules. The originating design session completed final review of M3. Sharon’s acceptance is pending.
 
 Current discussion: P13/BC04 evaluates a narrow runtime-control hook alongside observation events. Scope change is pending; review before adding hook contracts or M2 acceptance.
 
