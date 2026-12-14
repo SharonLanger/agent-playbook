@@ -2,7 +2,7 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Revision: 57 · Updated: 2026-12-11 · Owner: Sharon
+Revision: 58 · Updated: 2026-12-14 · Owner: Sharon
 Companion: [Decision board](decisions.md)
 
 The [milestone table](README.md#canonical-milestone-and-readiness-index) tracks implementation and acceptance. The approved M1 declarations, acceptance cases and implementation plan are linked from the [M1 package](m1-contracts-models/README.md). Dated checkpoints describe their own revisions.
@@ -12,6 +12,10 @@ The [milestone table](README.md#canonical-milestone-and-readiness-index) tracks 
 ## M2 fake execution
 
 Sharon approved the [M2 design, test cases and implementation plan](https://github.com/SharonLanger/agent-playbook/tree/ba43312d2997c24e8002f6e162ad108da01a7a8a/designs/stages/04-agent-execution/m2-fake-execution) and accepted [#76](https://github.com/SharonLanger/agent-playbook/pull/76), merged into `main` at [4a199732](https://github.com/SharonLanger/agent-playbook/commit/4a199732bca8760d04185aa80866bccf620c8f69). The [M2 board](m2-fake-execution/decisions.md) owns D79–D89 for deterministic actions, results, disconnects, mapping and independent overlapping runs. The [M2 acceptance record](m2-fake-execution/README.md#milestone-status) links the approved behavior, executable acceptance tests and reviewed implementation.
+
+## M3 standalone DemoAgent
+
+Sharon accepted [#78](https://github.com/SharonLanger/agent-playbook/pull/78), merged into `main` at [9f95ad5b](https://github.com/SharonLanger/agent-playbook/commit/9f95ad5b7bf4bba84a4fc5ed968f8cc7f8c63fb5). The [M3 board](m3-demo-agent/decisions.md) resolves Q33, Q34 and the demo portion of Q36 for this role. The [M3 acceptance record](m3-demo-agent/README.md#milestone-status) links the approved package, documented commands and final review. M4 owns the maintained workflow integration.
 
 ## M1 invocation contract
 
@@ -634,3 +638,4 @@ D54/D55 validation and construction errors remain unchanged. Preserving accepted
 | 55 | 2026-12-04 | D80 gives the scenario ownership of simulated tool selection and order. D79 supplies the count and M1 supplies the request policy. |
 | 56 | 2026-12-04 | Applied the merged milestone decision workflow to M2. Its board owns D79/D80 and their original approvals. Shared execution contracts and milestone boundaries retain their existing scope. |
 | 57 | 2026-12-11 | Recorded M2 package approval, implementation acceptance in #76 and readiness for the standalone M3 design. The M2 board owns its decisions and the milestone index links the evidence. |
+| 58 | 2026-12-14 | Recorded M3 acceptance and the #78 merge. M4 can use the accepted agent for its workflow compatibility review. |

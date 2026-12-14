@@ -2,7 +2,7 @@
 
 > **DO NOT MERGE PR #45 — MERGE LAST, AFTER ALL STAGE 04 IMPLEMENTATION PRs.** This is the ongoing design workspace. Keep it open through every milestone; reconcile final documentation after the entire Stage 04 implementation is accepted and merged, then merge this PR only with Sharon's explicit final authorization. Individual design/milestone approval does not authorize merging it.
 
-Revision: 57 · Updated: 2026-12-11 · Owner: Sharon
+Revision: 58 · Updated: 2026-12-14 · Owner: Sharon
 Companion: [Specifications](specifications.md) · [M2 decision board](m2-fake-execution/decisions.md)
 
 The [M1 alignment checkpoint](#m1-alignment-checkpoint--2026-11-25) records the resumed detailed design in PR #72. The [November 21 checkpoint](#scope-and-methodology-checkpoint) retains the earlier scope/status record. Dated checkpoints retain the evidence and open questions from their revision.
@@ -12,6 +12,10 @@ The [M1 alignment checkpoint](#m1-alignment-checkpoint--2026-11-25) records the 
 The [accepted M1 package](m1-contracts-models/README.md#milestone-status) is the authority for the M1 portion of Q01/Q02/Q04/Q08/Q10/Q18/Q25/Q26. It pins the declarations, validation and export rules, five event types, settings, and tests. D68 supersedes D67’s empty path rule and D75 supersedes D74’s binding handoff. Historical proposals and dated work lists below preserve the alternatives considered. [M2](milestone-plan.md#s04m2--common-wrapper-and-deterministic-execution) owns running these contracts with a fake.
 
 **M2 accepted.** Sharon approved the [M2 design, test cases and implementation plan](https://github.com/SharonLanger/agent-playbook/tree/ba43312d2997c24e8002f6e162ad108da01a7a8a/designs/stages/04-agent-execution/m2-fake-execution) and accepted [#76](https://github.com/SharonLanger/agent-playbook/pull/76), merged into `main` at [4a199732](https://github.com/SharonLanger/agent-playbook/commit/4a199732bca8760d04185aa80866bccf620c8f69). The [M2 board](m2-fake-execution/decisions.md#open-questions) closes its portions of Q17, Q30 and Q36. M3 owns the role’s task entry and result (Q33), handler organization (Q34) and optional demo timing (Q36).
+
+## M3 standalone DemoAgent
+
+Sharon accepted [#78](https://github.com/SharonLanger/agent-playbook/pull/78), merged into `main` at [9f95ad5b](https://github.com/SharonLanger/agent-playbook/commit/9f95ad5b7bf4bba84a4fc5ed968f8cc7f8c63fb5). The [M3 board](m3-demo-agent/decisions.md) resolves Q33, Q34 and the demo portion of Q36 for this role. The [M3 acceptance record](m3-demo-agent/README.md#milestone-status) links the approved package, documented commands and final review. M4 owns the maintained workflow integration.
 
 ## D80 — scenario selects simulated tools and order
 
@@ -1474,3 +1478,4 @@ This is within M1's existing event-data boundary. No milestone scope delta, guar
 | 55 | 2026-12-04 | D80 gives the scenario ownership of simulated tool selection and order. D79 supplies the count and M1 supplies the request policy. |
 | 56 | 2026-12-04 | Applied the merged milestone decision workflow to M2. Its board owns D79/D80 and their original approvals. Shared execution contracts and milestone boundaries retain their existing scope. |
 | 57 | 2026-12-11 | Recorded M2 package approval, implementation acceptance in #76 and readiness for the standalone M3 design. The M2 board owns its decisions and the milestone index links the evidence. |
+| 58 | 2026-12-14 | Recorded M3 acceptance and the #78 merge. M4 can use the accepted agent for its workflow compatibility review. |

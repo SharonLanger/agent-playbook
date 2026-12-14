@@ -1,6 +1,6 @@
 # S04.M3 originating design-session final review
 
-**Verdict · 2026-12-14.** M3 passes review against the [approved design, test cases and plan](https://github.com/SharonLanger/agent-playbook/tree/d6c37c94a9e73ba08e0e269e9a54cfb2e0ac6698/designs/stages/04-agent-execution/m3-demo-agent). Sharon’s implementation acceptance and merge decision are pending.
+**Verdict · 2026-12-14.** M3 passes review against the [approved design, test cases and plan](https://github.com/SharonLanger/agent-playbook/tree/d6c37c94a9e73ba08e0e269e9a54cfb2e0ac6698/designs/stages/04-agent-execution/m3-demo-agent). Sharon subsequently accepted M3 and authorized both merges. The [milestone status](../README.md#milestone-status) records the outcome.
 
 | Revision | Evidence |
 |---|---|
@@ -35,4 +35,4 @@ The [published-head macOS job](https://github.com/SharonLanger/agent-playbook/ac
 
 The [candidate macOS run](https://github.com/SharonLanger/agent-playbook/actions/runs/49297273531) failed with 838 passes and one failure at [test_langfuse_manage.py line 603](https://github.com/SharonLanger/agent-playbook/blob/0795977556d1d1c734878c14224169c21e077980/app/tests/tooling/test_langfuse_manage.py#L603). The synthetic Docker child flushes its final readiness line before writing the PID file; the test can react to the line and interrupt the child during the write. The hosted traceback shows an empty string passed to `int`. The fixture and its consumer are identical on the base and published head. The implementation reports also preserve a Linux release failure at that line and the successful clean retry.
 
-**Follow-up outside M3.** Publish the synthetic child PID before flushing the log line that signals readiness. A later change to the fixture can verify both child cleanup and masking deterministically. This confirmed pre-existing test race still exists even though the published head passed. There are no required M3 changes. [Implementation PR #78](https://github.com/SharonLanger/agent-playbook/pull/78) remains a draft for Sharon’s acceptance and explicit merge instruction.
+**Follow-up outside M3.** Publish the synthetic child PID before flushing the log line that signals readiness. A later change to the fixture can verify both child cleanup and masking deterministically. This confirmed pre-existing test race still exists even though the published head passed. There are no required M3 changes. [Implementation PR #78](https://github.com/SharonLanger/agent-playbook/pull/78) merged into `main` at [9f95ad5b](https://github.com/SharonLanger/agent-playbook/commit/9f95ad5b7bf4bba84a4fc5ed968f8cc7f8c63fb5).
